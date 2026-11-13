@@ -344,6 +344,14 @@ void Player::RefillAmmo()
 {
 	m_ammo = MAX_AMMO;
 }
+int Player::GetAmmo()
+{
+	return m_ammo;
+}
+int Player::GetMaxAmmo()
+{
+	return MAX_AMMO;
+}
 void Player::Fire()
 {
 	m_fireTimer -= DELTA_TIME;

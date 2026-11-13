@@ -38,6 +38,10 @@ public:
 	void Climb();
 	//壁に近づきすぎていたら外へ押し出す。
 	void PushOutFromWall();
+	//弾の最大数を取得する
+	int GetMaxAmmo();
+	//現在の弾の数を取得する
+	int GetAmmo();
 	//メンバ変数。
 	ModelRender modelRender;	//モデルレンダ―。
 	Vector3 position;			//座標。
