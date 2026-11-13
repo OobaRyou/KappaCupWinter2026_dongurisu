@@ -14,7 +14,7 @@ namespace {
 	/** 重力加速度(1秒あたり)。ジャンプアニメの空中の長さ(約0.45秒)に合わせた値。 */
 	const float GRAVITY = 1200.0f;
 	/** 1フレームの時間(秒)。 */
-	const float DELTA_TIME = 1.0f / 60.0f;
+	const float DELTA_TIME =1.0f / 60.0f;
 	//ドングリの弾の速さ
 	const float BULLET_SPEED = 600.0f;
 	//発射位置高さ
@@ -73,6 +73,8 @@ namespace {
 	const float GROUND_SNAP_CHECK = 5.0f;
 	//押し出しで調べる向きの数。
 	const int PUSH_OUT_DIRECTIONS = 8;
+	//撃っている間足を遅くする
+	const float GUN_SPEED = 0.7;
 }
 
 Player::Player()
@@ -191,7 +193,10 @@ void Player::Move()
 	if (m_input.IsDash()) {
 		speed = DASH_SPEED;
 	}
-
+	if (m_aimTimer > 0)
+	{
+		speed *= GUN_SPEED;
+	}
 	// スティックの入力に応じて移動速度を設定する
 	right *= stickL.x * speed;
 	forward *= stickL.y * speed;
@@ -208,6 +213,7 @@ void Player::Move()
 			moveSpeed.y = CLIMB_AIR_SPEED;
 		}
 	}
+	
 
 	// キャラクターを移動させる
 	position = characterController.Execute(moveSpeed, DELTA_TIME);
