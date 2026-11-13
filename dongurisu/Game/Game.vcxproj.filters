@@ -23,6 +23,7 @@
     <ClCompile Include="AcornItem.cpp" />
     <ClCompile Include="WaveManager.cpp" />
     <ClCompile Include="GameUI.cpp" />
+    <ClCompile Include="Stage.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -41,5 +42,6 @@
     <ClInclude Include="AcornItem.h" />
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
+    <ClInclude Include="Stage.h" />
   </ItemGroup>
 </Project>

@@ -242,6 +242,7 @@
     <ClCompile Include="system\system.cpp" />
     <ClCompile Include="WaveManager.cpp" />
     <ClCompile Include="GameUI.cpp" />
+    <ClCompile Include="Stage.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AcornItem.h" />
@@ -258,6 +259,7 @@
     <ClInclude Include="system\system.h" />
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
+    <ClInclude Include="Stage.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
