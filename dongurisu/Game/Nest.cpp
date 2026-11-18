@@ -3,7 +3,7 @@
 #include"player.h"
 namespace
 {
-	const int NEST_MAX_HP = 100;
+	const int NEST_MAX_HP = 500;
 	const float REFILL_RANGE = 180.0f;//補充できる、木の中心からの横の距離。
 	const float REFILL_TIME = 2.0f;//補充までにかかる時間。
 }

@@ -8,7 +8,7 @@ namespace
 	const float SNAKE_SPEED = 40.0f;
 	const float STOP_DISTANCE = 40.0f;
 	const float ATTACK_RANGE = 50.0f;
-	const int SNAKE_ATTACK_DAMAGE = 10;
+	const int SNAKE_ATTACK_DAMAGE = 8;
 	const float CHASE_DISTANCE = 200.0f;
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
