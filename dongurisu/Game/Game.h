@@ -4,18 +4,34 @@
 
 class Player;
 class GameCamera;
+class Nest;
+class WaveManager;
+class Stage;
+class GameUI;
+class BossWarning;
 class Game : public IGameObject
 {
 public:
 	Game() {}
-	~Game() {}
+	~Game();
 	bool Start();
 	void Update();
 	void Render(RenderContext& rc);
-	Player* player;
+	Player* player = nullptr;
+	Nest* nest = nullptr;
+	WaveManager* waveManager = nullptr;
 private:
+	/** 勝ち負けを調べる。決まってから少し待って、結果画面へ進む。 */
+	void CheckGameEnd();
+
 	ModelRender m_modelRender;
 	Vector3 m_pos;
-	GameCamera* gameCamera;
+	GameCamera* gameCamera = nullptr;
+	Stage* m_stage = nullptr;		//ステージ。消すときのために覚えておく。
+	GameUI* m_gameUI = nullptr;		//UI。消すときのために覚えておく。
+	BossWarning* m_bossWarning = nullptr;	//勝ったときに出すボスの警告。終わったかを見るために覚えておく。
+	bool m_isEnd = false;			//勝ち負けが決まったか。
+	bool m_isClear = false;			//勝ったか（全部のウェーブを守りきったか）。
+	float m_endTimer = 0.0f;		//勝ち負けが決まってからの時間（秒）。
 };
 

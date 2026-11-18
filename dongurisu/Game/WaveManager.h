@@ -13,6 +13,8 @@ class WaveManager : public IGameObject
 public:
 	bool Start();
 	void Update();
+	void Render(RenderContext& rc);
+	bool Finished();
 private:
 	enum class EnWaveState :int
 	{
@@ -25,11 +27,15 @@ private:
 	int CountEnemies();
 	/** 次のウェーブへ進む。最後ならFinishedにする。 */
 	void Nextwave();
+	/** ウェーブの切り替わりを知らせる文字を、少しのあいだ画面に出す。 */
+	void ShowWaveText(const wchar_t* text);
 	EnWaveState m_state = EnWaveState::spawning;		//今の状態。
 	int m_waveNo = 0;				//今のウェーブの番号（0から数える）。
 	int m_spawnCount = 0;			//今のウェーブで出した数。
 	float m_spawnTimer = 0.0f;		//次の1匹までの時間（秒）。
 	float m_restTimer = 0.0f;		//次のウェーブまでの休み時間（秒）。
 	float m_waveTimer = 0.0f;		//ウェーブの残り時間（秒）。
+	FontRender m_waveTextRender;	//「WAVE 1」「WAVE CLEAR!」などの文字。
+	float m_waveTextTimer = 0.0f;	//文字を出しておく残り時間（秒）。0以下なら出さない。
 };
 

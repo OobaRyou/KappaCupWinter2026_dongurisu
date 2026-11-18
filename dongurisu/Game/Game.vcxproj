@@ -224,6 +224,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AcornItem.cpp" />
+    <ClCompile Include="BossWarning.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="DamageNumber.cpp" />
     <ClCompile Include="Enemy.cpp" />
@@ -233,6 +234,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Nest.cpp" />
     <ClCompile Include="player.cpp" />
+    <ClCompile Include="Result.cpp" />
     <ClCompile Include="Snake.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -240,12 +242,14 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Preview|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="system\system.cpp" />
+    <ClCompile Include="Title.cpp" />
     <ClCompile Include="WaveManager.cpp" />
     <ClCompile Include="GameUI.cpp" />
     <ClCompile Include="Stage.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AcornItem.h" />
+    <ClInclude Include="BossWarning.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="DamageNumber.h" />
     <ClInclude Include="Enemy.h" />
@@ -254,9 +258,11 @@
     <ClInclude Include="InputHelper.h" />
     <ClInclude Include="Nest.h" />
     <ClInclude Include="player.h" />
+    <ClInclude Include="Result.h" />
     <ClInclude Include="Snake.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />
+    <ClInclude Include="Title.h" />
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
     <ClInclude Include="Stage.h" />

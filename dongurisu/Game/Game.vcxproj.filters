@@ -24,6 +24,9 @@
     <ClCompile Include="WaveManager.cpp" />
     <ClCompile Include="GameUI.cpp" />
     <ClCompile Include="Stage.cpp" />
+    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="Result.cpp" />
+    <ClCompile Include="BossWarning.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -43,5 +46,8 @@
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
     <ClInclude Include="Stage.h" />
+    <ClInclude Include="Title.h" />
+    <ClInclude Include="Result.h" />
+    <ClInclude Include="BossWarning.h" />
   </ItemGroup>
 </Project>

@@ -6,19 +6,48 @@
 #include"WaveManager.h"
 #include "GameUI.h"
 #include "Stage.h"
-
+#include"Result.h"
+#include "BossWarning.h"
+namespace
+{
+	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
+	const float END_WAIT_TIME = 2.0f;
+	/** ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。 */
+	const char* SPAWNED_OBJECT_NAMES[] = { "enemy", "bullet", "acornItem", "damageNumber" };
+}
+Game::~Game()
+{
+	//Startで作ったものを消す。消し忘れると、もう一度遊んだときに2つずつになる。
+	DeleteGO(m_stage);
+	DeleteGO(player);
+	DeleteGO(waveManager);
+	DeleteGO(m_gameUI);
+	DeleteGO(gameCamera);
+	DeleteGO(nest);
+	DeleteGO(m_bossWarning);	//負けたときは作っていないのでnullptrのまま。DeleteGOはnullptrでも大丈夫。
+	//ゲーム中に出てきたもの（ヘビ・弾・どんぐり・ダメージの数字）を、名前で探して全部消す。
+	for (const char* name : SPAWNED_OBJECT_NAMES)
+	{
+		QueryGOs<IGameObject>(name, [](IGameObject* go)
+			{
+				DeleteGO(go);
+				//全部消したいので、いつも次へ進む。
+				return true;
+			});
+	}
+}
 bool Game::Start()
 {
 	//レイトレーシング(映り込みの計算)は重いのでオフにする。
 	g_renderingEngine->DisableRaytracing();
 	//森のステージ（地面・木・岩・見えない壁・空）を作る。リスが落ちないように、リスより先に作る。
-	NewGO<Stage>(0, "stage");
+	m_stage = NewGO<Stage>(0, "stage");
 	//プレイヤーのオブジェクトを作る。
 	player = NewGO<Player>(0, "player");
 	//敵の出現を管理するオブジェクトを作る。
-	NewGO<WaveManager>(0, "waveManager");
+	waveManager=NewGO<WaveManager>(0, "waveManager");
 	//照準などのUIを作る。
-	NewGO<GameUI>(0, "gameUI");
+	m_gameUI = NewGO<GameUI>(0, "gameUI");
 	
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
@@ -27,7 +56,7 @@ bool Game::Start()
 	m_modelRender.Init("Assets/modelData/Squirrel.tkm");
 
 	//巣の木を作る。幹が太いので、リスと重ならないように離して置く。
-	Nest* nest = NewGO<Nest>(0, "nest");
+	nest = NewGO<Nest>(0, "nest");
 	nest->SetPosition(Vector3(0.0f, 0.0f, 400.0f));
 
 	return true;
@@ -35,6 +64,51 @@ bool Game::Start()
 
 void Game::Update()
 {
+	CheckGameEnd();
+}
+
+void Game::CheckGameEnd()
+{
+	//まだ決まっていなければ、勝ち負けを調べる。
+	if (!m_isEnd)
+	{
+		if (player->IsDead() || nest->IsBroken())
+		{
+			//リスが倒れたか、巣が壊れたら負け。
+			m_isEnd = true;
+			m_isClear = false;
+		}
+		else if (waveManager->Finished())
+		{
+			//全部のウェーブを守りきったら勝ち。負けを先に調べるので、同じフレームなら負けになる。
+			m_isEnd = true;
+			m_isClear = true;
+			//ボスが来る警告を出す（ボス戦はまだ無いので、警告だけ見せてクリアにする）。
+			m_bossWarning = NewGO<BossWarning>(0, "bossWarning");
+		}
+		return;
+	}
+	if (m_isClear)
+	{
+		//勝ったときは、警告が終わるまで待つ。
+		if (!m_bossWarning->IsFinished())
+		{
+			return;
+		}
+	}
+	else
+	{
+		//負けたときは、少し待つ。
+		m_endTimer += g_gameTime->GetFrameDeltaTime();
+		if (m_endTimer < END_WAIT_TIME)
+		{
+			return;
+		}
+	}
+	//結果画面を作って、勝ったかどうかを伝える。
+	Result* result = NewGO<Result>(0, "result");
+	result->SetClear(m_isClear);
+	DeleteGO(this);
 }
 
 void Game::Render(RenderContext& rc)

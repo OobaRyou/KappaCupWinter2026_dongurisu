@@ -113,7 +113,7 @@ bool Enemy::Damage(int damage, const Vector3& hitposion)
 	{
 		return false;
 	}
-	DamageNumber *damageNumber=NewGO<DamageNumber>(0);
+	DamageNumber *damageNumber=NewGO<DamageNumber>(0, "damageNumber");	//名前は、Gameが消えるときに探して消すため。
 	damageNumber->Init(damage,hitposion);
 	m_hp -= damage;
 	if (m_hp <= 0)
