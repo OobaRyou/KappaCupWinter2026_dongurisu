@@ -45,8 +45,6 @@ namespace {
 	const int MAX_HP = 50;
 	//無敵時間
 	const float INVINCIBLE_TIME = 1.0f;
-	//確認用：Lキー(Xボタン)で受けるダメージ。
-	const int DEBUG_DAMAGE = 10;
 	//登る速さ。
 	const float CLIMB_SPEED = 80.0f;
 	//壁を探す距離。レイの始点(リスの中心)からこの長さだけ前を調べる。
@@ -125,10 +123,6 @@ void Player::Update()
 	m_invincibleTimer -= DELTA_TIME;
 	//
 	m_blinkCount += 1;
-	//確認用：Lキー(Xボタン)でダメージを受ける。敵の攻撃ができたら消す。
-	if (g_pad[0]->IsTrigger(enButtonX)) {
-		Damage(DEBUG_DAMAGE);
-	}
 	if (m_isClimbing)
 	{
 		Climb();
@@ -266,13 +260,6 @@ void Player::Rotation()
 }
 void Player::PlayAnimation()
 {
-	//確認用：Aボタン(キーボードのJ)で 自動→idle→idle2→run→dying→walk→jump→自動… と切り替える。
-	if (g_pad[0]->IsTrigger(enButtonY)) {
-		previewAnimation++;
-		if (previewAnimation >= enAnimationClip_Num) {
-			previewAnimation = -1;
-		}
-	}
 
 	int animNo = previewAnimation;
 	if (animNo == -1) {
@@ -312,14 +299,6 @@ void Player::PlayAnimation()
 		}
 	}
 	modelRender.PlayAnimation(animNo, 0.2f);
-
-	//再生中のアニメーション名を表示する。
-	const wchar_t* animNames[enAnimationClip_Num] = { L"idle", L"idle2", L"run", L"dying", L"walk", L"jump", L"climbStop" };
-	wchar_t text[128];
-	//確認用：HPと弾薬数も表示する。
-	swprintf_s(text, L"anim: %s%s\n[J / A] change\nHP: %d  ammo: %d", animNames[animNo], previewAnimation == -1 ? L" (auto)" : L"", m_hp, m_ammo);
-	fontRender.SetText(text);
-	fontRender.SetPosition(-900.0f, 400.0f, 0.0f);
 }
 
 //描画処理。
@@ -333,10 +312,6 @@ void Player::Render(RenderContext& rc)
 	//リス描画処理
 	modelRender.Draw(rc);
 	}
-	
-
-	
-	fontRender.Draw(rc);
 }
 void Player::AddAmmo(int amount)
 {

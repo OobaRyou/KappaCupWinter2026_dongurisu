@@ -62,7 +62,6 @@ public:
 	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
 	//確認用：再生するアニメーションを固定する番号。-1なら自動(移動中はrun、止まっているとidle)。
 	int previewAnimation = -1;
-	FontRender fontRender;		//確認用の文字表示。
 	CharacterController characterController;  //キャラクターコントローラー。
 	Vector3 moveSpeed;		//移動速度。
 	Quaternion rotation;  //クォータニオン。
