@@ -88,3 +88,11 @@ const Vector3& Nest::GetPosition() const
 {
 	return m_position;
 }
+int Nest::GetHp()
+{
+	return m_hp;
+}
+int Nest::GetMaxHp()
+{
+	return NEST_MAX_HP;
+}

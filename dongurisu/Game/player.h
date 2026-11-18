@@ -42,6 +42,10 @@ public:
 	int GetMaxAmmo();
 	//現在の弾の数を取得する
 	int GetAmmo();
+	//最大HPを取得する。
+	int GetMaxHp();
+	//現在のHPを取得する
+	int GetHp();
 	//メンバ変数。
 	ModelRender modelRender;	//モデルレンダ―。
 	Vector3 position;			//座標。

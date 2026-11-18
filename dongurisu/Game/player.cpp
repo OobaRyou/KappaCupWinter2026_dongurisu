@@ -358,6 +358,14 @@ int Player::GetMaxAmmo()
 {
 	return MAX_AMMO;
 }
+int Player::GetMaxHp()
+{
+	return MAX_HP;
+}
+int Player::GetHp()
+{
+	return m_hp;
+}
 void Player::Fire()
 {
 	m_fireTimer -= DELTA_TIME;

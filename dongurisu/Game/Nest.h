@@ -16,6 +16,10 @@ public:
 	void Damage(int damage);
 	//壊れているか
 	bool IsBroken()const;
+	//最大HPを取得する
+	int GetMaxHp();
+	//現在のHPを取得する
+	int GetHp();
 	const Vector3& GetPosition() const;
 
 	
