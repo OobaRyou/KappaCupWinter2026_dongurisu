@@ -22,7 +22,7 @@ void Title::Update()
 
 
 
-	if (g_pad[0]->IsTrigger(enButtonA))
+	if (g_pad[0]->IsTrigger(enButtonB))
 	{
 		NewGO<Game>(0, "game");
 		DeleteGO(this);
