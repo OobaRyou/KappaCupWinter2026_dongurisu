@@ -141,6 +141,10 @@ const Vector3& Enemy::GetPosition() const
 {
 	return m_position;
 }
+int Enemy::GetHp() const
+{
+	return m_hp;
+}
 Enemy::EnState Enemy::GetAnimationState()
 {
 	return m_state;

@@ -32,8 +32,10 @@ public:
 	bool IsDead() const;
 	// 座標を設定する。 
 	void SetPosition(const Vector3& position);
-	//座標を取得する。 
+	//座標を取得する。
 	const Vector3& GetPosition() const;
+	/** 今の体力を取得する。 */
+	int GetHp() const;
 
 protected:
 	// モデル(tkm)のファイルパスを返す。 

@@ -10,7 +10,6 @@ public:
 	/** 描画処理。 */
 	void Render(RenderContext& rc);
 	void Update();
-
 private:
 	SpriteRender m_crosshairRender;		//照準の画像。
 	SpriteRender m_beltRender;			//弾薬数の下に敷く帯の画像。
@@ -25,8 +24,15 @@ private:
 	SpriteRender m_nestHpFillRender;	//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
 	SpriteRender m_nestHpIconRender;	//巣のHPゲージのアイコン。
 	Nest* m_nest = nullptr;				//巣のHPを聞く相手。
+	FontRender m_bulletNameRender;		//今の弾の種類の文字（「[Q] ACORN」）。
+	SpriteRender m_bossHpFrameRender;	//カラスのHPゲージの枠。
+	SpriteRender m_bossHpFillRender;	//カラスのHPゲージの中身。
+	FontRender m_bossNameRender;		//カラスのHPゲージの上に出す名前。
+	bool m_isBossVisible = false;		//カラスのHPゲージを出すか（生きているカラスがいるか）。
 	/** HPゲージの中身の長さと色を、今のHPに合わせる。 */
 	void UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp);
+	/** 生きているカラスを探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
+	void UpdateBossGauge();
 	
 
 };

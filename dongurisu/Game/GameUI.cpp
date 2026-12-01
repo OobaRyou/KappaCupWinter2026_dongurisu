@@ -2,34 +2,55 @@
 #include "GameUI.h"
 #include"player.h"
 #include "Nest.h"
+#include "Crow.h"
 namespace
 {
+	
+	
 	const float CROSSHAIR_SIZE = 128.0f;	//照準の画像の大きさ（縦横）。
-	//弾薬数のUI。画面の左下に出す（画面は1920×1080で、まん中が(0,0)、上が＋）。
+	//画面は1920×1080で、まん中が(0,0)、上が＋。
+	//左下にリスと巣のHP、右下に弾、上のまん中にカラスのHPを出す。左上の残りの敵の数は WaveManager が出す。
+
+	//弾薬数のUI。画面の右下に出す。
 	const float BELT_WIDTH = 400.0f;			//帯の画像の幅。
 	const float BELT_HEIGHT = 100.0f;			//帯の画像の高さ。
-	const Vector3 BELT_POSITION = Vector3(-650.0f, -455.0f, 0.0f);	//帯の中心の位置。
+	const Vector3 BELT_POSITION = Vector3(700.0f, -455.0f, 0.0f);	//帯の中心の位置。
 	const float AMMO_ICON_SIZE = 120.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 AMMO_ICON_POSITION = Vector3(-860.0f, -450.0f, 0.0f);	//アイコンの中心の位置（帯の左端に重ねる）。
-	const Vector3 AMMO_TEXT_POSITION = Vector3(-780.0f, -420.0f, 0.0f);	//文字の左上の位置（アイコンの右）。
+	const Vector3 AMMO_ICON_POSITION = Vector3(490.0f, -450.0f, 0.0f);	//アイコンの中心の位置（帯の左端に重ねる）。
+	const Vector3 AMMO_TEXT_POSITION = Vector3(570.0f, -420.0f, 0.0f);	//文字の左上の位置（アイコンの右）。
 	const float AMMO_TEXT_SCALE = 1.5f;			//文字の大きさ。
 	const float AMMO_TEXT_SHADOW_OFFSET = 2.0f;	//文字の影をずらす量（ピクセル）。
+	const int AMMO_DANGER_NUM = 10;				//弾薬がこれ以下なら、文字を赤くする。
+	// 弾の種類の文字の左上の位置。弾薬数の帯の上に出す。 
+	const Vector3 BULLET_NAME_POSITION = Vector3(510.0f, -340.0f, 0.0f);
+	const float BULLET_NAME_SCALE = 1.0f;		//弾の種類の文字の大きさ。
 
-	//リスのHPゲージ。弾薬数の上に出す。
+	//リスのHPゲージ。左下の、巣のHPゲージの上に出す。
 	const float PLAYER_GAUGE_WIDTH = 400.0f;	//ゲージの幅（画像は512×64なので、縦横の比を8:1にそろえる）。
 	const float PLAYER_GAUGE_HEIGHT = 50.0f;	//ゲージの高さ。
-	const Vector3 PLAYER_GAUGE_POSITION = Vector3(-630.0f, -350.0f, 0.0f);	//ゲージの中心の位置。
+	const Vector3 PLAYER_GAUGE_POSITION = Vector3(-630.0f, -370.0f, 0.0f);	//ゲージの中心の位置。
 	const float PLAYER_ICON_SIZE = 100.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 PLAYER_ICON_POSITION = Vector3(-860.0f, -350.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	const Vector3 PLAYER_ICON_POSITION = Vector3(-860.0f, -370.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
 
-	//巣のHPゲージ。画面の上のまん中に、リスのものより大きく出す。
-	const float NEST_GAUGE_WIDTH = 600.0f;		//ゲージの幅。
-	const float NEST_GAUGE_HEIGHT = 75.0f;		//ゲージの高さ。
-	const Vector3 NEST_GAUGE_POSITION = Vector3(0.0f, 460.0f, 0.0f);	//ゲージの中心の位置。
-	const float NEST_ICON_SIZE = 120.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 NEST_ICON_POSITION = Vector3(-310.0f, 460.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	//巣のHPゲージ。左下に、リスのものと同じ大きさで出す。
+	const float NEST_GAUGE_WIDTH = 400.0f;		//ゲージの幅。
+	const float NEST_GAUGE_HEIGHT = 50.0f;		//ゲージの高さ。
+	const Vector3 NEST_GAUGE_POSITION = Vector3(-630.0f, -470.0f, 0.0f);	//ゲージの中心の位置。
+	const float NEST_ICON_SIZE = 100.0f;		//アイコンの大きさ（縦横）。
+	const Vector3 NEST_ICON_POSITION = Vector3(-860.0f, -470.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
 
-	/** 中身の画像の基準点を左はしにするピボット（x=0が左はし、y=0.5が上下のまん中）。 */
+	//カラスのHPゲージ。カラスが出ている間だけ、画面の上のまん中に出す。
+	const float BOSS_GAUGE_WIDTH = 600.0f;		//ゲージの幅。
+	const float BOSS_GAUGE_HEIGHT = 50.0f;		//ゲージの高さ。
+	const Vector3 BOSS_GAUGE_POSITION = Vector3(0.0f, 450.0f, 0.0f);	//ゲージの中心の位置。
+	//カラスの名前の文字の左上の位置。ゲージの左はしの上に出す。 
+	const Vector3 BOSS_NAME_POSITION = Vector3(-300.0f, 515.0f, 0.0f);
+	const float BOSS_NAME_SCALE = 1.0f;			//カラスの名前の文字の大きさ。
+
+	//文字の影の色（黒）。明るい背景でも読めるようにする。 
+	const Vector4 TEXT_SHADOW_COLOR = Vector4(0.0f, 0.0f, 0.0f, 1.0f);
+
+	//中身の画像の基準点を左はしにするピボット（x=0が左はし、y=0.5が上下のまん中）。 
 	const Vector2 GAUGE_FILL_PIVOT = Vector2(0.0f, 0.5f);
 	//HPゲージの「残りわずか」を長く見せるための折れ曲がりの点。
 	const float GAUGE_BEND_REAL = 0.2f;		//本当の割合がここまでを「残りわずか」とする。
@@ -41,7 +62,7 @@ namespace
 	const Vector4 GAUGE_COLOR_DANGER = Vector4(1.0f, 0.25f, 0.2f, 1.0f);	//残りわずか（赤）。
 	const float GAUGE_CAUTION_LINE = 0.5f;	//見せる割合がこれ以下なら黄。
 	const float GAUGE_DANGER_LINE = 0.35f;	//見せる割合がこれ以下なら赤。
-	/** 本当の割合（0〜1）を、ゲージに見せる割合（0〜1）に直す。残りわずかの所を長く見せる。 */
+	// 本当の割合（0〜1）を、ゲージに見せる割合（0〜1）に直す。残りわずかの所を長く見せる。 
 	float ToDisplayRatio(float realRatio)
 	{
 		if (realRatio < GAUGE_BEND_REAL)
@@ -76,7 +97,12 @@ bool GameUI::Start()
 	//弾薬数の文字。中身（「30 / 30」）は Update で毎フレーム入れる。
 	m_fontRender.SetPosition(AMMO_TEXT_POSITION);
 	m_fontRender.SetScale(AMMO_TEXT_SCALE);
-	m_fontRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, Vector4(0.0f, 0.0f, 0.0f, 1.0f));	//黒い影で、明るい背景でも読めるようにする。
+	m_fontRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
+
+	//弾の種類の文字。中身（「[Q] ACORN」）は Update で毎フレーム入れる。
+	m_bulletNameRender.SetPosition(BULLET_NAME_POSITION);
+	m_bulletNameRender.SetScale(BULLET_NAME_SCALE);
+	m_bulletNameRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
 
 	//リスのHPゲージの枠。
 	m_playerHpFrameRender.Init("Assets/sprite/hp_frame.DDS", PLAYER_GAUGE_WIDTH, PLAYER_GAUGE_HEIGHT);
@@ -116,7 +142,24 @@ bool GameUI::Start()
 	m_nestHpIconRender.Init("Assets/sprite/hp_icon_nest.DDS", NEST_ICON_SIZE, NEST_ICON_SIZE);
 	m_nestHpIconRender.SetPosition(NEST_ICON_POSITION);
 	m_nestHpIconRender.Update();
-	
+
+	//カラスのHPゲージの枠と中身。中身は、ほかのゲージと同じく左はしを基準にする。
+	m_bossHpFrameRender.Init("Assets/sprite/hp_frame.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
+	m_bossHpFrameRender.SetPosition(BOSS_GAUGE_POSITION);
+	m_bossHpFrameRender.Update();
+	Vector3 bossFillPosition = BOSS_GAUGE_POSITION;
+	bossFillPosition.x -= BOSS_GAUGE_WIDTH * 0.5f;
+	m_bossHpFillRender.Init("Assets/sprite/hp_fill.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
+	m_bossHpFillRender.SetPivot(GAUGE_FILL_PIVOT);
+	m_bossHpFillRender.SetPosition(bossFillPosition);
+	m_bossHpFillRender.Update();
+
+	//カラスの名前の文字。
+	m_bossNameRender.SetText(L"CROW");
+	m_bossNameRender.SetPosition(BOSS_NAME_POSITION);
+	m_bossNameRender.SetScale(BOSS_NAME_SCALE);
+	m_bossNameRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
+
 	return true;
 }
 void GameUI::Render(RenderContext& rc)
@@ -125,6 +168,7 @@ void GameUI::Render(RenderContext& rc)
 	m_beltRender.Draw(rc);
 	m_ammoRender.Draw(rc);
 	m_fontRender.Draw(rc);
+	m_bulletNameRender.Draw(rc);
 	//HPゲージ。枠→中身→アイコンの順に描いて、アイコンが一番上に重なるようにする。
 	m_playerHpFrameRender.Draw(rc);
 	m_playerHpFillRender.Draw(rc);
@@ -132,6 +176,13 @@ void GameUI::Render(RenderContext& rc)
 	m_nestHpFrameRender.Draw(rc);
 	m_nestHpFillRender.Draw(rc);
 	m_nestHpIconRender.Draw(rc);
+	//カラスのHPゲージは、カラスがいる間だけ出す。
+	if (m_isBossVisible)
+	{
+		m_bossHpFrameRender.Draw(rc);
+		m_bossHpFillRender.Draw(rc);
+		m_bossNameRender.Draw(rc);
+	}
 }
 void GameUI::Update()
 {
@@ -142,14 +193,19 @@ void GameUI::Update()
 		wchar_t text[32];
 		swprintf_s(text, L"%d/%d", ammo, maxAmmo);
 		m_fontRender.SetText(text);
-		if (ammo <= 10)
+		if (ammo <= AMMO_DANGER_NUM)
 		{
 			m_fontRender.SetColor(1.0f, 0.2f, 0.2f, 1.0f);
 		}
-		if (ammo >= 11)
+		else
 		{
 			m_fontRender.SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 		}
+
+		//弾の種類。切り替えのキーも一緒に出して、切り替えられることが分かるようにする。
+		wchar_t bulletText[32];
+		swprintf_s(bulletText, L"[Q] %s", m_player->GetBulletName());
+		m_bulletNameRender.SetText(bulletText);
 
 		//リスのHPゲージ。
 		UpdateHpGauge(m_playerHpFillRender, m_player->GetHp(), m_player->GetMaxHp());
@@ -158,6 +214,28 @@ void GameUI::Update()
 	{
 		//巣のHPゲージ。
 		UpdateHpGauge(m_nestHpFillRender, m_nest->GetHp(), m_nest->GetMaxHp());
+	}
+	UpdateBossGauge();
+}
+void GameUI::UpdateBossGauge()
+{
+	//敵の中から、生きているカラスを探す。カラスもヘビも "enemy" という名前なので、FindGO では見分けられない。
+	Crow* crow = nullptr;
+	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
+		{
+			Crow* found = dynamic_cast<Crow*>(enemy);
+			if (found != nullptr && !found->IsDead())
+			{
+				crow = found;
+				//見つかったので、探すのをやめる。
+				return false;
+			}
+			return true;
+		});
+	m_isBossVisible = crow != nullptr;
+	if (m_isBossVisible)
+	{
+		UpdateHpGauge(m_bossHpFillRender, crow->GetHp(), crow->GetMaxHp());
 	}
 }
 void GameUI::UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp)
