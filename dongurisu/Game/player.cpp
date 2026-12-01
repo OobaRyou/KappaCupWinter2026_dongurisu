@@ -1,7 +1,7 @@
 ﻿#include "stdafx.h"
 #include "player.h"
 #include "Enemy.h"
-
+#include "Nest.h"
 namespace {
 	/** モデルの原点は足元より上にあるので、表示するときにこの分だけ上げて足を地面に合わせる。 */
 	const float MODEL_FOOT_OFFSET = 9.4f;
@@ -72,9 +72,15 @@ namespace {
 	//押し出しで調べる向きの数。
 	const int PUSH_OUT_DIRECTIONS = 8;
 	//撃っている間足を遅くする
-	const float GUN_SPEED = 0.7;
+	const float GUN_SPEED = 0.7f;
 }
+bool Player::Start()
+{
+	//巣が壊れたら止まるので、巣を探して覚えておく。巣はリスより後に作られるので、コンストラクタではなくここで探す。
+	m_nest = FindGO<Nest>("nest");
+	return true;
 
+}
 Player::Player()
 {
 	//アニメーションクリップをロードする。
@@ -96,7 +102,7 @@ Player::Player()
 	animationClips[enAnimationClip_climbStop].SetLoopFlag(true);
 	//ユニティちゃんのモデルを読み込む。
 	modelRender.Init("Assets/modelData/Squirrel.tkm", animationClips, enAnimationClip_Num, enModelUpAxisY);
-
+	
 	//キャラコンを初期化する。
 	characterController.Init(6.0f,8.0f, position);
 	m_ammo = MAX_AMMO;
@@ -109,7 +115,7 @@ Player::~Player()
 void Player::Update()
 {
 
-	if (IsDead())
+	if (IsDead()||m_nest->IsBroken())
 	{	//アニメーションの再生。
 		PlayAnimation();
 
@@ -266,6 +272,10 @@ void Player::PlayAnimation()
 		if (IsDead() == true)
 		{
 			animNo = enAnimationClip_dying;
+		}
+		else if(m_nest->IsBroken())
+		{
+			animNo = enAnimationClip_idle;
 		}
 		else if (m_isClimbing)
 		{

@@ -1,11 +1,13 @@
 ﻿#pragma once
 #include"InputHelper.h"
 #include"Bullet.h"
+class Nest;
 class Player:public IGameObject
 {
 public:
 	Player();
 	~Player();
+	bool Start();
 	//更新処理。
 	void Update();
 	//描画処理。
@@ -76,5 +78,6 @@ public:
 	Vector3 m_wallNormal;	//張りついている壁の向き(壁からリスの方へ向かう向き)。
 	float m_wallDistance = 0.0f;	//壁までの距離。
 	float m_climbHeadAngle = 0.0f;	//壁の上での頭の向き(0度で上、90度で右、180度で下)。
+	Nest* m_nest=nullptr;
 };
 
