@@ -4,12 +4,12 @@
 #include"Enemy.h"
 namespace
 {
-	//ウェーブごとの出現データ。{ 制限時間, 場に出てよい数, 出す間隔 }。上から1回目、2回目、3回目。
+	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔 }。上から1回目、2回目、3回目。
 	const WaveData WAVE_TABLE[] =
 	{
-		{90.0f,12, 2.0f },		//1回目。90秒、同時に10匹まで。
-		{90.0f,15, 2.0f },		//2回目。90秒、同時に15匹まで。
-		{ 120.0f,20, 2.0f },		//3回目。120秒、同時に20匹まで。
+		{ 20, 12, 2.0f },		//1回目。合計20匹、同時に12匹まで。
+		{ 30, 15, 2.0f },		//2回目。合計30匹、同時に15匹まで。
+		{ 40, 20, 2.0f },		//3回目。合計40匹、同時に20匹まで。
 	};
 	//ウェーブの数。
 	const int WAVE_NUM = sizeof(WAVE_TABLE) / sizeof(WAVE_TABLE[0]);
@@ -33,15 +33,19 @@ namespace
 	/** ウェーブの文字の位置。FontRenderの位置は文字の左上なので、まん中に見えるように左へずらしている。 */
 	const Vector3 WAVE_TEXT_POSITION = Vector3(-250.0f, 250.0f, 0.0f);
 	const float WAVE_TEXT_SCALE = 2.5f;		//ウェーブの文字の大きさ。
+	/** 残りの敵の数の文字の位置（文字の左上）。画面の左上の、エンジンが出すFPSの文字の下。 */
+	const Vector3 REMAIN_TEXT_POSITION = Vector3(-920.0f, 460.0f, 0.0f);
+	const float REMAIN_TEXT_SCALE = 1.2f;	//残りの敵の数の文字の大きさ。
 }
 bool WaveManager::Start()
 {
-	//1回目のウェーブの時間を入れる。
-	m_waveTimer = WAVE_TABLE[0].waveTime;
 	//文字の見た目を決める。黒い影を付けて、明るい背景でも読めるようにする。
 	m_waveTextRender.SetPosition(WAVE_TEXT_POSITION);
 	m_waveTextRender.SetScale(WAVE_TEXT_SCALE);
 	m_waveTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_enemyCount.SetPosition(REMAIN_TEXT_POSITION);
+	m_enemyCount.SetScale(REMAIN_TEXT_SCALE);
+	m_enemyCount.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
 	ShowWaveText(L"WAVE 1");
 	return true;
 }
@@ -65,10 +69,8 @@ void WaveManager::Update()
 	case EnWaveState::spawning:
 	{
 		const WaveData& wave = WAVE_TABLE[m_waveNo];
-		//ウェーブの残り時間を減らす。
-		m_waveTimer -= g_gameTime->GetFrameDeltaTime();
-		//時間切れなら、全滅を待つ。
-		if (m_waveTimer<=0.0f)
+		//決まった数を全部出し終わったら、全滅を待つ。
+		if (m_spawnCount >= wave.enemyNum)
 		{
 			m_state = EnWaveState::waiting;
 			break;
@@ -114,7 +116,25 @@ void WaveManager::Update()
 		//全部終わったので、何もしない。
 		break;
 	}
-	
+
+	//残りの敵の数の文字を、今の数に合わせる。
+	const WaveData& wave = WAVE_TABLE[m_waveNo < WAVE_NUM ? m_waveNo : WAVE_NUM - 1];
+	int totalNum = wave.enemyNum;	//このウェーブの敵の合計。
+	//今が何回目のウェーブかも、左上にいっしょに出す。
+	int showWaveNo = (m_waveNo < WAVE_NUM ? m_waveNo : WAVE_NUM - 1) + 1;
+	wchar_t remainText[64];
+	swprintf_s(remainText, L"WAVE %d  ENEMY %d / %d", showWaveNo, CountRemaining(), totalNum);
+	m_enemyCount.SetText(remainText);
+}
+int WaveManager::CountRemaining()
+{
+	if (m_waveNo >= WAVE_NUM)
+	{
+		return 0;
+	}
+	const WaveData& wave = WAVE_TABLE[m_waveNo];
+	//まだ出していない数と、場にいる数を足すと、まだ倒していない数になる。
+	return (wave.enemyNum - m_spawnCount) + CountEnemies();
 }
 int WaveManager::CountEnemies()
 {
@@ -144,7 +164,6 @@ void WaveManager::Nextwave()
 	//次のウェーブの準備をする。
 	m_spawnCount = 0;
 	m_spawnTimer = 0.0f;
-	m_waveTimer = WAVE_TABLE[m_waveNo].waveTime;
 	m_state = EnWaveState::spawning;
 	//「WAVE 2」のように、人に見せる番号（1から数える）で出す。
 	wchar_t text[32];
@@ -163,6 +182,11 @@ void WaveManager::Render(RenderContext& rc)
 	if (m_waveTextTimer > 0.0f)
 	{
 		m_waveTextRender.Draw(rc);
+	}
+	//敵が出ているあいだだけ、残りの数を出す。
+	if (m_state == EnWaveState::spawning || m_state == EnWaveState::waiting)
+	{
+		m_enemyCount.Draw(rc);
 	}
 }
 bool WaveManager::Finished()
