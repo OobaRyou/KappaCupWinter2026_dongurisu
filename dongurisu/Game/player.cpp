@@ -16,13 +16,11 @@ namespace {
 	const float GRAVITY = 1200.0f;
 	/** 1フレームの時間(秒)。 */
 	const float DELTA_TIME =1.0f / 60.0f;
-	//ドングリの弾の速さ
-	const float BULLET_SPEED = 600.0f;
 	//発射位置高さ
 	const float MOUTH_HEIGHT = 12.0f;
 	//発射位置中心からの距離
 	const float MOUTH_FORWARD = 10.0f;
-	//照準の先を探す一番遠い距離。弾が消えるまでに飛ぶ距離（600×2秒＝1200）に合わせる。
+	//照準の先を探す一番遠い距離。弾が消えるまでに飛ぶ距離（Bullet の速さ600×2秒＝1200）に合わせる。
 	const float AIM_MAX_DISTANCE = 1200.0f;
 	//撃ったあと、照準の方を向き続ける時間（秒）。
 	const float AIM_FACE_TIME = 0.5f;
@@ -32,14 +30,6 @@ namespace {
 	const float AIM_MIN_DISTANCE_FROM_MOUTH = 30.0f;
 	//木や地面を探す光線を、近い当たりへ縮めながら何回やり直すか（エンジンの光線は一番近い当たりを返さないことがあるため）。
 	const int AIM_RAY_RETRY = 4;
-	//撃つクールタイム
-	const float FIRE_INTERVAL = 0.1f;
-	//一回の発射で出る量
-	const int FRAGMENT_COUNT = 10;
-	//広がる角度（片側、度）。照準の枠の内側に収まる角度にしている。
-	//枠の半分の幅は画面で48ピクセル、画面の高さの半分は540ピクセル、縦の画角は60度なので、
-	//atan(48 / 540 × tan(30度)) ≒ 2.9度。照準の画像の大きさを変えたら、ここも合わせて変える。
-	const float SPREAD_ANGLE = 2.9f;
 	//弾の最大保有数
 	const int MAX_AMMO = 50;
 	//最大HP
@@ -357,10 +347,32 @@ int Player::GetHp()
 {
 	return m_hp;
 }
+Bullet::EnBulletType Player::GetBulletType() const
+{
+	return m_bulletType;
+}
+const wchar_t* Player::GetBulletName() const
+{
+	return Bullet::GetTypeData(m_bulletType).name;
+}
+void Player::SwitchBulletType()
+{
+	//次の番号にする。種類の数まで行ったら0に戻す。
+	int next = (static_cast<int>(m_bulletType) + 1) % static_cast<int>(Bullet::EnBulletType::Num);
+	m_bulletType = static_cast<Bullet::EnBulletType>(next);
+}
 void Player::Fire()
 {
 	m_fireTimer -= DELTA_TIME;
-	if (m_ammo == 0)
+	//弾の種類の切り替え。
+	if (m_input.IsSwitchBulletTrigger())
+	{
+		SwitchBulletType();
+	}
+	//撃つ間隔や数は、弾の種類ごとに Bullet が持っている。
+	const Bullet::TypeData& bulletType = Bullet::GetTypeData(m_bulletType);
+	//今の弾に必要な弾薬が足りなければ撃てない。
+	if (m_ammo < bulletType.ammoCost)
 	{
 		return;
 	}
@@ -388,12 +400,12 @@ void Player::Fire()
 	Vector3 direction = aimPosition - firePosition;
 	direction.Normalize();
 
-	for (int i=0;i < FRAGMENT_COUNT;i++)
+	for (int i=0;i < bulletType.bulletNum;i++)
 	{
 		float yawt = rand() / (float)RAND_MAX;
-		float yawAngle = (yawt * 2.0f - 1.0f) * SPREAD_ANGLE;
+		float yawAngle = (yawt * 2.0f - 1.0f) * bulletType.spreadAngle;
 		float pitcht = rand() / (float)RAND_MAX;
-		float pitchAngle = (pitcht * 2.0f - 1.0f) * SPREAD_ANGLE;
+		float pitchAngle = (pitcht * 2.0f - 1.0f) * bulletType.spreadAngle;
 		Vector3 fragmentDirection = direction;
 		Quaternion yaw;
 		yaw.SetRotationDeg(Vector3::Up, yawAngle);                  //真上を軸に回す → 左右に振れる。
@@ -403,11 +415,12 @@ void Player::Fire()
 		pitch.Apply(fragmentDirection);
 		Bullet* bullet = NewGO<Bullet>(0, "bullet");
 		bullet->SetPosition(firePosition);
-		bullet->SetVelocity(fragmentDirection* BULLET_SPEED);
+		bullet->SetDirection(fragmentDirection);
+		bullet->SetType(m_bulletType);
 	}
-	m_ammo -= 1;
+	m_ammo -= bulletType.ammoCost;
 	//撃ったので、次に撃てる時間までの時間をセットする
-	m_fireTimer = FIRE_INTERVAL;
+	m_fireTimer = bulletType.fireInterval;
 	//撃ったので、しばらく照準の方を向く。
 	m_aimTimer = AIM_FACE_TIME;
 }

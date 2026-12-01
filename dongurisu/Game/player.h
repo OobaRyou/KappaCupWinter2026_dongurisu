@@ -51,6 +51,12 @@ public:
 	int GetMaxHp();
 	//現在のHPを取得する
 	int GetHp();
+	/** 今の弾の種類を取得する。 */
+	Bullet::EnBulletType GetBulletType() const;
+	/** 今の弾の種類の名前（画面に出す文字）を取得する。 */
+	const wchar_t* GetBulletName() const;
+	/** 弾の種類を次のものに切り替える（Qキー、パッドはYボタン）。最後まで行ったら最初に戻る。 */
+	void SwitchBulletType();
 	//別のマスに移ったらヘビが追いかけるためのリスとの距離の地図を作り直す。
 	void UpdateDistanceMap();
 	//メンバ変数。
@@ -76,6 +82,7 @@ public:
 	float m_fireTimer = 0.0f;	//次に撃てるまでの時間
 	float m_aimTimer = 0.0f;	//撃ったあと、照準の方を向いていられる残り時間（秒）。
 	int m_ammo = 0;			//今の弾薬数
+	Bullet::EnBulletType m_bulletType = Bullet::EnBulletType::Acorn;	//今の弾の種類。
 	int m_hp = 0;			//体力
 	float m_invincibleTimer = 0.0f;		//被弾後の無敵時間
 	int m_blinkCount = 0;	//点滅用のフレーム数

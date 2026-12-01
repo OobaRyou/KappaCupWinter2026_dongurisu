@@ -9,14 +9,34 @@ namespace
 	const float DELTA_TIME = 1.0f / 60.0f;
 	//当たりの半径
 	const float HIT_RADIUS = 30.0f;
-	//弾のダメージ
-	const int BULLET_DAMAGE = 1;
+
+	//ショットガンの広がる角度は、照準の枠の内側に収まる角度にしている。
+	//枠の半分の幅は画面で48ピクセル、画面の高さの半分は540ピクセル、縦の画角は60度なので、
+	//atan(48 / 540 × tan(30度)) ≒ 2.9度。照準の画像の大きさを変えたら、ここも合わせて変える。
+	//速さは、消えるまでの時間（LIFE_TIME）と合わせて、Player の照準を探す距離（600×2秒＝1200）になるようにしている。
+	//松ぼっくりのモデルはまだ無いので、どんぐりを大きくして代わりにしている。
+	/** 弾の種類ごとの性能の表。並びは EnBulletType と同じにする。 */
+	const Bullet::TypeData BULLET_TYPE_TABLE[] =
+	{
+		//名前,			間隔,	数,	角度,	弾薬,	威力,	貫通,	速さ,		モデル,									大きさ
+		{ L"ACORN",		0.12f,	1,	0.0f,	1,		3,		false,	600.0f,		"Assets/modelData/acorn.tkm",			1.0f },	//どんぐり。
+		{ L"SHOTGUN",	0.1f,	10,	2.9f,	1,		1,		false,	600.0f,		"Assets/modelData/acorn_fragment.tkm",	2.0f },	//ショットガン。
+		{ L"PINECONE",	0.8f,	1,	0.0f,	3,		10,		true,	600.0f,		"Assets/modelData/acorn.tkm",			2.5f },	//松ぼっくり。
+	};
+	static_assert(sizeof(BULLET_TYPE_TABLE) / sizeof(BULLET_TYPE_TABLE[0]) == static_cast<int>(Bullet::EnBulletType::Num), "弾の種類の表と EnBulletType の数が合っていない。");
+}
+const Bullet::TypeData& Bullet::GetTypeData(EnBulletType type)
+{
+	return BULLET_TYPE_TABLE[static_cast<int>(type)];
 }
 bool Bullet::Start()
 {
-	m_modelRender.Init("Assets/modelData/acorn_fragment.tkm", nullptr, 0, enModelUpAxisY);
+	const TypeData& typeData = GetTypeData(m_type);
+	//向きと、種類の速さから、速度を決める。
+	m_velocity = m_direction * typeData.speed;
+	m_modelRender.Init(typeData.modelFilePath, nullptr, 0, enModelUpAxisY);
 	m_modelRender.SetShadowCasterFlag(false);
-	m_modelRender.SetScale(2.0f, 2.0f, 2.0f);
+	m_modelRender.SetScale(typeData.modelScale, typeData.modelScale, typeData.modelScale);
 	m_modelRender.SetPosition(m_position);
 	//破片事に最初の向きをバラバラにする
 	float angleY = rand() / (float)RAND_MAX * 360.0f;
@@ -64,7 +84,18 @@ void Bullet::Update()
 			Vector3 diff = enemy->GetPosition() - m_position;
 			if (diff.Length()<HIT_RADIUS )
 			{
-				enemy->Damage(BULLET_DAMAGE,m_position);
+				const TypeData& typeData = GetTypeData(m_type);
+				if (typeData.isPierce)
+				{
+					//通り抜ける弾は、まだ当たっていない敵にだけダメージを与えて、そのまま進む。
+					if (std::find(m_hitEnemies.begin(), m_hitEnemies.end(), enemy) == m_hitEnemies.end())
+					{
+						enemy->Damage(typeData.damage, m_position);
+						m_hitEnemies.push_back(enemy);
+					}
+					return true;
+				}
+				enemy->Damage(typeData.damage,m_position);
 				DeleteGO(this);
 				//一つの破片が２体に当たらないようにここで探すのをやめる
 				return false;
