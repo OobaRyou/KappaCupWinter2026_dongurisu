@@ -2,6 +2,7 @@
 #include "Snake.h"
 #include"player.h"
 #include"Nest.h"
+#include "Stage.h"
 #include"AcornItem.h"
 namespace
 {
@@ -12,6 +13,8 @@ namespace
 	const float CHASE_DISTANCE = 200.0f;
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
+	const float PLAYER_DIRECT_DISTANCE = 80.0f;//リスがこれより近ければ地図を使わずまっすぐ行く。
+	const float PLAYER_IGNORE_RADIUS = 40.0f;	//まっすぐ行けるか調べるとき、リスの周りのこの中は調べない。
 }
 Snake::Snake()
 {
@@ -78,21 +81,45 @@ void Snake::Move()
 	{
 		m_nest = FindGO<Nest>("nest");
 	}
+	if (m_stage == nullptr)
+	{
+		m_stage = FindGO<Stage>("stage");
+	}
 	UpdateTarget();
 	Vector3 targetPosition;	//目指す位置。
 	float stopDistance;		//止まる距離。
 	if (m_isTargetPlayer)
 	{
-		//リスを目指す。
-		targetPosition = m_player->position;
-		stopDistance = STOP_DISTANCE;
+		//遠いときか、間に木や岩があるときは、地図を見て進む。
+		if (GetDistanceToPlayer() > PLAYER_DIRECT_DISTANCE|| !m_stage->GetGridMap().IsLineOpen(m_position, m_player->position, PLAYER_IGNORE_RADIUS))
+		{
+			//リスから遠いうちは、地図を見て、木や岩をよけた次のマスを目指す。
+			targetPosition = m_stage->GetGridMap().GetNextPosition(EnDistanceMap::Player, m_position);
+			stopDistance = 0.0f;
+		}
+		else
+		{
+			//近くまで来たら、リスそのものを目指して噛む。
+			targetPosition = m_player->position;
+			stopDistance = STOP_DISTANCE;
+		}
 	}
 	else
 	{
-		//巣を目指す。
-		targetPosition = m_nest->GetPosition();
-		stopDistance = NEST_STOP_DISTANCE;
+		if (GetDistanceToNest() > NEST_STOP_DISTANCE|| !m_stage->GetGridMap().IsLineOpen(m_position, m_nest->GetPosition(), NEST_STOP_DISTANCE))
+		{
+			//巣から遠いうちは、地図を見て、木や岩をよけた次のマスを目指す。止まらずに進み続ける。
+			targetPosition = m_stage->GetGridMap().GetNextPosition(EnDistanceMap::Nest, m_position);
+			stopDistance = 0.0f;
+		}
+		else
+		{
+			//巣の近くまで来たら、巣そのものを目指す。ここで止まって噛む。
+			targetPosition = m_nest->GetPosition();
+			stopDistance = NEST_STOP_DISTANCE;
+		}
 	}
+
 	//ヘビから目標への向きと距離を求める。上下は無視する。
 //Move は距離だけでなく向きも使うので、ここで計算する。
 	Vector3 toTarget = targetPosition - m_position;

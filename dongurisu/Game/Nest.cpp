@@ -1,11 +1,13 @@
 ﻿#include "stdafx.h"
 #include "Nest.h"
 #include"player.h"
+#include"Stage.h"
 namespace
 {
 	const int NEST_MAX_HP = 500;
 	const float REFILL_RANGE = 180.0f;//補充できる、木の中心からの横の距離。
 	const float REFILL_TIME = 2.0f;//補充までにかかる時間。
+	const float NEST_RADIUS = 100.0f;	//巣の木の幹の太さ（半径）。地図に書きこむのに使う。
 }
 bool Nest::Start()
 {
@@ -26,6 +28,10 @@ bool Nest::Start()
 	m_colliderRender.Update();
 	//読んだ形から当たり判定を作る。
 	m_physics.CreateFromModel(m_colliderRender.GetModel(), m_colliderRender.GetModel().GetWorldMatrix());
+	//地図に巣の幹を書きこんで、巣までの距離の地図を作る。Stageは巣より先に作っているので、もうある。
+	GridMap& gridMap = FindGO<Stage>("stage")->GetGridMap();
+	gridMap.SetCircle(m_position, NEST_RADIUS, EnCellType::Climbable);
+	gridMap.BuildDistanceMap(EnDistanceMap::Nest, m_position, NEST_RADIUS);
 	m_player = FindGO<Player>("player");
 	m_hp = NEST_MAX_HP;
 	return true;

@@ -7,14 +7,15 @@ namespace
 	{
 		const char* filePath;			//見た目のモデル。
 		const char* colliderFilePath;	//当たり判定の形（幹と枝だけのモデル）。
+		float radius;					//幹の太さ（半径）。地図のマスに印をつけるのに使う。
 	};
 	//木の種類。TreeData の type は、この表の何番目かを表す。
 	const TreeKind TREE_KINDS[] =
 	{
-		{ "Assets/modelData/stage_plane_tree.tkm", "Assets/modelData/stage_plane_tree_collider.tkm" },		//0: プラタナス（高さ2100）。
-		{ "Assets/modelData/stage_tree_pack.tkm", "Assets/modelData/stage_tree_pack_collider.tkm" },		//1: 葉の大きい木（高さ1900）。
-		{ "Assets/modelData/stage_lemon_tree1.tkm", "Assets/modelData/stage_lemon_tree1_collider.tkm" },	//2: レモンの木その1（高さ1300）。
-		{ "Assets/modelData/stage_lemon_tree2.tkm", "Assets/modelData/stage_lemon_tree2_collider.tkm" },	//3: レモンの木その2（高さ1150）。
+		{ "Assets/modelData/stage_plane_tree.tkm", "Assets/modelData/stage_plane_tree_collider.tkm",80.0f },		//0: プラタナス（高さ2100）。
+		{ "Assets/modelData/stage_tree_pack.tkm", "Assets/modelData/stage_tree_pack_collider.tkm",80.0f },		//1: 葉の大きい木（高さ1900）。
+		{ "Assets/modelData/stage_lemon_tree1.tkm", "Assets/modelData/stage_lemon_tree1_collider.tkm" ,50.0f },	//2: レモンの木その1（高さ1300）。
+		{ "Assets/modelData/stage_lemon_tree2.tkm", "Assets/modelData/stage_lemon_tree2_collider.tkm" ,50.0f },	//3: レモンの木その2（高さ1150）。
 	};
 	/** 木1本の置き方。 */
 	struct TreeData
@@ -134,6 +135,8 @@ namespace
 	//空の大きさ。空のモデルは半径10なので、800倍で半径8000。
 	//地面（2400四方）より大きく、カメラが描く一番遠い距離（10000）より小さくする。
 	const float SKY_SCALE = 800.0f;
+	const float SAPLING_RADIUS = 25.0f;		//草木の幹の太さ（大きさ１のとき）。
+	const float ROCK_RADIUS_RATE = 0.6f;		//岩の半径は大きさ*このくらいの値になる。
 	const float SKY_LUMINANCE = 0.3f;	//空の明るさ。
 }
 Stage::~Stage()
@@ -153,22 +156,30 @@ bool Stage::Start()
 	m_wallRender.SetScale(Vector3(WALL_RADIUS, WALL_HEIGHT, WALL_RADIUS));
 	m_wallRender.Update();
 	m_wallPhysics.CreateFromModel(m_wallRender.GetModel(), m_wallRender.GetModel().GetWorldMatrix());
-
+	//マス目の地図を作る。木や岩を置くときに、そのマスへ印をつけていく。
+	m_gridMap.Init();
 	//木。当たり判定は幹と枝だけの形を使う（葉には当たらない）。
 	for (const TreeData& tree : TREE_TABLE)
 	{
 		const TreeKind& kind = TREE_KINDS[tree.type];
 		const char* collider = tree.hasCollider ? kind.colliderFilePath : nullptr;
 		AddProp(kind.filePath, collider, tree.position, tree.scale, tree.angleY);
+		if (tree.hasCollider)
+		{
+			m_gridMap.SetCircle(tree.position, kind.radius * tree.scale, EnCellType::Climbable);
+		}
+
 	}
 	//若木。
 	for (const SaplingData& sapling : SAPLING_TABLE)
 	{
+		m_gridMap.SetCircle(sapling.position, SAPLING_RADIUS * sapling.scale, EnCellType::Climbable);
 		AddProp(SAPLING_FILE_PATH, SAPLING_COLLIDER_FILE_PATH, sapling.position, sapling.scale, sapling.angleY);
 	}
 	//岩。見た目と同じ形の当たり判定を付ける（リスは岩にも登れる）。
 	for (const RockData& rock : ROCK_TABLE)
 	{
+		m_gridMap.SetCircle(rock.position, rock.scale * ROCK_RADIUS_RATE, EnCellType::Climbable);
 		const char* filePath = ROCK_FILE_PATHS[rock.type - 1];
 		AddProp(filePath, filePath, rock.position, rock.scale, rock.angleY);
 	}
@@ -178,6 +189,7 @@ bool Stage::Start()
 	m_skyCube->SetType(enSkyCubeType_Day);
 	m_skyCube->SetScale(SKY_SCALE);
 	m_skyCube->SetLuminance(SKY_LUMINANCE);
+	m_gridMap.PrintToOutput();
 	return true;
 }
 void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY)

@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include"GridMap.h"
 /** 森のステージ。地面・木・岩・見えない壁・空を出す。 */
 class Stage : public IGameObject
 {
@@ -8,6 +9,8 @@ public:
 	bool Start();
 	/** 描画処理。 */
 	void Render(RenderContext& rc);
+	//マス目の地図を返す。蛇の道探しやリスの壁探しで使う。
+	GridMap& GetGridMap() { return m_gridMap; }
 private:
 	/** 置き物1つ分（木や岩）。 */
 	struct Prop
@@ -25,4 +28,5 @@ private:
 	PhysicsStaticObject m_wallPhysics;		//見えない壁の当たり判定。
 	std::vector<std::unique_ptr<Prop>> m_props;	//木や岩。
 	SkyCube* m_skyCube = nullptr;			//空。
+	GridMap m_gridMap;						//マス目の地図（通れる・登れる・通れない）。
 };

@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include"Enemy.h"
+class Stage;
 class Player;
 class Nest;
 class Snake:public Enemy
@@ -13,7 +14,6 @@ protected:
 	void Attack()override;
 	void OnDead()override;
 	bool CanAttack()override;
-	
 private:
 	/** リスまでの距離を返す。上下の差は無視する。 */
 	float GetDistanceToPlayer();
@@ -23,7 +23,8 @@ private:
 	void UpdateTarget();
 
 	Player* m_player = nullptr;	//追いかけるリス。
-	Nest* m_nest = nullptr;//攻撃する巣
+	Nest* m_nest = nullptr;//攻撃する巣。
+	Stage* m_stage = nullptr;	//道さがしに使う地図を持っているステージ。
 	bool m_isTargetPlayer = false;//座標を取得する
 };
 

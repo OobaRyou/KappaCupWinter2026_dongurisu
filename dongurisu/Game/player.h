@@ -2,6 +2,7 @@
 #include"InputHelper.h"
 #include"Bullet.h"
 class Nest;
+class Stage;
 class Player:public IGameObject
 {
 public:
@@ -36,6 +37,8 @@ public:
 	bool IsDead()const;
 	//forward の向きに壁があるかを調べる。あったら wallNormal に壁の向きを入れて true を返す。
 	bool FindWall(const Vector3& forward, Vector3& wallNormal);
+	/** moveDirの少し前のマスが、登れるマスならtrue。見えない壁を登らないようにする。 */
+	bool IsClimbableAhead(const Vector3& moveDir);
 	//登り中の移動。
 	void Climb();
 	//壁に近づきすぎていたら外へ押し出す。
@@ -48,6 +51,8 @@ public:
 	int GetMaxHp();
 	//現在のHPを取得する
 	int GetHp();
+	//別のマスに移ったらヘビが追いかけるためのリスとの距離の地図を作り直す。
+	void UpdateDistanceMap();
 	//メンバ変数。
 	ModelRender modelRender;	//モデルレンダ―。
 	Vector3 position;			//座標。
@@ -79,5 +84,8 @@ public:
 	float m_wallDistance = 0.0f;	//壁までの距離。
 	float m_climbHeadAngle = 0.0f;	//壁の上での頭の向き(0度で上、90度で右、180度で下)。
 	Nest* m_nest=nullptr;
+	Stage* m_stage = nullptr;		//地図を持っているステージ。
+	int m_lastCellX = -1;			//最後に地図を作った時にいたマス。-1ならまだ作っていない。
+	int m_lastCellZ = -1;
 };
 

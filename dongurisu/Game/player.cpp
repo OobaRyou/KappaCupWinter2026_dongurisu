@@ -2,6 +2,7 @@
 #include "player.h"
 #include "Enemy.h"
 #include "Nest.h"
+#include "Stage.h"
 namespace {
 	/** モデルの原点は足元より上にあるので、表示するときにこの分だけ上げて足を地面に合わせる。 */
 	const float MODEL_FOOT_OFFSET = 9.4f;
@@ -73,11 +74,15 @@ namespace {
 	const int PUSH_OUT_DIRECTIONS = 8;
 	//撃っている間足を遅くする
 	const float GUN_SPEED = 0.7f;
+	//リスまでの距離の地図で、ゴールを0にする半径。1マスの対角線の半分（35）より大きくして、必ず１マスは入るようにする。
+	const float PLAYER_GOAL_RADIUS = 40.0f;
+	const float CLIMB_CHECK_DISTANCE = 35.0f;	//登れるかを地図で調べる位置の、前への距離。
 }
 bool Player::Start()
 {
 	//巣が壊れたら止まるので、巣を探して覚えておく。巣はリスより後に作られるので、コンストラクタではなくここで探す。
 	m_nest = FindGO<Nest>("nest");
+	m_stage = FindGO<Stage>("stage");
 	return true;
 
 }
@@ -147,7 +152,7 @@ void Player::Update()
 		if (moveDir.Length() > 0.001f)
 		{
 			moveDir.Normalize();
-			if (FindWall(moveDir, m_wallNormal))
+			if (FindWall(moveDir, m_wallNormal) && IsClimbableAhead(moveDir))
 			{
 				m_isClimbing = true;
 				//張りついたときは頭を上にする。
@@ -159,6 +164,7 @@ void Player::Update()
 		
 	}
 
+	UpdateDistanceMap();
 	//弾発射
 	Fire();
 
@@ -646,4 +652,28 @@ void Player::Climb()
 	headTurn.SetRotationDeg(m_wallNormal, m_climbHeadAngle);
 	rotation.Multiply(headTurn);
 	modelRender.SetRotation(rotation);
+}
+void Player::UpdateDistanceMap()
+{
+	GridMap& gridMap = m_stage->GetGridMap();
+	int x, z;
+	//地図の外にいるときは作らない。
+	if (!gridMap.ToCell(position, x, z))
+	{
+		return;
+	}
+	//前のマスにいるなら、地図は変わらないので作り直さない。
+	if (x == m_lastCellX && z == m_lastCellZ)
+	{
+		return;
+	}
+	gridMap.BuildDistanceMap(EnDistanceMap::Player, position, PLAYER_GOAL_RADIUS);
+	m_lastCellX = x;
+	m_lastCellZ = z;
+}
+bool Player::IsClimbableAhead(const Vector3& moveDir)
+{
+	//少し前の位置が、地図で「登れる」マスかを調べる。
+	Vector3 checkPosition = position + moveDir * CLIMB_CHECK_DISTANCE;
+	return m_stage->GetGridMap().GetCellType(checkPosition) == EnCellType::Climbable;
 }
