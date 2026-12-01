@@ -21,7 +21,8 @@ private:
 	float GetDistanceToNest();
 	//狙う相手を決める
 	void UpdateTarget();
-
+	//リスまでの高さを攻撃できる高さかを調べる。
+	bool IsPlayerInReachHeight();
 	Player* m_player = nullptr;	//追いかけるリス。
 	Nest* m_nest = nullptr;//攻撃する巣。
 	Stage* m_stage = nullptr;	//道さがしに使う地図を持っているステージ。

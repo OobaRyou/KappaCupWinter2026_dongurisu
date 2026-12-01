@@ -14,6 +14,8 @@ namespace
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
 	const float PLAYER_DIRECT_DISTANCE = 80.0f;//リスがこれより近ければ地図を使わずまっすぐ行く。
+	const float ATTACK_HEIGHT = 20.0f;		//攻撃の高さ。
+	const float CHACE_HEIGHT = 60.0f;		//リスとの差がこれより大きければ木を攻撃する。
 	const float PLAYER_IGNORE_RADIUS = 40.0f;	//まっすぐ行けるか調べるとき、リスの周りのこの中は調べない。
 }
 Snake::Snake()
@@ -65,7 +67,7 @@ void Snake:: Attack()
 	}
 	//噛みつきが届く距離にリスがいれば、噛む
 	float distance = GetDistanceToPlayer();
-	if (distance <= ATTACK_RANGE)
+	if (distance <= ATTACK_RANGE&&IsPlayerInReachHeight())
 	{
 		m_player->Damage(SNAKE_ATTACK_DAMAGE);
 	}
@@ -154,7 +156,7 @@ bool Snake::CanAttack()
 	}
 	//噛みつきが届く距離にリスがいれば、攻撃を始めてよい。
 	float distance = GetDistanceToPlayer();
-	return distance <= ATTACK_RANGE;
+	return distance <= ATTACK_RANGE&&IsPlayerInReachHeight();
 }
 float Snake::GetDistanceToPlayer()
 {
@@ -173,8 +175,10 @@ void Snake::UpdateTarget()
 	//リスまでの距離を高さを含めて求める
 	Vector3 toPlayer = m_player->position - m_position;
 	float distance = toPlayer.Length();
+	//リスとの高さの差。上でも下でも同じに扱うので、fabsfでマイナスをとる。
+	float height = fabsf(toPlayer.y);
 	//巣が壊れているか。リスが近ければ、リスを狙う
-	if (m_nest->IsBroken() || distance <= CHASE_DISTANCE)
+	if (m_nest->IsBroken() || (distance <= CHASE_DISTANCE&&height<=CHACE_HEIGHT))
 	{
 		m_isTargetPlayer = true;
 	}
@@ -183,4 +187,10 @@ void Snake::UpdateTarget()
 	{
 		m_isTargetPlayer = false;
 	}
+}
+bool Snake::IsPlayerInReachHeight()
+{
+	//ヘビとリスの高さの差。リスが上でも下でも同じに扱うので、fabsfでマイナスをとる。
+	float height = fabsf(m_player->position.y - m_position.y);
+	return height <= ATTACK_HEIGHT;
 }
