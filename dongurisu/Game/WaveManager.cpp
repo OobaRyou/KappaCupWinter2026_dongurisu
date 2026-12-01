@@ -1,15 +1,16 @@
 ﻿#include "stdafx.h"
 #include "WaveManager.h"
 #include"Snake.h"
+#include"Crow.h"
 #include"Enemy.h"
 namespace
 {
 	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔 }。上から1回目、2回目、3回目。
 	const WaveData WAVE_TABLE[] =
 	{
-		{ 20, 12, 2.0f },		//1回目。合計20匹、同時に12匹まで。
-		{ 30, 15, 2.0f },		//2回目。合計30匹、同時に15匹まで。
-		{ 40, 20, 2.0f },		//3回目。合計40匹、同時に20匹まで。
+		{ 20, 12, 2.0f ,0},		//1回目。合計20匹、同時に12匹まで。
+		{ 30, 15, 2.0f ,1},		//2回目。合計30匹、同時に15匹まで。
+		{ 40, 20, 2.0f ,1},		//3回目。合計40匹、同時に20匹まで。
 	};
 	//ウェーブの数。
 	const int WAVE_NUM = sizeof(WAVE_TABLE) / sizeof(WAVE_TABLE[0]);
@@ -75,6 +76,11 @@ void WaveManager::Update()
 			m_state = EnWaveState::waiting;
 			break;
 		}
+		if (m_crowSpawnCount < wave.crowNum && m_spawnCount >= wave.enemyNum / 2)
+		{
+			NewGO<Crow>(0, "enemy");
+			m_crowSpawnCount += 1;
+		}
 		//場の数が上限なら、今は出さない。
 		if (CountEnemies()>=wave.maxAlive)
 		{
@@ -119,7 +125,7 @@ void WaveManager::Update()
 
 	//残りの敵の数の文字を、今の数に合わせる。
 	const WaveData& wave = WAVE_TABLE[m_waveNo < WAVE_NUM ? m_waveNo : WAVE_NUM - 1];
-	int totalNum = wave.enemyNum;	//このウェーブの敵の合計。
+	int totalNum = wave.enemyNum + wave.crowNum;	//このウェーブの敵の合計（ヘビ＋カラス）。
 	//今が何回目のウェーブかも、左上にいっしょに出す。
 	int showWaveNo = (m_waveNo < WAVE_NUM ? m_waveNo : WAVE_NUM - 1) + 1;
 	wchar_t remainText[64];
@@ -133,8 +139,9 @@ int WaveManager::CountRemaining()
 		return 0;
 	}
 	const WaveData& wave = WAVE_TABLE[m_waveNo];
+	return (wave.enemyNum - m_spawnCount) + (wave.crowNum - m_crowSpawnCount) + CountEnemies();
 	//まだ出していない数と、場にいる数を足すと、まだ倒していない数になる。
-	return (wave.enemyNum - m_spawnCount) + CountEnemies();
+	return (WAVE_TABLE[m_waveNo].enemyNum - m_spawnCount) + CountEnemies();
 }
 int WaveManager::CountEnemies()
 {
@@ -163,6 +170,7 @@ void WaveManager::Nextwave()
 	}
 	//次のウェーブの準備をする。
 	m_spawnCount = 0;
+	m_crowSpawnCount = 0;
 	m_spawnTimer = 0.0f;
 	m_state = EnWaveState::spawning;
 	//「WAVE 2」のように、人に見せる番号（1から数える）で出す。

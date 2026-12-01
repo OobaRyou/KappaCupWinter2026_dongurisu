@@ -5,6 +5,7 @@ struct WaveData
 	int enemyNum;			//このウェーブで出す敵の数（合計）。
 	int maxAlive;			//場に出てよい数の上限。
 	float spawnInterval;	//1匹ずつ出す間隔（秒）。
+	int crowNum;			//このウェーブに出すカラスの数。
 };
 
 /** 敵をウェーブごとに出して、次のウェーブへ進める。 */
@@ -39,5 +40,6 @@ private:
 	FontRender m_waveTextRender;	//「WAVE 1」「WAVE CLEAR!」などの文字。
 	float m_waveTextTimer = 0.0f;	//文字を出しておく残り時間（秒）。0以下なら出さない。
 	FontRender m_enemyCount;		//残りの敵の数を出す（「ENEMY 7 / 20」のように）。
+	int m_crowSpawnCount = 0;		//今のウェーブで出したカラスの数。
 };
 
