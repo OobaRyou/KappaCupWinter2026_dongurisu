@@ -134,6 +134,7 @@ namespace
 	//空の大きさ。空のモデルは半径10なので、800倍で半径8000。
 	//地面（2400四方）より大きく、カメラが描く一番遠い距離（10000）より小さくする。
 	const float SKY_SCALE = 800.0f;
+	const float SKY_LUMINANCE = 0.3f;	//空の明るさ。
 }
 Stage::~Stage()
 {
@@ -176,6 +177,7 @@ bool Stage::Start()
 	m_skyCube = NewGO<SkyCube>(0, "skyCube");
 	m_skyCube->SetType(enSkyCubeType_Day);
 	m_skyCube->SetScale(SKY_SCALE);
+	m_skyCube->SetLuminance(SKY_LUMINANCE);
 	return true;
 }
 void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY)
