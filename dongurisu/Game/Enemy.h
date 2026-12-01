@@ -48,6 +48,8 @@ protected:
 	virtual void OnDead() = 0;
 	//攻撃を始めてよいか。敵ごとの条件（距離など）を子クラスで書く。
 	virtual bool CanAttack() = 0;
+	//再生するアニメーションの状態を返す。ふつうは今の状態。カラスのように、動きによって変えたい敵は子クラスで上書きする。
+	virtual EnState GetAnimationState();
 
 	ModelRender m_modelRender;										//モデルレンダー。
 	AnimationClip m_animationClips[static_cast<int>(EnState::Num)];	//アニメーションクリップ。状態の番号で使う。

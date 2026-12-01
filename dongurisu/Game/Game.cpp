@@ -8,12 +8,13 @@
 #include "Stage.h"
 #include"Result.h"
 #include "BossWarning.h"
+#include"Crow.h"
 namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
 	const float END_WAIT_TIME = 2.0f;
 	/** ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。 */
-	const char* SPAWNED_OBJECT_NAMES[] = { "enemy", "bullet", "acornItem", "damageNumber" };
+	const char* SPAWNED_OBJECT_NAMES[] = { "enemy", "bullet", "acornItem", "damageNumber", "dropping"};
 }
 Game::~Game()
 {
@@ -51,7 +52,7 @@ bool Game::Start()
 	
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
-
+	crow = NewGO<Crow>(0, "enemy");
 
 	m_modelRender.Init("Assets/modelData/Squirrel.tkm");
 

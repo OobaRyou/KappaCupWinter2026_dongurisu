@@ -9,6 +9,7 @@ class WaveManager;
 class Stage;
 class GameUI;
 class BossWarning;
+class Crow;
 class Game : public IGameObject
 {
 public:
@@ -20,6 +21,7 @@ public:
 	Player* player = nullptr;
 	Nest* nest = nullptr;
 	WaveManager* waveManager = nullptr;
+	Crow*crow=nullptr;
 private:
 	/** 勝ち負けを調べる。決まってから少し待って、結果画面へ進む。 */
 	void CheckGameEnd();

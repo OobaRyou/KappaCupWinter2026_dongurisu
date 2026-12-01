@@ -89,7 +89,7 @@ void Enemy::UpdateIdleAndMove()
 void Enemy::PlayAnimation()
 {
 	//状態の番号が、そのままアニメーションクリップの番号になっている。
-	m_modelRender.PlayAnimation(static_cast<int>(m_state), ANIMATION_INTERPOLATE_TIME);
+	m_modelRender.PlayAnimation(static_cast<int>(GetAnimationState()), ANIMATION_INTERPOLATE_TIME);
 }
 
 void Enemy::OnAnimationEvent(const wchar_t* eventName)
@@ -140,4 +140,8 @@ void Enemy::SetPosition(const Vector3& position)
 const Vector3& Enemy::GetPosition() const
 {
 	return m_position;
+}
+Enemy::EnState Enemy::GetAnimationState()
+{
+	return m_state;
 }

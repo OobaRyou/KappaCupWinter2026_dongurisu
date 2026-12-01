@@ -28,6 +28,8 @@
     <ClCompile Include="Result.cpp" />
     <ClCompile Include="BossWarning.cpp" />
     <ClCompile Include="GridMap.cpp" />
+    <ClCompile Include="Crow.cpp" />
+    <ClCompile Include="Dropping.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -51,5 +53,7 @@
     <ClInclude Include="Result.h" />
     <ClInclude Include="BossWarning.h" />
     <ClInclude Include="GridMap.h" />
+    <ClInclude Include="Crow.h" />
+    <ClInclude Include="Dropping.h" />
   </ItemGroup>
 </Project>
