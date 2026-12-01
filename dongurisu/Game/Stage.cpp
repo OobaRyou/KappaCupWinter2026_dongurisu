@@ -138,6 +138,7 @@ namespace
 	const float SAPLING_RADIUS = 25.0f;		//草木の幹の太さ（大きさ１のとき）。
 	const float ROCK_RADIUS_RATE = 0.6f;		//岩の半径は大きさ*このくらいの値になる。
 	const float SKY_LUMINANCE = 0.3f;	//空の明るさ。
+	const float TREE_HEIGHT_RATE = 1.8f;	//木を縦にだけ伸ばす倍率。葉の下をカラスが飛べるように高くする。
 }
 Stage::~Stage()
 {
@@ -200,7 +201,7 @@ void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Ve
 	prop->modelRender.Init(filePath, nullptr, 0, enModelUpAxisY);
 	prop->modelRender.SetPosition(position);
 	prop->modelRender.SetRotation(rotation);
-	prop->modelRender.SetScale(Vector3(scale, scale, scale));
+	prop->modelRender.SetScale(Vector3(scale, TREE_HEIGHT_RATE, scale));
 	prop->modelRender.Update();
 	if (colliderFilePath != nullptr)
 	{
@@ -208,7 +209,7 @@ void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Ve
 		prop->colliderRender.Init(colliderFilePath, nullptr, 0, enModelUpAxisY);
 		prop->colliderRender.SetPosition(position);
 		prop->colliderRender.SetRotation(rotation);
-		prop->colliderRender.SetScale(Vector3(scale, scale, scale));
+		prop->colliderRender.SetScale(Vector3(scale, TREE_HEIGHT_RATE, scale));
 		prop->colliderRender.Update();
 		prop->physics.CreateFromModel(prop->colliderRender.GetModel(), prop->colliderRender.GetModel().GetWorldMatrix());
 	}
