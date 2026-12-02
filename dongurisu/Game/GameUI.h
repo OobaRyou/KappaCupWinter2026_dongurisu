@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include"Bullet.h"
 class Player;
 class Nest;
 /** 画面に重ねて出すUI（照準など）。 */
@@ -11,7 +12,7 @@ public:
 	void Render(RenderContext& rc);
 	void Update();
 private:
-	SpriteRender m_crosshairRender;		//照準の画像。
+	SpriteRender m_crosshairRenders[static_cast<int>(Bullet::EnBulletType::Num)];		//弾の種類ごとの画像。
 	SpriteRender m_beltRender;			//弾薬数の下に敷く帯の画像。
 	SpriteRender m_ammoRender;			//弾薬（どんぐり）のアイコン。
 	FontRender m_fontRender;			//弾薬数の文字（「30 / 30」）。

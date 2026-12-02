@@ -8,6 +8,14 @@ namespace
 	
 	
 	const float CROSSHAIR_SIZE = 128.0f;	//照準の画像の大きさ（縦横）。
+	//弾の種類ごとの照準の画像。
+	const char* CROSSHAIR_FILE_PATHS[]=
+	{
+		"Assets/sprite/crosshair_acorn.DDS",		//どんぐり。
+		"Assets/sprite/crosshair.DDS",				//ショットガン。
+		"Assets/sprite/crosshair_pinecone.DDS",		//松ぼっくり。
+	};
+	static_assert(sizeof(CROSSHAIR_FILE_PATHS) / sizeof(CROSSHAIR_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num), "照準の画像の表と EnBulletType の数が合っていない。");
 	//画面は1920×1080で、まん中が(0,0)、上が＋。
 	//左下にリスと巣のHP、右下に弾、上のまん中にカラスのHPを出す。左上の残りの敵の数は WaveManager が出す。
 
@@ -77,9 +85,12 @@ namespace
 }
 bool GameUI::Start()
 {
-	//照準の画像を読む。位置は(0,0)のまま＝画面のまん中。
-	m_crosshairRender.Init("Assets/sprite/crosshair.DDS", CROSSHAIR_SIZE, CROSSHAIR_SIZE);
-	m_crosshairRender.Update();
+	for (int i = 0;i < static_cast<int>(Bullet::EnBulletType::Num);i++)
+	{
+		//弾の種類ごとの照準の画像を、全部読んでおく。
+		m_crosshairRenders[i].Init(CROSSHAIR_FILE_PATHS[i], CROSSHAIR_SIZE, CROSSHAIR_SIZE);
+		m_crosshairRenders[i].Update();
+	}
 
 	//弾薬数を聞くために、プレイヤーを探しておく。
 	m_player = FindGO<Player>("player");
@@ -164,7 +175,13 @@ bool GameUI::Start()
 }
 void GameUI::Render(RenderContext& rc)
 {
-	m_crosshairRender.Draw(rc);
+	//今の弾の種類の照準だけを描く。リスがいないときは、ショットガンの照準にする。
+	int crosshairNo = static_cast<int>(Bullet::EnBulletType::Shotgun);
+	if (m_player != nullptr)
+	{
+		crosshairNo = static_cast<int>(m_player->GetBulletType());
+	}
+	m_crosshairRenders[crosshairNo].Draw(rc);
 	m_beltRender.Draw(rc);
 	m_ammoRender.Draw(rc);
 	m_fontRender.Draw(rc);
