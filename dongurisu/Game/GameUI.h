@@ -25,7 +25,6 @@ private:
 	SpriteRender m_nestHpFillRender;	//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
 	SpriteRender m_nestHpIconRender;	//巣のHPゲージのアイコン。
 	Nest* m_nest = nullptr;				//巣のHPを聞く相手。
-	FontRender m_bulletNameRender;		//今の弾の種類の文字（「[Q] ACORN」）。
 	SpriteRender m_bossHpFrameRender;	//カラスのHPゲージの枠。
 	SpriteRender m_bossHpFillRender;	//カラスのHPゲージの中身。
 	FontRender m_bossNameRender;		//カラスのHPゲージの上に出す名前。

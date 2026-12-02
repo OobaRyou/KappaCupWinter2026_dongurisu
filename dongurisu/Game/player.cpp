@@ -351,10 +351,6 @@ Bullet::EnBulletType Player::GetBulletType() const
 {
 	return m_bulletType;
 }
-const wchar_t* Player::GetBulletName() const
-{
-	return Bullet::GetTypeData(m_bulletType).name;
-}
 void Player::SwitchBulletType(int direction)
 {
 	const int typeNum = static_cast<int>(Bullet::EnBulletType::Num);

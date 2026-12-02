@@ -29,9 +29,6 @@ namespace
 	const float AMMO_TEXT_SCALE = 1.5f;			//文字の大きさ。
 	const float AMMO_TEXT_SHADOW_OFFSET = 2.0f;	//文字の影をずらす量（ピクセル）。
 	const int AMMO_DANGER_NUM = 10;				//弾薬がこれ以下なら、文字を赤くする。
-	// 弾の種類の文字の左上の位置。弾薬数の帯の上に出す。 
-	const Vector3 BULLET_NAME_POSITION = Vector3(510.0f, -340.0f, 0.0f);
-	const float BULLET_NAME_SCALE = 1.0f;		//弾の種類の文字の大きさ。
 
 	//リスのHPゲージ。左下の、巣のHPゲージの上に出す。
 	const float PLAYER_GAUGE_WIDTH = 400.0f;	//ゲージの幅（画像は512×64なので、縦横の比を8:1にそろえる）。
@@ -110,11 +107,6 @@ bool GameUI::Start()
 	m_fontRender.SetScale(AMMO_TEXT_SCALE);
 	m_fontRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
 
-	//弾の種類の文字。中身（「[Q] ACORN」）は Update で毎フレーム入れる。
-	m_bulletNameRender.SetPosition(BULLET_NAME_POSITION);
-	m_bulletNameRender.SetScale(BULLET_NAME_SCALE);
-	m_bulletNameRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
-
 	//リスのHPゲージの枠。
 	m_playerHpFrameRender.Init("Assets/sprite/hp_frame.DDS", PLAYER_GAUGE_WIDTH, PLAYER_GAUGE_HEIGHT);
 	m_playerHpFrameRender.SetPosition(PLAYER_GAUGE_POSITION);
@@ -185,7 +177,6 @@ void GameUI::Render(RenderContext& rc)
 	m_beltRender.Draw(rc);
 	m_ammoRender.Draw(rc);
 	m_fontRender.Draw(rc);
-	m_bulletNameRender.Draw(rc);
 	//HPゲージ。枠→中身→アイコンの順に描いて、アイコンが一番上に重なるようにする。
 	m_playerHpFrameRender.Draw(rc);
 	m_playerHpFillRender.Draw(rc);
@@ -218,11 +209,6 @@ void GameUI::Update()
 		{
 			m_fontRender.SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 		}
-
-		//弾の種類。切り替えのキーも一緒に出して、切り替えられることが分かるようにする。
-		wchar_t bulletText[32];
-		swprintf_s(bulletText, L"[Q] %s", m_player->GetBulletName());
-		m_bulletNameRender.SetText(bulletText);
 
 		//リスのHPゲージ。
 		UpdateHpGauge(m_playerHpFillRender, m_player->GetHp(), m_player->GetMaxHp());

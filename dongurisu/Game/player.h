@@ -53,8 +53,6 @@ public:
 	int GetHp();
 	/** 今の弾の種類を取得する。 */
 	Bullet::EnBulletType GetBulletType() const;
-	/** 今の弾の種類の名前（画面に出す文字）を取得する。 */
-	const wchar_t* GetBulletName() const;
 	/** 弾の種類を切り替える。direction が 1 なら次、-1 なら前の種類にする。端まで行ったら反対の端に回る。 */
 	void SwitchBulletType(int direction);
 	//別のマスに移ったらヘビが追いかけるためのリスとの距離の地図を作り直す。
