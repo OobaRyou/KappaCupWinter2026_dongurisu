@@ -10,11 +10,13 @@ namespace {
 }
 void InputHelper::Update()
 {
-	//Qキーはエンジンのボタンに入っていないので、自分で読む。前のフレームに押していなくて、今押していたら「押した瞬間」。
+	//QキーとEキーはエンジンのボタンに入っていないので、自分で読む。前のフレームに押していなくて、今押していたら「押した瞬間」。
 	bool isQKeyPress = (GetAsyncKeyState('Q') & 0x8000) != 0;
 	m_isQKeyTrigger = isQKeyPress && !m_isQKeyPress;
 	m_isQKeyPress = isQKeyPress;
-
+	bool isEKeyPress = (GetAsyncKeyState('E') & 0x8000) != 0;
+	m_isEKeyTrigger = isEKeyPress && !m_isEKeyPress;
+	m_isEKeyPress = isEKeyPress;
 	XINPUT_STATE state = {};
 	DWORD result = XInputGetState(0, &state);
 	if (result!=ERROR_SUCCESS)
@@ -74,15 +76,23 @@ bool InputHelper::IsFirePress()const
 {
 	if (m_isPadConnected)
 	{
-		return g_pad[0]->IsPress(enButtonRB1);
+		return g_pad[0]->IsPress(enButtonRB2);
 	}
 	return g_pad[0]->IsPress(enButtonA);
 }
-bool InputHelper::IsSwitchBulletTrigger()const
+bool InputHelper::IsPrevBulletTrigger()const
 {
-	if (m_isPadConnected && g_pad[0]->IsTrigger(enButtonY))
+	if (m_isPadConnected && g_pad[0]->IsTrigger(enButtonLB1))
 	{
 		return true;
 	}
 	return m_isQKeyTrigger;
+}
+bool InputHelper::IsNextBulletTrigger()const
+{
+	if (m_isPadConnected && g_pad[0]->IsTrigger(enButtonRB1))
+	{
+		return true;
+	}
+	return m_isEKeyTrigger;
 }

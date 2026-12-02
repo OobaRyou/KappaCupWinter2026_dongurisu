@@ -355,19 +355,24 @@ const wchar_t* Player::GetBulletName() const
 {
 	return Bullet::GetTypeData(m_bulletType).name;
 }
-void Player::SwitchBulletType()
+void Player::SwitchBulletType(int direction)
 {
-	//次の番号にする。種類の数まで行ったら0に戻す。
-	int next = (static_cast<int>(m_bulletType) + 1) % static_cast<int>(Bullet::EnBulletType::Num);
+	const int typeNum = static_cast<int>(Bullet::EnBulletType::Num);
+	//-1 のとき 0 から戻ると -1 になって配列の外を指すので、種類の数を足してから余りをとる。
+	int next = (static_cast<int>(m_bulletType) + direction + typeNum) % typeNum;
 	m_bulletType = static_cast<Bullet::EnBulletType>(next);
 }
 void Player::Fire()
 {
 	m_fireTimer -= DELTA_TIME;
 	//弾の種類の切り替え。
-	if (m_input.IsSwitchBulletTrigger())
+	if (m_input.IsPrevBulletTrigger())
 	{
-		SwitchBulletType();
+		SwitchBulletType(-1);
+	}
+	if (m_input.IsNextBulletTrigger())
+	{
+		SwitchBulletType(1);
 	}
 	//撃つ間隔や数は、弾の種類ごとに Bullet が持っている。
 	const Bullet::TypeData& bulletType = Bullet::GetTypeData(m_bulletType);

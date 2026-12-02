@@ -16,11 +16,15 @@ public:
 	float GetStickStrength() const;
 	//発射ボタンを押したかどうか
 	bool IsFirePress()const;
-	/** 弾の種類を切り替えるボタンを押した瞬間か（パッドはYボタン、キーボードはQキー）。 */
-	bool IsSwitchBulletTrigger()const;
+	/*前の弾に切り替えるボタンを押した瞬間か（パッドはLB、キーボードではQきー）。*/
+	bool IsPrevBulletTrigger()const;
+	/*次の弾に切り替えるボタンを押した瞬間か（パッドはRB、キーボードはEキー）。*/
+	bool IsNextBulletTrigger()const;
 private:
 	bool m_isPadConnected = false;	//パッドがつながっているか。
 	float m_stickStrength = 0.0f;	//左スティックの倒し具合(0〜1)。
 	bool m_isQKeyPress = false;		//今のフレームでQキーを押しているか。
 	bool m_isQKeyTrigger = false;	//今のフレームでQキーを押した瞬間か。
+	bool m_isEKeyPress = false;		//今のフレームでEキーを押しているか。
+	bool m_isEKeyTrigger = false;	//今のフレームでEキーを押した瞬間か。
 };
