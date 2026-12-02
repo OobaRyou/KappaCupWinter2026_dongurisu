@@ -226,6 +226,7 @@
     <ClCompile Include="AcornItem.cpp" />
     <ClCompile Include="BossWarning.cpp" />
     <ClCompile Include="Bullet.cpp" />
+    <ClCompile Include="BulletSelectUI.cpp" />
     <ClCompile Include="Crow.cpp" />
     <ClCompile Include="DamageNumber.cpp" />
     <ClCompile Include="Dropping.cpp" />
@@ -254,6 +255,7 @@
     <ClInclude Include="AcornItem.h" />
     <ClInclude Include="BossWarning.h" />
     <ClInclude Include="Bullet.h" />
+    <ClInclude Include="BulletSelectUI.h" />
     <ClInclude Include="Crow.h" />
     <ClInclude Include="DamageNumber.h" />
     <ClInclude Include="Dropping.h" />

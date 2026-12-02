@@ -5,6 +5,7 @@
 #include "Nest.h"
 #include"WaveManager.h"
 #include "GameUI.h"
+#include"BulletSelectUI.h"
 #include "Stage.h"
 #include"Result.h"
 #include "BossWarning.h"
@@ -23,6 +24,7 @@ Game::~Game()
 	DeleteGO(player);
 	DeleteGO(waveManager);
 	DeleteGO(m_gameUI);
+	DeleteGO(m_bulletSelectUI);
 	DeleteGO(gameCamera);
 	DeleteGO(nest);
 	DeleteGO(m_bossWarning);	//負けたときは作っていないのでnullptrのまま。DeleteGOはnullptrでも大丈夫。
@@ -49,6 +51,8 @@ bool Game::Start()
 	waveManager=NewGO<WaveManager>(0, "waveManager");
 	//照準などのUIを作る。
 	m_gameUI = NewGO<GameUI>(0, "gameUI");
+
+	m_bulletSelectUI = NewGO<BulletSelectUI>(0, "bulletSelectUI");
 	
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");

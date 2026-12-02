@@ -30,6 +30,7 @@
     <ClCompile Include="GridMap.cpp" />
     <ClCompile Include="Crow.cpp" />
     <ClCompile Include="Dropping.cpp" />
+    <ClCompile Include="BulletSelectUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -55,5 +56,6 @@
     <ClInclude Include="GridMap.h" />
     <ClInclude Include="Crow.h" />
     <ClInclude Include="Dropping.h" />
+    <ClInclude Include="BulletSelectUI.h" />
   </ItemGroup>
 </Project>

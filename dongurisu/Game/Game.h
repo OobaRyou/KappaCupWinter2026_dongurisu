@@ -8,6 +8,7 @@ class Nest;
 class WaveManager;
 class Stage;
 class GameUI;
+class BulletSelectUI;
 class BossWarning;
 class Crow;
 class Game : public IGameObject
@@ -31,6 +32,7 @@ private:
 	GameCamera* gameCamera = nullptr;
 	Stage* m_stage = nullptr;		//ステージ。消すときのために覚えておく。
 	GameUI* m_gameUI = nullptr;		//UI。消すときのために覚えておく。
+	BulletSelectUI* m_bulletSelectUI = nullptr;//弾を選ぶカード消すときのために覚えておく。
 	BossWarning* m_bossWarning = nullptr;	//勝ったときに出すボスの警告。終わったかを見るために覚えておく。
 	bool m_isEnd = false;			//勝ち負けが決まったか。
 	bool m_isClear = false;			//勝ったか（全部のウェーブを守りきったか）。
