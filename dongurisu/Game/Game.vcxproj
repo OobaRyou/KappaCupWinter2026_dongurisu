@@ -247,6 +247,7 @@
     </ClCompile>
     <ClCompile Include="system\system.cpp" />
     <ClCompile Include="Title.cpp" />
+    <ClCompile Include="TitleAnimal.cpp" />
     <ClCompile Include="WaveManager.cpp" />
     <ClCompile Include="GameUI.cpp" />
     <ClCompile Include="Stage.cpp" />
@@ -271,6 +272,7 @@
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />
     <ClInclude Include="Title.h" />
+    <ClInclude Include="TitleAnimal.h" />
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
     <ClInclude Include="Stage.h" />
