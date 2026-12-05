@@ -56,7 +56,7 @@ bool Game::Start()
 	
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
-	crow = NewGO<Crow>(0, "enemy");
+	/*crow = NewGO<Crow>(0, "enemy");*/
 
 	m_modelRender.Init("Assets/modelData/Squirrel.tkm");
 
