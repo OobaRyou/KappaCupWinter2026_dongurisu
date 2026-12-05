@@ -19,7 +19,7 @@ private:
 
 	SpriteRender m_redRender;							//画面全体を赤くする板。
 	SpriteRender m_bandRender[TAPE_NUM][PIECE_NUM];		//WARNINGのテープの画像。
-	float m_bandOffset[TAPE_NUM][PIECE_NUM];			//テープが通る点から、それぞれの画像までの距離。Updateで動かす。
+	float m_bandOffset[TAPE_NUM][PIECE_NUM] = {};			//テープが通る点から、それぞれの画像までの距離。Updateで動かす。
 	Vector3 m_tapeDirection[TAPE_NUM];					//テープの向き（流れる向き）。長さは1。
 	float m_timer = 0.0f;								//出してからの時間（秒）。
 };

@@ -36,9 +36,9 @@ public:
 	//fromからtoまでの間が、全部通れるマスならtrue。toから半径ignoreRadiusのなかは調べない。
 	bool IsLineOpen(const Vector3& from, const Vector3& to, float ignoreRadius)const;
 private:
-	EnCellType m_cells[CELL_NUM][CELL_NUM];//マスの種類。
+	EnCellType m_cells[CELL_NUM][CELL_NUM] = {};//マスの種類。
 	bool IsInside(int x, int z)const;
-	int m_distances[DISTANCE_MAP_NUM][CELL_NUM][CELL_NUM];
-	Vector3 m_goalPosition[DISTANCE_MAP_NUM];
+	int m_distances[DISTANCE_MAP_NUM][CELL_NUM][CELL_NUM] = {};
+	Vector3 m_goalPosition[DISTANCE_MAP_NUM] ;
 };
 
