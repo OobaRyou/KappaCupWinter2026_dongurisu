@@ -39,6 +39,6 @@ private:
 	EnCellType m_cells[CELL_NUM][CELL_NUM] = {};//マスの種類。
 	bool IsInside(int x, int z)const;
 	int m_distances[DISTANCE_MAP_NUM][CELL_NUM][CELL_NUM] = {};
-	Vector3 m_goalPosition[DISTANCE_MAP_NUM] ;
+	Vector3 m_goalPosition[DISTANCE_MAP_NUM];
 };
 
