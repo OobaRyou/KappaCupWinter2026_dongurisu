@@ -11,16 +11,34 @@ public:
 	void Render(RenderContext& rc);
 	//マス目の地図を返す。蛇の道探しやリスの壁探しで使う。
 	GridMap& GetGridMap() { return m_gridMap; }
+	//ボスが来るときに呼ぶ。遊ぶ場所の中の木と若木を倒し始める。
+	void FallTrees();
+	//倒れている木を動かす。
+	void Update();
 private:
+	enum class EnFallState :int
+	{
+		Stand,		//立っている。
+		Falling,	//倒れている。
+		Sinking,	//倒れ切って地面に沈んでいる途中。
+		Gone,		//消えた。描かない。
+	};
 	/** 置き物1つ分（木や岩）。 */
 	struct Prop
 	{
 		ModelRender modelRender;		//見た目。
 		ModelRender colliderRender;		//当たり判定の形を読むためのモデル。描画はしない。
 		PhysicsStaticObject physics;	//当たり判定。
+		bool canFall = false;			//ボスが来た時に倒れるか。
+		Vector3 position;				//根元の位置。
+		Quaternion baseRotation;		//元の向き。
+		float radius = 0.0f;			//幹の太さ。倒れたあと、地図を通れるに戻す範囲。
+		EnFallState fallState = EnFallState::Stand;//倒れる状態。
+		float fallTimer = 0.0f;			//倒れ始めてからの時間(秒)。マイナスのときは待っている。
+		Vector3 fallDirection;			//倒れる向き（横向き、長さ１）。
 	};
-	/** 置き物を1つ作る。colliderFilePath が nullptr なら当たり判定は作らない。 */
-	void AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY);
+	//置き物を1つ作る。colliderFilePath が nullptr なら当たり判定は作らない。heightRate は縦にだけかける倍率。canFall はボスが来たときに倒れるか、radius は幹の太さ。
+	void AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY,float heightRate,bool canFall,float radius);
 
 	ModelRender m_groundRender;				//地面の見た目。
 	PhysicsStaticObject m_groundPhysics;	//地面の当たり判定。

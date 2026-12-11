@@ -20,6 +20,8 @@ public:
 	int GetMaxHp();
 	//現在のHPを取得する
 	int GetHp();
+	//地図が変わった時に巣までの道を作り直す。
+	void UpdateDistanceMap();
 	const Vector3& GetPosition() const;
 
 	

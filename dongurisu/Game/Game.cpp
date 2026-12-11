@@ -90,6 +90,9 @@ void Game::CheckGameEnd()
 			m_isClear = true;
 			//ボスが来る警告を出す（ボス戦はまだ無いので、警告だけ見せてクリアにする）。
 			m_bossWarning = NewGO<BossWarning>(0, "bossWarning");
+			//ボスが来るので、遊ぶ場所の中の木を倒して広くする。地図が変わるので、敵の道も作り直す。
+			m_stage->FallTrees();
+			nest->UpdateDistanceMap();
 		}
 		return;
 	}

@@ -102,3 +102,8 @@ int Nest::GetMaxHp()
 {
 	return NEST_MAX_HP;
 }
+void Nest::UpdateDistanceMap()
+{
+	GridMap& gridMap = FindGO<Stage>("stage")->GetGridMap();
+	gridMap.BuildDistanceMap(EnDistanceMap::Nest, m_position, NEST_RADIUS);
+}

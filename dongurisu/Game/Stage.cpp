@@ -139,6 +139,12 @@ namespace
 	const float ROCK_RADIUS_RATE = 0.6f;		//岩の半径は大きさ*このくらいの値になる。
 	const float SKY_LUMINANCE = 0.3f;	//空の明るさ。
 	const float TREE_HEIGHT_RATE = 1.8f;	//木を縦にだけ伸ばす倍率。葉の下をカラスが飛べるように高くする。
+	const float ROCK_HEIGHT_RATE = 1.0f;	//岩の高さの倍率。
+	const float FALL_TIME = 1.5f;			//木が倒れるまでの時間（秒）。
+	const float FALL_ANGLE = 88.0f;			//倒れた時の角度。90だと地面に埋まるから少し前にする。
+	const float FALL_DELAY_MAX = 1.0f;		//倒れ始めるまでの待ち時間の最大。木ごとにばらばらにする。
+	const float SINK_TIME = 2.0f;			//倒れた木が地面に沈みきるまでの時間。
+	const float SINK_DEPTH = 400.0f;		//倒れた木の沈めるときの深さ。
 }
 Stage::~Stage()
 {
@@ -164,7 +170,7 @@ bool Stage::Start()
 	{
 		const TreeKind& kind = TREE_KINDS[tree.type];
 		const char* collider = tree.hasCollider ? kind.colliderFilePath : nullptr;
-		AddProp(kind.filePath, collider, tree.position, tree.scale, tree.angleY);
+		AddProp(kind.filePath, collider, tree.position, tree.scale, tree.angleY, TREE_HEIGHT_RATE, tree.hasCollider,kind.radius * tree.scale);
 		if (tree.hasCollider)
 		{
 			m_gridMap.SetCircle(tree.position, kind.radius * tree.scale, EnCellType::Climbable);
@@ -175,14 +181,14 @@ bool Stage::Start()
 	for (const SaplingData& sapling : SAPLING_TABLE)
 	{
 		m_gridMap.SetCircle(sapling.position, SAPLING_RADIUS * sapling.scale, EnCellType::Climbable);
-		AddProp(SAPLING_FILE_PATH, SAPLING_COLLIDER_FILE_PATH, sapling.position, sapling.scale, sapling.angleY);
+		AddProp(SAPLING_FILE_PATH, SAPLING_COLLIDER_FILE_PATH, sapling.position, sapling.scale, sapling.angleY,TREE_HEIGHT_RATE,true,SAPLING_RADIUS*sapling.scale);
 	}
 	//岩。見た目と同じ形の当たり判定を付ける（リスは岩にも登れる）。
 	for (const RockData& rock : ROCK_TABLE)
 	{
 		m_gridMap.SetCircle(rock.position, rock.scale * ROCK_RADIUS_RATE, EnCellType::Climbable);
 		const char* filePath = ROCK_FILE_PATHS[rock.type - 1];
-		AddProp(filePath, filePath, rock.position, rock.scale, rock.angleY);
+		AddProp(filePath, filePath, rock.position, rock.scale, rock.angleY,ROCK_HEIGHT_RATE,false,rock.scale*ROCK_RADIUS_RATE);
 	}
 
 	//空。
@@ -193,7 +199,7 @@ bool Stage::Start()
 	m_gridMap.PrintToOutput();
 	return true;
 }
-void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY)
+void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY,float heightRate,bool canFall,float radius)
 {
 	auto prop = std::make_unique<Prop>();
 	Quaternion rotation;
@@ -201,7 +207,7 @@ void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Ve
 	prop->modelRender.Init(filePath, nullptr, 0, enModelUpAxisY);
 	prop->modelRender.SetPosition(position);
 	prop->modelRender.SetRotation(rotation);
-	prop->modelRender.SetScale(Vector3(scale, TREE_HEIGHT_RATE, scale));
+	prop->modelRender.SetScale(Vector3(scale,scale*heightRate, scale));
 	prop->modelRender.Update();
 	if (colliderFilePath != nullptr)
 	{
@@ -209,17 +215,110 @@ void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Ve
 		prop->colliderRender.Init(colliderFilePath, nullptr, 0, enModelUpAxisY);
 		prop->colliderRender.SetPosition(position);
 		prop->colliderRender.SetRotation(rotation);
-		prop->colliderRender.SetScale(Vector3(scale, TREE_HEIGHT_RATE, scale));
+		prop->colliderRender.SetScale(Vector3(scale, scale*heightRate, scale));
 		prop->colliderRender.Update();
 		prop->physics.CreateFromModel(prop->colliderRender.GetModel(), prop->colliderRender.GetModel().GetWorldMatrix());
 	}
+	prop->canFall = canFall;
+	prop->position = position;
+	prop->baseRotation = rotation;
+	prop->radius = radius;
 	m_props.push_back(std::move(prop));
 }
 void Stage::Render(RenderContext& rc)
 {
-	m_groundRender.Draw(rc);
 	for (auto& prop : m_props)
 	{
+		//消えた木は描かない。
+		if (prop->fallState == EnFallState::Gone)
+		{
+			continue;
+		}
 		prop->modelRender.Draw(rc);
+	}
+	m_groundRender.Draw(rc);
+}
+void Stage::FallTrees()
+{
+	for (auto& prop : m_props)
+	{
+		//倒れないもの（岩と壁の外の木）ともう倒れ始めた木は飛ばす。
+		if (!prop->canFall || prop->fallState != EnFallState::Stand)
+		{
+			continue;
+		}
+		prop->fallState = EnFallState::Falling;
+		//木ごとに少し待ってから倒れる。
+		prop->fallTimer = -FALL_DELAY_MAX * static_cast<float>(rand() % 1000) / 1000.0f;
+		//森のまん中から外に向かって倒す。
+		prop->fallDirection = prop->position;
+		prop->fallDirection.y = 0.0f;
+		prop->fallDirection.Normalize();
+		//倒れてくる木にリスが引っかからないように、当たり判定は先に消す。
+		prop->physics.Release();
+		//地図も、木があった所を通れるにもどす。
+		m_gridMap.SetCircle(prop->position, prop->radius, EnCellType::Open);
+	}
+}
+void Stage::Update()
+{
+	for (auto& prop : m_props)
+	{
+		switch (prop->fallState)
+		{
+		case EnFallState::Falling:
+		{
+			prop->fallTimer += g_gameTime->GetFrameDeltaTime();
+			float rate = prop->fallTimer / FALL_TIME;
+			//待っている間（時間がマイナス）は、まだ倒さない。
+			if (rate < 0.0f)
+			{
+				rate = 0.0f;
+			}
+			if (rate > 1.0f)
+			{
+				rate = 1.0f;
+			}
+			//2乗すると、倒れ始めはゆっくりで、だんだん速くなる（本物の木の倒れ方に近い）。
+			float angle = FALL_ANGLE * rate * rate;
+			//倒れる向きと上向きに直角な、横の軸で回す。
+			Vector3 axis;
+			axis.Cross(Vector3::Up, prop->fallDirection);
+			Quaternion fallRotation;
+			fallRotation.SetRotationDeg(axis, angle);
+			//もとの向きに、倒れる回転をかけ合わせる。
+			Quaternion rotation;
+			rotation.Multiply(prop->baseRotation, fallRotation);
+			prop->modelRender.SetRotation(rotation);
+			prop->modelRender.Update();
+			if (rate >= 1.0f)
+			{
+				prop->fallState = EnFallState::Sinking;
+				prop->fallTimer = 0.0f;
+			}
+			break;
+		}
+		case EnFallState::Sinking:
+		{
+			prop->fallTimer += g_gameTime->GetFrameDeltaTime();
+			float rate = prop->fallTimer / SINK_TIME;
+			if (rate > 1.0f)
+			{
+				rate = 1.0f;
+			}
+			Vector3 position = prop->position;
+			position.y -= SINK_DEPTH * rate;
+			prop->modelRender.SetPosition(position);
+			prop->modelRender.Update();
+			if (rate >= 1.0f)
+			{
+				prop->fallState = EnFallState::Gone;
+			}
+			break;
+		}
+		default:
+			//立っている木と、消えた木は何もしない。
+			break;
+		}
 	}
 }
