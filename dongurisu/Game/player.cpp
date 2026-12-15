@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "EffectType.h"
 #include "player.h"
 #include "Enemy.h"
 #include "Nest.h"
@@ -40,6 +41,8 @@ namespace {
 	const int HEAL_AMOUNT = 15;
 	//無敵時間
 	const float INVINCIBLE_TIME = 1.0f;
+	const float HIT_SPARK_HEIGHT = 20.0f;	//当たったときの火花を出す高さ。
+	const float HIT_SPARK_RADIUS = 40.0f;	//当たったときの火花の大きさ。
 	//登る速さ。
 	const float CLIMB_SPEED = 80.0f;
 	//壁を探す距離。レイの始点(リスの中心)からこの長さだけ前を調べる。
@@ -513,6 +516,8 @@ void Player::Damage(int damage)
 	}
 	m_hp -= damage;
 	m_invincibleTimer = INVINCIBLE_TIME;
+	//当たったことが分かるように、火花を出す。
+	PlayEffect(EnEffectType::HitSpark, position + Vector3::Up * HIT_SPARK_HEIGHT, HIT_SPARK_RADIUS);
 	if (m_hp <= 0)
 	{
 		m_hp = 0;
