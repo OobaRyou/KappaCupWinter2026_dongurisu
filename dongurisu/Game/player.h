@@ -51,6 +51,8 @@ public:
 	int GetMaxHp();
 	//現在のHPを取得する
 	int GetHp();
+	//回復ボタンを押されたら、どんぐりを使ってHPを回復する。
+	void Heal();
 	/** 今の弾の種類を取得する。 */
 	Bullet::EnBulletType GetBulletType() const;
 	/** 弾の種類を切り替える。direction が 1 なら次、-1 なら前の種類にする。端まで行ったら反対の端に回る。 */

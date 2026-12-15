@@ -34,6 +34,10 @@ namespace {
 	const int MAX_AMMO = 50;
 	//最大HP
 	const int MAX_HP = 50;
+	//一回の回復で使うどんぐりの数。、
+	const int HEAL_AMMO_COST = 10;
+	//一回の恢復で増えるHP
+	const int HEAL_AMOUNT = 15;
 	//無敵時間
 	const float INVINCIBLE_TIME = 1.0f;
 	//登る速さ。
@@ -120,6 +124,8 @@ void Player::Update()
 	}
 	//入力を読む。移動やジャンプより先に呼ぶ。
 	m_input.Update();
+	//回復。
+	Heal();
 	//無敵時間を減らす。0より下は「無敵ではない」と同じ扱いなので、そのままでよい。
 	m_invincibleTimer -= DELTA_TIME;
 	//
@@ -478,6 +484,25 @@ Vector3 Player::FindAimPosition(const Vector3& cameraPosition, const Vector3& ca
 		aimDistance = minDistance;
 	}
 	return cameraPosition + cameraForward * aimDistance;
+}
+void Player::Heal()
+{
+	if (!m_input.IsHealTrigger())
+	{
+		return;
+	}
+	//どんぐりが足りないときと、HPが満タンのときは使わない。満タンで押して、むだに減るのを防ぐ。
+	if (m_ammo < HEAL_AMMO_COST || m_hp >= MAX_HP)
+	{
+		return;
+	}
+	m_ammo -= HEAL_AMMO_COST;
+	m_hp += HEAL_AMOUNT;
+	//最大を超えないようにする。
+	if (m_hp > MAX_HP)
+	{
+		m_hp = MAX_HP;
+	}
 }
 void Player::Damage(int damage)
 {

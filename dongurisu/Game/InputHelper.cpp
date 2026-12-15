@@ -96,3 +96,8 @@ bool InputHelper::IsNextBulletTrigger()const
 	}
 	return m_isEKeyTrigger;
 }
+bool InputHelper::IsHealTrigger()const
+{
+	//押しっぱなしでどんぐりを使い切らないように、押した瞬間だけtrue。
+	return g_pad[0]->IsTrigger(enButtonX);
+}

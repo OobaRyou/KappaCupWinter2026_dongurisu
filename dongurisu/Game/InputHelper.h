@@ -20,6 +20,8 @@ public:
 	bool IsPrevBulletTrigger()const;
 	/*次の弾に切り替えるボタンを押した瞬間か（パッドはRB、キーボードはEキー）。*/
 	bool IsNextBulletTrigger()const;
+	//回復ボタンを押したか（パッドはX、キーボードはLキー）。
+	bool IsHealTrigger()const;
 private:
 	bool m_isPadConnected = false;	//パッドがつながっているか。
 	float m_stickStrength = 0.0f;	//左スティックの倒し具合(0〜1)。
