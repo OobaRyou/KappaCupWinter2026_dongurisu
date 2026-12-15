@@ -276,6 +276,7 @@
     <ClInclude Include="WaveManager.h" />
     <ClInclude Include="GameUI.h" />
     <ClInclude Include="Stage.h" />
+    <ClInclude Include="EffectType.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

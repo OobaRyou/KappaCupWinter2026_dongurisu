@@ -59,5 +59,6 @@
     <ClInclude Include="Dropping.h" />
     <ClInclude Include="BulletSelectUI.h" />
     <ClInclude Include="TitleAnimal.h" />
+    <ClInclude Include="EffectType.h" />
   </ItemGroup>
 </Project>

@@ -10,6 +10,7 @@
 #include"Result.h"
 #include "BossWarning.h"
 #include"Crow.h"
+#include"EffectType.h"
 namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
@@ -53,7 +54,13 @@ bool Game::Start()
 	m_gameUI = NewGO<GameUI>(0, "gameUI");
 
 	m_bulletSelectUI = NewGO<BulletSelectUI>(0, "bulletSelectUI");
-	
+	//エフェクトを読み込んで、番号を付ける。
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerCircle), u"Assets/effect/danger_circle.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerBox), u"Assets/effect/danger_box.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerBite), u"Assets/effect/danger_bite.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDive), u"Assets/effect/danger_dive.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDiveFill), u"Assets/effect/danger_dive_fill.efkefc");
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::HitSpark), u"Assets/effect/hit_spark.efkefc");
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
 	/*crow = NewGO<Crow>(0, "enemy");*/
