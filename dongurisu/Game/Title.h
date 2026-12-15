@@ -11,6 +11,7 @@ public:
 		LogoUp,		//ロゴ上昇
 		MenuDown,	//メニューが下りる
 		Menu,		//メニュー
+		HowTo,		//あそびかたを見ている。
 	};
 	enum class EnMenu :int
 	{
@@ -26,6 +27,8 @@ public:
 	bool Start();
 	void StartGame();
 	void SetMenuPosition();
+	/** あそびかたの看板を動かす。見ている間は下ろし、それ以外では上へもどす。 */
+	void UpdateHowToBoard();
 	void Render(RenderContext& rc);
 private:
 	EnState m_state = EnState::Logo;
@@ -40,6 +43,8 @@ private:
 	SpriteRender m_menuBoardRender;		//メニューを書いた縦長の看板。
 	float m_menuBoardY = 0.0f;			//看板の上のはしの、今の y。上がる・下りる動きで変わる。
 	float m_logoHeight = 0.0f;
+	SpriteRender m_howToBoardRender;	//あそびかたを書いた看板。字も画像に入っている。
+	float m_howToRate = 0.0f;			//あそびかたの看板が下りている割合。0で画面の外、1で下りきっている。
 	float m_swingTimer = 0.0f;		//看板を揺らすための時間（秒）。
 
 };

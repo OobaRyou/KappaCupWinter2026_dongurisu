@@ -48,7 +48,12 @@ namespace {
 	const float LOGO_HIDE_Y = LOGO_POSITION.y + LOGO_HEIGHT * LOGO_SCALE;
 	//選んでない項目の字にかける色。少し暗くして、選んでいる項目を目立たせる。
 	const Vector4 MENU_NOT_SERECT_COLOR = Vector4(0.55f, 0.55f, 0.55f, 1.0f);
-	
+	const float HOWTO_BOARD_WIDTH = 1200.0f;	//あそびかたの看板の画像の幅。
+	const float HOWTO_BOARD_HEIGHT = 960.0f;	//あそびかたの看板の画像の高さ。
+	const float HOWTO_BOARD_X = 320.0f;			//あそびかたの看板の x。メニューの看板の右の、空いている所。
+	const float HOWTO_BOARD_SHOW_Y = 540.0f;	//下りきったときの、看板の上のはしの y。画面の上のはしにそろえる。
+	const float HOWTO_BOARD_HIDE_Y = HOWTO_BOARD_SHOW_Y + HOWTO_BOARD_HEIGHT;	//かくれているときの、看板の上のはしの y。
+	const float HOWTO_MOVE_TIME = 0.4f;			//あそびかたの看板が下りる・上がるのにかかる時間（秒）。
 }
 bool Title::Start()
 {
@@ -93,6 +98,10 @@ bool Title::Start()
 	m_acornRender.Init("Assets/sprite/menu_cursor.DDS", MENU_CURSOR_SIZE, MENU_CURSOR_SIZE);
 	m_acornRender.Init("Assets/sprite/menu_cursor.DDS", MENU_CURSOR_SIZE, MENU_CURSOR_SIZE);
 	SetMenuPosition();
+	//あそびかたの看板。最初は画面の上の外にかくしておく。
+	m_howToBoardRender.Init("Assets/sprite/title_howto_board.DDS", HOWTO_BOARD_WIDTH, HOWTO_BOARD_HEIGHT);
+	m_howToBoardRender.SetPivot(LOGO_PIVOT);
+	UpdateHowToBoard();
 	return true;
 }
 Title::Title()
@@ -120,6 +129,7 @@ void Title::Render(RenderContext& rc)
 		m_menuRender[i].Draw(rc);
 	}
 	m_acornRender.Draw(rc);
+	m_howToBoardRender.Draw(rc);
 }
 void Title::Update()
 {
@@ -199,7 +209,7 @@ void Title::Update()
 				StartGame();
 				break;
 			case EnMenu::HowTo:
-				//あそびかたの画面は、まだ無い。
+				m_state = EnState::HowTo;
 				break;
 			case EnMenu::Menu:
 				//めにゅーの画面は、まだ無い。
@@ -208,7 +218,17 @@ void Title::Update()
 		}
 		break;
 	}
+	case EnState::HowTo:
+	{
+		//もう一度ボタンを押したら、メニューにもどる。
+		if (g_pad[0]->IsTrigger(enButtonB))
+		{
+			m_state = EnState::Menu;
+		}
+		break;
 	}
+	}
+	UpdateHowToBoard();
 	m_logoRender.SetPosition(Vector3(LOGO_POSITION.x, m_logoHeight, 0.0f));
 	m_logoRender.Update();
 }
@@ -229,6 +249,31 @@ void Title::StartGame()
 		NewGO<Game>(0, "game");
 		DeleteGO(this);
 	}
+}
+void Title::UpdateHowToBoard()
+{
+	//見ている間は割合を1へ、それ以外では0へ近づける。途中でボタンを押しても、今の位置からなめらかに動く。
+	float move = g_gameTime->GetFrameDeltaTime() / HOWTO_MOVE_TIME;
+	if (m_state == EnState::HowTo)
+	{
+		m_howToRate += move;
+	}
+	else
+	{
+		m_howToRate -= move;
+	}
+	if (m_howToRate > 1.0f)
+	{
+		m_howToRate = 1.0f;
+	}
+	if (m_howToRate < 0.0f)
+	{
+		m_howToRate = 0.0f;
+	}
+	//かくれている y から、見せる y まで、割合の分だけ進める。
+	float y = HOWTO_BOARD_HIDE_Y + (HOWTO_BOARD_SHOW_Y - HOWTO_BOARD_HIDE_Y) * m_howToRate;
+	m_howToBoardRender.SetPosition(Vector3(HOWTO_BOARD_X, y, 0.0f));
+	m_howToBoardRender.Update();
 }
 void Title::SetMenuPosition()
 {
