@@ -4,11 +4,13 @@
 #include"Nest.h"
 #include "Stage.h"
 #include"AcornItem.h"
+#include "EffectType.h"
 namespace
 {
 	const float SNAKE_SPEED = 40.0f;
 	const float STOP_DISTANCE = 40.0f;
-	const float ATTACK_RANGE = 50.0f;
+	const float ATTACK_RANGE = 50.0f;		//かみつきが前へ届く長さ。
+	const float ATTACK_WIDTH = 40.0f;		//かみつきが届く横の幅。
 	const int SNAKE_ATTACK_DAMAGE = 8;
 	const float CHASE_DISTANCE = 200.0f;
 	const float NEST_STOP_DISTANCE = 150.0f;
@@ -65,9 +67,8 @@ void Snake:: Attack()
 		}
 		return;						
 	}
-	//噛みつきが届く距離にリスがいれば、噛む
-	float distance = GetDistanceToPlayer();
-	if (distance <= ATTACK_RANGE&&IsPlayerInReachHeight())
+	//前の四角の中にリスがいれば、噛む。横や後ろへ逃げればよけられる。
+	if (IsInFrontBox(m_player->position, ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight())
 	{
 		m_player->Damage(SNAKE_ATTACK_DAMAGE);
 	}
@@ -154,9 +155,16 @@ bool Snake::CanAttack()
 	{
 		return GetDistanceToNest() <= NEST_ATTACK_RANGE;
 	}
-	//噛みつきが届く距離にリスがいれば、攻撃を始めてよい。
-	float distance = GetDistanceToPlayer();
-	return distance <= ATTACK_RANGE&&IsPlayerInReachHeight();
+	//前の四角の中にリスがいれば、攻撃を始めてよい。
+	return IsInFrontBox(m_player->position, ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight();
+}
+void Snake::OnAttackStart()
+{
+	//リスを狙っているときだけ、噛む範囲を前の四角で見せる。巣を噛むときは出さない。
+	if (m_isTargetPlayer)
+	{
+		PlayBoxEffect(EnEffectType::DangerBite, m_position, m_rotation, ATTACK_WIDTH, ATTACK_RANGE);
+	}
 }
 float Snake::GetDistanceToPlayer()
 {

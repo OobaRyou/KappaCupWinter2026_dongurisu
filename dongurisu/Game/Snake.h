@@ -14,6 +14,7 @@ protected:
 	void Attack()override;
 	void OnDead()override;
 	bool CanAttack()override;
+	void OnAttackStart()override;
 private:
 	/** リスまでの距離を返す。上下の差は無視する。 */
 	float GetDistanceToPlayer();

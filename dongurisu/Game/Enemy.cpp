@@ -83,6 +83,7 @@ void Enemy::UpdateIdleAndMove()
 	{
 		m_attackTimer = 0.0f;
 		m_state = EnState::Attack;
+		OnAttackStart();
 	}
 }
 
@@ -144,6 +145,24 @@ const Vector3& Enemy::GetPosition() const
 int Enemy::GetHp() const
 {
 	return m_hp;
+}
+bool Enemy::IsInFrontBox(const Vector3& target, float width, float length) const
+{
+	return IsInBox(m_position, target, width, length);
+}
+bool Enemy::IsInBox(const Vector3& start, const Vector3& target, float width, float length) const
+{
+	//敵の前の向きと右の向きを、回転から作る。
+	Vector3 forward = Vector3::Front;
+	m_rotation.Apply(forward);
+	Vector3 right = Vector3::Right;
+	m_rotation.Apply(right);
+	//target が、前へどれだけ・横へどれだけ離れているかを、内積で求める。
+	Vector3 toTarget = target - start;
+	toTarget.y = 0.0f;
+	float front = toTarget.Dot(forward);
+	float side = fabsf(toTarget.Dot(right));
+	return front >= 0.0f && front <= length && side <= width * 0.5f;
 }
 Enemy::EnState Enemy::GetAnimationState()
 {
