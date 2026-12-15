@@ -10,11 +10,24 @@
 #include"Result.h"
 #include "BossWarning.h"
 #include"Crow.h"
+#include"Bear.h"
+#include"Snake.h"
 #include"EffectType.h"
 namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
 	const float END_WAIT_TIME = 2.0f;
+	/** クマが出てくる場所。巣の反対側の、森の手前の端。 */
+	const Vector3 BEAR_SPAWN_POSITION = Vector3(800.0f, 0.0f, -570.0f);
+	/** クマといっしょに出てくるヘビの場所。1か所に1匹ずつ出すので、行を足すとヘビが増える。 */
+	const Vector3 BOSS_SNAKE_POSITIONS[] =
+	{
+		Vector3(-700.0f, 0.0f, -500.0f),	//左手前。
+		Vector3(0.0f, 0.0f, -600.0f),		//手前。
+		Vector3(400.0f, 0.0f, -900.0f),		//右手前。クマの出る場所とは重ならないようにする。
+		Vector3(-800.0f, 0.0f, 700.0f),		//左奥。
+		Vector3(800.0f, 0.0f, 700.0f),		//右奥。
+	};
 	/** ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。 */
 	const char* SPAWNED_OBJECT_NAMES[] = { "enemy", "bullet", "acornItem", "damageNumber", "dropping"};
 }
@@ -86,46 +99,84 @@ void Game::CheckGameEnd()
 	{
 		if (player->IsDead() || nest->IsBroken())
 		{
-			//リスが倒れたか、巣が壊れたら負け。
+			//リスが倒れたか、巣が壊れたら負け。負けを先に調べるので、同じフレームなら負けになる。
 			m_isEnd = true;
 			m_isClear = false;
 		}
+		else if (m_bear != nullptr)
+		{
+			//ほえ終わったら、リスを動けるようにして、ヘビも出す。
+			//リスが止まっているのは登場中だけなので、ここを通るのは1回だけ。
+			if (player->m_isStop && !m_bear->IsAppearing())
+			{
+				player->SetStop(false);
+				SpawnBossSnakes();
+			}
+			//ボス戦中。クマを倒したら勝ち。
+			if (m_bear->IsDead())
+			{
+				m_isEnd = true;
+				m_isClear = true;
+				DefeatRemainingEnemies();
+			}
+		}
+		else if (m_bossWarning != nullptr)
+		{
+			//警告が終わったら、警告を消してクマを出す。
+			if (m_bossWarning->IsFinished())
+			{
+				DeleteGO(m_bossWarning);
+				m_bossWarning = nullptr;
+				//名前を "enemy" にすると、弾が当たるようになる。
+				m_bear = NewGO<Bear>(0, "enemy");
+				m_bear->SetPosition(BEAR_SPAWN_POSITION);
+				//ほえている間は、リスを止める。
+				player->SetStop(true);
+			}
+		}
 		else if (waveManager->Finished())
 		{
-			//全部のウェーブを守りきったら勝ち。負けを先に調べるので、同じフレームなら負けになる。
-			m_isEnd = true;
-			m_isClear = true;
-			//ボスが来る警告を出す（ボス戦はまだ無いので、警告だけ見せてクリアにする）。
+			//全部のウェーブを守りきったら、ボスが来る警告を出す。
 			m_bossWarning = NewGO<BossWarning>(0, "bossWarning");
-			//ボスが来るので、遊ぶ場所の中の木を倒して広くする。地図が変わるので、敵の道も作り直す。
+			//遊ぶ場所の中の木を倒して広くする。地図が変わるので、敵の道も作り直す。
 			m_stage->FallTrees();
 			nest->UpdateDistanceMap();
 		}
 		return;
 	}
-	if (m_isClear)
+	//倒れるところを見せるために、少し待つ。
+	m_endTimer += g_gameTime->GetFrameDeltaTime();
+	if (m_endTimer < END_WAIT_TIME)
 	{
-		//勝ったときは、警告が終わるまで待つ。
-		if (!m_bossWarning->IsFinished())
-		{
-			return;
-		}
-	}
-	else
-	{
-		//負けたときは、少し待つ。
-		m_endTimer += g_gameTime->GetFrameDeltaTime();
-		if (m_endTimer < END_WAIT_TIME)
-		{
-			return;
-		}
+		return;
 	}
 	//結果画面を作って、勝ったかどうかを伝える。
 	Result* result = NewGO<Result>(0, "result");
 	result->SetClear(m_isClear);
 	DeleteGO(this);
 }
-
+void Game::SpawnBossSnakes()
+{
+	for (const Vector3& position : BOSS_SNAKE_POSITIONS)
+	{
+		//名前を "enemy" にすると、弾が当たり、ゲームが終わるときにまとめて消える。
+		Snake* snake = NewGO<Snake>(0, "enemy");
+		snake->SetPosition(position);
+	}
+}
+void Game::DefeatRemainingEnemies()
+{
+	QueryGOs<Enemy>("enemy", [](Enemy* enemy)
+		{
+			//クマはもう倒れているので飛ばす。ほかは、残りの体力と同じだけダメージを与えて倒す。
+			if (!enemy->IsDead())
+			{
+				enemy->Damage(enemy->GetHp(), enemy->GetPosition());
+			}
+			//全部倒したいので、いつも次へ進む。
+			return true;
+		});
+}
 void Game::Render(RenderContext& rc)
 {
 }

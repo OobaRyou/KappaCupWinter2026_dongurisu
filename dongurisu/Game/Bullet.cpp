@@ -81,8 +81,8 @@ void Bullet::Update()
 			{
 				return true;
 			}
-			Vector3 diff = enemy->GetPosition() - m_position;
-			if (diff.Length()<HIT_RADIUS )
+			//体の大きさは敵ごとに違うので、体までの距離は敵に聞く。
+			if (enemy->GetDistanceToBody(m_position) < HIT_RADIUS)
 			{
 				const TypeData& typeData = GetTypeData(m_type);
 				if (typeData.isPierce)

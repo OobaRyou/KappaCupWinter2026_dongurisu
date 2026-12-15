@@ -224,6 +224,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AcornItem.cpp" />
+    <ClCompile Include="Bear.cpp" />
     <ClCompile Include="BossWarning.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="BulletSelectUI.cpp" />
@@ -254,6 +255,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AcornItem.h" />
+    <ClInclude Include="Bear.h" />
     <ClInclude Include="BossWarning.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletSelectUI.h" />

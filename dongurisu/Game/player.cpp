@@ -117,7 +117,7 @@ Player::~Player()
 void Player::Update()
 {
 
-	if (IsDead()||m_nest->IsBroken())
+	if (IsDead()||m_nest->IsBroken()||m_isStop)
 	{	//アニメーションの再生。
 		PlayAnimation();
 
@@ -720,4 +720,11 @@ bool Player::IsClimbableAhead(const Vector3& moveDir)
 	//少し前の位置が、地図で「登れる」マスかを調べる。
 	Vector3 checkPosition = position + moveDir * CLIMB_CHECK_DISTANCE;
 	return m_stage->GetGridMap().GetCellType(checkPosition) == EnCellType::Climbable;
+}
+void Player::SetStop(bool isStop)
+{
+	m_isStop = isStop;
+	//止まっている間に走るアニメが流れないように、横の速さを0にする。
+	moveSpeed.x = 0.0f;
+	moveSpeed.z = 0.0f;
 }

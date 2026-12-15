@@ -146,6 +146,11 @@ int Enemy::GetHp() const
 {
 	return m_hp;
 }
+float Enemy::GetDistanceToBody(const Vector3& point) const
+{
+	Vector3 toPoint = point - m_position;
+	return toPoint.Length();
+}
 bool Enemy::IsInFrontBox(const Vector3& target, float width, float length) const
 {
 	return IsInBox(m_position, target, width, length);

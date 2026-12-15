@@ -11,6 +11,7 @@ class GameUI;
 class BulletSelectUI;
 class BossWarning;
 class Crow;
+class Bear;
 class Game : public IGameObject
 {
 public:
@@ -26,6 +27,10 @@ public:
 private:
 	/** 勝ち負けを調べる。決まってから少し待って、結果画面へ進む。 */
 	void CheckGameEnd();
+	/** クマといっしょに戦うヘビを出す。 */
+	void SpawnBossSnakes();
+	/** クマに勝ったときに、残っているヘビもいっしょに倒す。 */
+	void DefeatRemainingEnemies();
 
 	ModelRender m_modelRender;
 	Vector3 m_pos;
@@ -34,6 +39,7 @@ private:
 	GameUI* m_gameUI = nullptr;		//UI。消すときのために覚えておく。
 	BulletSelectUI* m_bulletSelectUI = nullptr;//弾を選ぶカード消すときのために覚えておく。
 	BossWarning* m_bossWarning = nullptr;	//勝ったときに出すボスの警告。終わったかを見るために覚えておく。
+	Bear* m_bear = nullptr;
 	bool m_isEnd = false;			//勝ち負けが決まったか。
 	bool m_isClear = false;			//勝ったか（全部のウェーブを守りきったか）。
 	float m_endTimer = 0.0f;		//勝ち負けが決まってからの時間（秒）。

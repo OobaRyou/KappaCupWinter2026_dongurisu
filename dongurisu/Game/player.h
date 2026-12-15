@@ -35,6 +35,8 @@ public:
 	void RefillAmmo();
 	//死亡判定
 	bool IsDead()const;
+	//操作を止める、または動けるように戻す。ボスの登場を見せるときに使う。
+	void SetStop(bool isStop);
 	//forward の向きに壁があるかを調べる。あったら wallNormal に壁の向きを入れて true を返す。
 	bool FindWall(const Vector3& forward, Vector3& wallNormal);
 	/** moveDirの少し前のマスが、登れるマスならtrue。見えない壁を登らないようにする。 */
@@ -90,6 +92,7 @@ public:
 	Vector3 m_wallNormal;	//張りついている壁の向き(壁からリスの方へ向かう向き)。
 	float m_wallDistance = 0.0f;	//壁までの距離。
 	float m_climbHeadAngle = 0.0f;	//壁の上での頭の向き(0度で上、90度で右、180度で下)。
+	bool m_isStop = false;	//操作を止めているか。
 	Nest* m_nest=nullptr;
 	Stage* m_stage = nullptr;		//地図を持っているステージ。
 	int m_lastCellX = -1;			//最後に地図を作った時にいたマス。-1ならまだ作っていない。

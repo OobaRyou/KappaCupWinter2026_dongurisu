@@ -15,6 +15,10 @@ public:
 	void FallTrees();
 	//倒れている木を動かす。
 	void Update();
+	//立っておる木や岩と重なったら、positionを外へ押し出す。bodyRadiusは動くものの体の半径。
+	void PushOutFromProps(Vector3& position, float bodyRadius) const;
+	//centerからminDistanceより近ければ、その距離までpositionを押し出す。
+	static void PushOutFromCircle(Vector3& position, const Vector3& center, float minDistance);
 private:
 	enum class EnFallState :int
 	{

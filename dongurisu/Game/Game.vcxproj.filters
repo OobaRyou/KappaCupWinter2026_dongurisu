@@ -32,6 +32,7 @@
     <ClCompile Include="Dropping.cpp" />
     <ClCompile Include="BulletSelectUI.cpp" />
     <ClCompile Include="TitleAnimal.cpp" />
+    <ClCompile Include="Bear.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -59,6 +60,7 @@
     <ClInclude Include="Dropping.h" />
     <ClInclude Include="BulletSelectUI.h" />
     <ClInclude Include="TitleAnimal.h" />
+    <ClInclude Include="Bear.h" />
     <ClInclude Include="EffectType.h" />
   </ItemGroup>
 </Project>

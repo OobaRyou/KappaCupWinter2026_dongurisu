@@ -322,3 +322,31 @@ void Stage::Update()
 		}
 	}
 }
+void Stage::PushOutFromProps(Vector3& position, float bodyRadius) const
+{
+	for (const auto& prop : m_props)
+	{
+		//倒れ始めた木は、もうぶつからない。
+		if (prop->fallState != EnFallState::Stand)
+		{
+			continue;
+		}
+		//2つの円の半径を足した距離より近ければ、重なっている。
+		PushOutFromCircle(position, prop->position, prop->radius + bodyRadius);
+	}
+}
+void Stage::PushOutFromCircle(Vector3& position, const Vector3& center, float minDistance)
+{
+	//円のまん中から見た向き。上下は無視する。
+	Vector3 toPosition = position - center;
+	toPosition.y = 0.0f;
+	float distance = toPosition.Length();
+	//重なっていないときと、まん中にぴったりいて向きが決まらないときは、何もしない。
+	if (distance >= minDistance || distance < 0.001f)
+	{
+		return;
+	}
+	toPosition.Normalize();
+	//足りない分だけ外へ動かす。
+	position += toPosition * (minDistance - distance);
+}

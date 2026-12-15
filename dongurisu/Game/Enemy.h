@@ -36,6 +36,8 @@ public:
 	const Vector3& GetPosition() const;
 	/** 今の体力を取得する。 */
 	int GetHp() const;
+	/** point から体までの距離を返す。弾が当たったかを調べるのに使う。ふつうは座標までの距離。体が大きい敵は子クラスで上書きする。 */
+	virtual float GetDistanceToBody(const Vector3& point) const;
 
 protected:
 	// モデル(tkm)のファイルパスを返す。 
