@@ -3,6 +3,7 @@
 #include "player.h"
 #include"Dropping.h"
 #include "AcornItem.h"
+#include "EffectType.h"
 namespace
 {
 	const float CIRCLE_RADIUS = 400.0f;		//旋回の半径。
@@ -14,7 +15,9 @@ namespace
 	const float WARNING_RISE_SPEED = 150.0f;//予告中に上がる速さ。
 	const float WARNING_BACK_SPEED = 100.0f;//予告中に、リスから離れる速さ（助走）。
 	const float DIVE_SPEED = 700.0f;		//急降下の横の速さ。
-	const float DIVE_HIT_RANGE = 50.0f;		//急降下がリスに当たる距離。
+	const float DIVE_HIT_WIDTH = 100.0f;	//急降下が当たる四角の、横の幅。
+	const float DIVE_HIT_LENGTH = 200.0f;	//急降下が当たる四角の、飛ぶ向きの長さ。
+	const float DIVE_HIT_HEIGHT = 50.0f;	//急降下が当たる、カラスとの高さの差。これより高さが離れていれば当たらない。
 	const float DIVE_LOW_HEIGHT = 20.0f;	//一番低い所の、リスの足元からの高さ。
 	const float DIVE_MIN_DISTANCE = 1.0f;	//目標までの距離の最小。真上にいても0で割らないため。
 	const int DIVE_DAMAGE = 15;				//急降下のダメージ。
@@ -168,6 +171,14 @@ void Crow::UpdateWarning()
 	m_position.y += WARNING_RISE_SPEED * deltaTime;
 	m_position -= toPlayer * WARNING_BACK_SPEED * deltaTime;
 
+	//予告の間は、うすい四角がリスについていく。急降下を始めたら、四角はそこで止まる。
+	if (m_diveEffect == nullptr)
+	{
+		m_diveEffect = PlayBoxEffect(EnEffectType::DangerDive, m_player->position, m_rotation, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH);
+	}
+	m_diveEffect->SetPosition(GetDiveBoxStart(m_player->position, toPlayer) + Vector3::Up * EFFECT_HEIGHT);
+	m_diveEffect->SetRotation(m_rotation);
+
 	if (m_stateTimer >= WARNING_TIME)
 	{
 		StartDive();
@@ -186,12 +197,26 @@ void Crow::UpdateDiving()
 	m_position.y = lowestHeight + (m_diveStartHeight - lowestHeight) * rate * rate;
 	m_rotation.SetRotationYFromDirectionXZ(m_diveDirection);
 
-	//リスに近ければダメージ。1回の急降下で1回だけ。
-	Vector3 toPlayer = m_player->position - m_position;
-	if (!m_isDiveHit && toPlayer.Length() <= DIVE_HIT_RANGE)
+	//濃い四角を、カラスが目標へ近づいた分だけのばす。目標の真上に来たときに、いっぱいになる。
+	if (m_diveFillEffect != nullptr)
 	{
-		m_player->Damage(DIVE_DAMAGE);
+		float fillRate = m_diveMoved / m_diveStartDistance;
+		if (fillRate > 1.0f)
+		{
+			fillRate = 1.0f;
+		}
+		m_diveFillEffect->SetScale(GetBoxEffectScale(DIVE_HIT_WIDTH, DIVE_HIT_LENGTH * fillRate));
+	}
+	//目標の真上に来た瞬間に、四角の中にリスがいればダメージ。1回の急降下で1回だけ。
+	if (!m_isDiveHit && fromTarget >= 0.0f)
+	{
 		m_isDiveHit = true;
+		StopDiveEffect();
+		float height = fabsf(m_player->position.y - m_position.y);
+		if (IsInBox(GetDiveBoxStart(m_diveTarget, m_diveDirection), m_player->position, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH) && height <= DIVE_HIT_HEIGHT)
+		{
+			m_player->Damage(DIVE_DAMAGE);
+		}
 	}
 
 	//反対側の、始めたときと同じ高さまで抜けたら、旋回の円へ戻る。
@@ -243,6 +268,25 @@ void Crow::Attack()
 }
 void Crow::OnDead()
 {
+	//予告や急降下の途中で倒されたら、四角だけ残らないように消す。
+	StopDiveEffect();
+}
+void Crow::StopDiveEffect()
+{
+	if (m_diveEffect != nullptr)
+	{
+		m_diveEffect->Stop();
+		m_diveEffect = nullptr;
+	}
+	if (m_diveFillEffect != nullptr)
+	{
+		m_diveFillEffect->Stop();
+		m_diveFillEffect = nullptr;
+	}
+}
+Vector3 Crow::GetDiveBoxStart(const Vector3& target, const Vector3& direction) const
+{
+	return target - direction * (DIVE_HIT_LENGTH * 0.5f);
 }
 bool Crow::CanAttack()
 {
@@ -270,6 +314,9 @@ void Crow::StartDive()
 	m_diveStartHeight = m_position.y;
 	m_diveMoved = 0.0f;
 	m_isDiveHit = false;
+	//濃い四角を、長さ0から始める。のばすのは UpdateDiving。
+	//四角のエフェクトは6秒続く。予告1秒と急降下（長くても約3秒）を足しても短いので、使っている間に消えることはない。
+	m_diveFillEffect = PlayBoxEffect(EnEffectType::DangerDiveFill, GetDiveBoxStart(m_diveTarget, m_diveDirection), m_rotation, DIVE_HIT_WIDTH, 0.0f);
 	ChangeCrowState(EnCrowState::Diving);
 }
 Enemy::EnState Crow::GetAnimationState()
