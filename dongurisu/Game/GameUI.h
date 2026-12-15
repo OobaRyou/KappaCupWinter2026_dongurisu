@@ -25,14 +25,19 @@ private:
 	SpriteRender m_nestHpFillRender;	//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
 	SpriteRender m_nestHpIconRender;	//巣のHPゲージのアイコン。
 	Nest* m_nest = nullptr;				//巣のHPを聞く相手。
-	SpriteRender m_bossHpFrameRender;	//カラスのHPゲージの枠。
-	SpriteRender m_bossHpFillRender;	//カラスのHPゲージの中身。
-	FontRender m_bossNameRender;		//カラスのHPゲージの上に出す名前。
-	bool m_isBossVisible = false;		//カラスのHPゲージを出すか（生きているカラスがいるか）。
+	SpriteRender m_bossHpFrameRender;	//ボスのHPゲージの枠。
+	SpriteRender m_bossHpFillRender;	//ボスのHPゲージの中身。
+	SpriteRender m_bearIconRender;		//クマのアイコン。
+	SpriteRender m_crowIconRender;		//カラスのアイコン。
+	SpriteRender* m_bossIconRender = &m_bearIconRender;	//今描くボスのアイコン（クマかカラスのどちらかを指す）。
+	FontRender m_bossNameRender;		//ボスのHPゲージの上に出す名前。
+	bool m_isBossVisible = false;		//ボスのHPゲージを出すか（生きているボスがいるか）。
 	/** HPゲージの中身の長さと色を、今のHPに合わせる。 */
 	void UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp);
-	/** 生きているカラスを探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
+	/** 生きているボス（クマ・カラス）を探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
 	void UpdateBossGauge();
+	/** ボスのHPゲージを出す。名前と長さとアイコンを、渡されたものに合わせる。 */
+	void ShowBossGauge(const wchar_t* name, int hp, int maxHp, SpriteRender& iconRender);
 	SpriteRender m_focusLineRender;		//ボスの登場中に出す集中線。
 	float m_focusLineTimer = 0.0f;		//集中線の向きを次に変えるまでの時間（秒）。
 	/** ボスの登場を見せている途中か。この間は、ほかのUIを隠して集中線だけを出す。 */

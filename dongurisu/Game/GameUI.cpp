@@ -3,6 +3,7 @@
 #include"player.h"
 #include "Nest.h"
 #include "Crow.h"
+#include"Bear.h"
 namespace
 {
 	
@@ -44,13 +45,15 @@ namespace
 	const float NEST_ICON_SIZE = 100.0f;		//アイコンの大きさ（縦横）。
 	const Vector3 NEST_ICON_POSITION = Vector3(-860.0f, -470.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
 
-	//カラスのHPゲージ。カラスが出ている間だけ、画面の上のまん中に出す。
-	const float BOSS_GAUGE_WIDTH = 600.0f;		//ゲージの幅。
-	const float BOSS_GAUGE_HEIGHT = 50.0f;		//ゲージの高さ。
-	const Vector3 BOSS_GAUGE_POSITION = Vector3(0.0f, 450.0f, 0.0f);	//ゲージの中心の位置。
-	//カラスの名前の文字の左上の位置。ゲージの左はしの上に出す。 
-	const Vector3 BOSS_NAME_POSITION = Vector3(-300.0f, 515.0f, 0.0f);
-	const float BOSS_NAME_SCALE = 1.0f;			//カラスの名前の文字の大きさ。
+	//ボス（クマ・カラス）のHPゲージ。ボスが出ている間だけ、画面の上のまん中に出す。
+	const float BOSS_GAUGE_WIDTH = 640.0f;		//ゲージの幅。枠のとげまで入れた大きさ。
+	const float BOSS_GAUGE_HEIGHT = 92.0f;		//ゲージの高さ。枠のとげまで入れた大きさ。
+	const Vector3 BOSS_GAUGE_POSITION = Vector3(0.0f, 435.0f, 0.0f);	//ゲージの中心の位置。
+	const float BOSS_ICON_SIZE = 110.0f;		//アイコンの大きさ（縦横）。
+	const Vector3 BOSS_ICON_POSITION = Vector3(-300.0f, 435.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	//ボスの名前の文字の左上の位置。アイコンの右で、ゲージの上に出す。
+	const Vector3 BOSS_NAME_POSITION = Vector3(-230.0f, 520.0f, 0.0f);
+	const float BOSS_NAME_SCALE = 1.0f;			//ボスの名前の文字の大きさ。
 
 	//文字の影の色（黒）。明るい背景でも読めるようにする。 
 	const Vector4 TEXT_SHADOW_COLOR = Vector4(0.0f, 0.0f, 0.0f, 1.0f);
@@ -150,19 +153,26 @@ bool GameUI::Start()
 	m_nestHpIconRender.SetPosition(NEST_ICON_POSITION);
 	m_nestHpIconRender.Update();
 
-	//カラスのHPゲージの枠と中身。中身は、ほかのゲージと同じく左はしを基準にする。
-	m_bossHpFrameRender.Init("Assets/sprite/hp_frame.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
+	//ボスのHPゲージの枠と中身。中身は、ほかのゲージと同じく左はしを基準にする。
+	m_bossHpFrameRender.Init("Assets/sprite/boss_hp_frame.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
 	m_bossHpFrameRender.SetPosition(BOSS_GAUGE_POSITION);
 	m_bossHpFrameRender.Update();
 	Vector3 bossFillPosition = BOSS_GAUGE_POSITION;
 	bossFillPosition.x -= BOSS_GAUGE_WIDTH * 0.5f;
-	m_bossHpFillRender.Init("Assets/sprite/hp_fill.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
+	m_bossHpFillRender.Init("Assets/sprite/boss_hp_fill.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
 	m_bossHpFillRender.SetPivot(GAUGE_FILL_PIVOT);
 	m_bossHpFillRender.SetPosition(bossFillPosition);
 	m_bossHpFillRender.Update();
 
-	//カラスの名前の文字。
-	m_bossNameRender.SetText(L"CROW");
+	//ボスのアイコン。クマとカラスの両方を読んでおき、出ているボスの方だけを描く。
+	m_bearIconRender.Init("Assets/sprite/boss_icon_bear.DDS", BOSS_ICON_SIZE, BOSS_ICON_SIZE);
+	m_bearIconRender.SetPosition(BOSS_ICON_POSITION);
+	m_bearIconRender.Update();
+	m_crowIconRender.Init("Assets/sprite/boss_icon_crow.DDS", BOSS_ICON_SIZE, BOSS_ICON_SIZE);
+	m_crowIconRender.SetPosition(BOSS_ICON_POSITION);
+	m_crowIconRender.Update();
+
+	//ボスの名前の文字。中身は ShowBossGauge で入れる。
 	m_bossNameRender.SetPosition(BOSS_NAME_POSITION);
 	m_bossNameRender.SetScale(BOSS_NAME_SCALE);
 	m_bossNameRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
@@ -198,11 +208,12 @@ void GameUI::Render(RenderContext& rc)
 	m_nestHpFrameRender.Draw(rc);
 	m_nestHpFillRender.Draw(rc);
 	m_nestHpIconRender.Draw(rc);
-	//カラスのHPゲージは、カラスがいる間だけ出す。
+	//ボスのHPゲージは、ボスがいる間だけ出す。
 	if (m_isBossVisible)
 	{
 		m_bossHpFrameRender.Draw(rc);
 		m_bossHpFillRender.Draw(rc);
+		m_bossIconRender->Draw(rc);
 		m_bossNameRender.Draw(rc);
 	}
 }
@@ -260,24 +271,37 @@ void GameUI::UpdateFocusLine()
 }
 void GameUI::UpdateBossGauge()
 {
-	//敵の中から、生きているカラスを探す。カラスもヘビも "enemy" という名前なので、FindGO では見分けられない。
-	Crow* crow = nullptr;
+	//見つからなければ、出さないままにする。
+	m_isBossVisible = false;
+	//敵は全部 "enemy" という名前なので、dynamic_cast でクマかカラスかを見分ける。
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 		{
-			Crow* found = dynamic_cast<Crow*>(enemy);
-			if (found != nullptr && !found->IsDead())
+			//倒れた敵は飛ばして、次へ進む。
+			if (enemy->IsDead())
 			{
-				crow = found;
-				//見つかったので、探すのをやめる。
+				return true;
+			}
+			Bear* bear = dynamic_cast<Bear*>(enemy);
+			if (bear != nullptr)
+			{
+				ShowBossGauge(L"BEAR", bear->GetHp(), bear->GetMaxHp(), m_bearIconRender);
+				//クマが一番大事なので、見つかったら探すのをやめる。
 				return false;
+			}
+			Crow* crow = dynamic_cast<Crow*>(enemy);
+			if (crow != nullptr)
+			{
+				ShowBossGauge(L"CROW", crow->GetHp(), crow->GetMaxHp(), m_crowIconRender);
 			}
 			return true;
 		});
-	m_isBossVisible = crow != nullptr;
-	if (m_isBossVisible)
-	{
-		UpdateHpGauge(m_bossHpFillRender, crow->GetHp(), crow->GetMaxHp());
-	}
+}
+void GameUI::ShowBossGauge(const wchar_t* name, int hp, int maxHp, SpriteRender& iconRender)
+{
+	m_isBossVisible = true;
+	m_bossIconRender = &iconRender;
+	m_bossNameRender.SetText(name);
+	UpdateHpGauge(m_bossHpFillRender, hp, maxHp);
 }
 void GameUI::UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp)
 {
