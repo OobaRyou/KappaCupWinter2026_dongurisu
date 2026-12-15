@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Stage.h"
+#include "SoundType.h"
 namespace
 {
 	/** 木の種類ごとのファイル。 */
@@ -268,7 +269,13 @@ void Stage::Update()
 		{
 		case EnFallState::Falling:
 		{
+			bool isWaiting = prop->fallTimer < 0.0f;
 			prop->fallTimer += g_gameTime->GetFrameDeltaTime();
+			//待ち時間が終わって倒れ始めた瞬間に、1回だけ鳴らす。
+			if (isWaiting && prop->fallTimer >= 0.0f)
+			{
+				PlaySE(EnSoundType::TreeFall);
+			}
 			float rate = prop->fallTimer / FALL_TIME;
 			//待っている間（時間がマイナス）は、まだ倒さない。
 			if (rate < 0.0f)
@@ -294,6 +301,7 @@ void Stage::Update()
 			if (rate >= 1.0f)
 			{
 				prop->fallState = EnFallState::Sinking;
+				PlaySE(EnSoundType::Thud);
 				prop->fallTimer = 0.0f;
 			}
 			break;

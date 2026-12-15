@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Result.h"
 #include "Title.h"
+#include "SoundType.h"
 namespace
 {
 	const Vector3 RESULT_TEXT_POSITION = Vector3(-300.0f, 100.0f, 0.0f);	//文字の左上の位置。
@@ -30,10 +31,12 @@ void Result::SetClear(bool isClear)
 	if (m_isClear)
 	{
 		m_fontRender.SetText(L"CLEAR!");
+		PlayBGM(EnSoundType::JingleClear);
 	}
 	else
 	{
 		m_fontRender.SetText(L"GAME OVER");
+		PlayBGM(EnSoundType::JingleGameOver);
 	}
 }
 void Result::Update()

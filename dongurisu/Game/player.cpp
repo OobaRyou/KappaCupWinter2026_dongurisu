@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "Nest.h"
 #include "Stage.h"
+#include "SoundType.h"
 namespace {
 	/** モデルの原点は足元より上にあるので、表示するときにこの分だけ上げて足を地面に合わせる。 */
 	const float MODEL_FOOT_OFFSET = 9.4f;
@@ -251,6 +252,7 @@ void Player::Jump()
 		if (m_input.IsJumpTrigger())
 		{
 			moveSpeed.y = JUMP_SPEED;
+			PlaySE(EnSoundType::Jump);
 		}
 	}
 	else
@@ -382,6 +384,7 @@ void Player::SwitchBulletType(int direction)
 	//-1 のとき 0 から戻ると -1 になって配列の外を指すので、種類の数を足してから余りをとる。
 	int next = (static_cast<int>(m_bulletType) + direction + typeNum) % typeNum;
 	m_bulletType = static_cast<Bullet::EnBulletType>(next);
+	PlaySE(EnSoundType::BulletSwitch);
 }
 void Player::Fire()
 {
@@ -444,6 +447,8 @@ void Player::Fire()
 		bullet->SetDirection(fragmentDirection);
 		bullet->SetType(m_bulletType);
 	}
+	//弾の種類ごとの音を、1回撃つたびに1つだけ鳴らす。
+	PlaySE(bulletType.fireSound);
 	m_ammo -= bulletType.ammoCost;
 	//撃ったので、次に撃てる時間までの時間をセットする
 	m_fireTimer = bulletType.fireInterval;
@@ -517,6 +522,7 @@ void Player::Heal()
 	}
 	m_ammo -= HEAL_AMMO_COST;
 	m_hp += HEAL_AMOUNT;
+	PlaySE(EnSoundType::Heal);
 	//最大を超えないようにする。
 	if (m_hp > MAX_HP)
 	{
@@ -532,6 +538,7 @@ void Player::Damage(int damage)
 	}
 	m_hp -= damage;
 	m_invincibleTimer = INVINCIBLE_TIME;
+	PlaySE(EnSoundType::PlayerDamage);
 	//当たったことが分かるように、火花を出す。
 	PlayEffect(EnEffectType::HitSpark, position + Vector3::Up * HIT_SPARK_HEIGHT, HIT_SPARK_RADIUS);
 	if (m_hp <= 0)
@@ -625,6 +632,7 @@ void Player::Climb()
 	{
 		m_isClimbing = false;
 		moveSpeed.y = JUMP_SPEED;
+		PlaySE(EnSoundType::Jump);
 		rotation.SetRotationYFromDirectionXZ(toWall);
 		modelRender.SetRotation(rotation);
 		return;
@@ -633,6 +641,7 @@ void Player::Climb()
 	if (m_input.IsJumpTrigger())
 	{
 		moveSpeed.y = JUMP_SPEED;
+		PlaySE(EnSoundType::Jump);
 		m_isClimbing = false;
 		rotation.SetRotationYFromDirectionXZ(toWall);
 		modelRender.SetRotation(rotation);

@@ -2,6 +2,7 @@
 #include "Title.h"
 #include "Game.h"
 #include"Stage.h"
+#include "SoundType.h"
 namespace {
 	// 巣の木の位置。ゲームと同じ場所にする。
 	const Vector3 NEST_POSITION = Vector3(0.0f, 0.0f, 400.0f);
@@ -102,6 +103,10 @@ bool Title::Start()
 	m_howToBoardRender.Init("Assets/sprite/title_howto_board.DDS", HOWTO_BOARD_WIDTH, HOWTO_BOARD_HEIGHT);
 	m_howToBoardRender.SetPivot(LOGO_PIVOT);
 	UpdateHowToBoard();
+	//音を読み込んで、タイトルの曲と森の鳥の声を流す。
+	RegisterSounds();
+	PlayBGM(EnSoundType::BgmTitle);
+	AddBGM(EnSoundType::BgmForest);
 	return true;
 }
 Title::Title()
@@ -146,6 +151,7 @@ void Title::Update()
 	{//ボタンを押したら。ロゴを引っ込める。
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
+			PlaySE(EnSoundType::Decide);
 			m_state = EnState::LogoUp;
 			m_moveTimer = 0.0f;
 		}
@@ -198,6 +204,11 @@ void Title::Update()
 		{
 			select = (select + 1) % menuNum;
 		}
+		//選ぶ項目が変わったときだけ、音を鳴らす。
+		if (select != static_cast<int>(m_selectMenu))
+		{
+			PlaySE(EnSoundType::Cursor);
+		}
 		m_selectMenu = static_cast<EnMenu>(select);
 		SetMenuPosition();
 		//決定。
@@ -206,9 +217,11 @@ void Title::Update()
 			switch (m_selectMenu)
 			{
 			case EnMenu::Start:
+				PlaySE(EnSoundType::Decide);
 				StartGame();
 				break;
 			case EnMenu::HowTo:
+				PlaySE(EnSoundType::Decide);
 				m_state = EnState::HowTo;
 				break;
 			case EnMenu::Menu:
@@ -223,6 +236,7 @@ void Title::Update()
 		//もう一度ボタンを押したら、メニューにもどる。
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
+			PlaySE(EnSoundType::Decide);
 			m_state = EnState::Menu;
 		}
 		break;

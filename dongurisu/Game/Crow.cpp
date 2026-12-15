@@ -4,6 +4,7 @@
 #include"Dropping.h"
 #include "AcornItem.h"
 #include "EffectType.h"
+#include "SoundType.h"
 namespace
 {
 	const float CIRCLE_RADIUS = 400.0f;		//旋回の半径。
@@ -60,6 +61,7 @@ void Crow::Update()
 		{
 			m_position.y = DEAD_GROUND_HEIGHT;
 			m_isLanded = true;
+			PlaySE(EnSoundType::Thud);
 			DropAcorns();
 		}
 	}
@@ -174,6 +176,8 @@ void Crow::UpdateWarning()
 	//予告の間は、うすい四角がリスについていく。急降下を始めたら、四角はそこで止まる。
 	if (m_diveEffect == nullptr)
 	{
+		//予告が始まったときに1回だけ鳴いて、急降下が来ることを音でも知らせる。
+		PlaySE(EnSoundType::CrowCry);
 		m_diveEffect = PlayBoxEffect(EnEffectType::DangerDive, m_player->position, m_rotation, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH);
 	}
 	m_diveEffect->SetPosition(GetDiveBoxStart(m_player->position, toPlayer) + Vector3::Up * EFFECT_HEIGHT);
@@ -317,6 +321,7 @@ void Crow::StartDive()
 	//濃い四角を、長さ0から始める。のばすのは UpdateDiving。
 	//四角のエフェクトは6秒続く。予告1秒と急降下（長くても約3秒）を足しても短いので、使っている間に消えることはない。
 	m_diveFillEffect = PlayBoxEffect(EnEffectType::DangerDiveFill, GetDiveBoxStart(m_diveTarget, m_diveDirection), m_rotation, DIVE_HIT_WIDTH, 0.0f);
+	PlaySE(EnSoundType::CrowDive);
 	ChangeCrowState(EnCrowState::Diving);
 }
 Enemy::EnState Crow::GetAnimationState()

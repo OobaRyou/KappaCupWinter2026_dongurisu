@@ -2,6 +2,7 @@
 #include "Nest.h"
 #include"player.h"
 #include"Stage.h"
+#include "SoundType.h"
 namespace
 {
 	const int NEST_MAX_HP = 500;
@@ -46,6 +47,11 @@ void Nest::Update()
 		m_refillTimer += g_gameTime->GetFrameDeltaTime();
 		if (m_refillTimer >= REFILL_TIME)
 		{
+			//もう満タンのときは、音を鳴らさない。巣のそばにいるだけで鳴り続けるのを防ぐ。
+			if (m_player->GetAmmo() < m_player->GetMaxAmmo())
+			{
+				PlaySE(EnSoundType::Refill);
+			}
 			m_player->RefillAmmo();
 			m_refillTimer = 0.0f;
 		}
@@ -81,6 +87,7 @@ void Nest::Damage(int damage)
 	}
 	
 	m_hp -= damage;
+	PlaySE(EnSoundType::NestDamage);
 	if (m_hp < 0)
 	{
 		m_hp = 0;

@@ -13,6 +13,7 @@
 #include"Bear.h"
 #include"Snake.h"
 #include"EffectType.h"
+#include "SoundType.h"
 namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
@@ -80,6 +81,9 @@ bool Game::Start()
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDive), u"Assets/effect/danger_dive.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDiveFill), u"Assets/effect/danger_dive_fill.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::HitSpark), u"Assets/effect/hit_spark.efkefc");
+	//音を読み込んで、ウェーブ中の曲を流す。タイトルでもう読んであれば、読み込みは飛ばされる。
+	RegisterSounds();
+	PlayBGM(EnSoundType::BgmBattle);
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
 	/*crow = NewGO<Crow>(0, "enemy");*/
@@ -108,6 +112,7 @@ void Game::CheckGameEnd()
 			//リスが倒れたか、巣が壊れたら負け。負けを先に調べるので、同じフレームなら負けになる。
 			m_isEnd = true;
 			m_isClear = false;
+			StopBGM();
 		}
 		else if (m_bear != nullptr)
 		{
@@ -123,6 +128,7 @@ void Game::CheckGameEnd()
 			{
 				m_isEnd = true;
 				m_isClear = true;
+				StopBGM();
 				DefeatRemainingEnemies();
 			}
 		}
@@ -136,6 +142,7 @@ void Game::CheckGameEnd()
 				//名前を "enemy" にすると、弾が当たるようになる。
 				m_bear = NewGO<Bear>(0, "enemy");
 				m_bear->SetPosition(BEAR_SPAWN_POSITION);
+				PlayBGM(EnSoundType::BgmBoss);
 				//登場を映す間は、リスを止める。
 				gameCamera->StartBossCamera(m_bear);
 				player->SetStop(true);
@@ -145,6 +152,9 @@ void Game::CheckGameEnd()
 		{
 			//全部のウェーブを守りきったら、ボスが来る警告を出す。
 			m_bossWarning = NewGO<BossWarning>(0, "bossWarning");
+			//警告を目立たせるために、曲を止めてから警告の音を鳴らす。
+			StopBGM();
+			PlaySE(EnSoundType::BossWarning);
 			//遊ぶ場所の中の木を倒して広くする。地図が変わるので、敵の道も作り直す。
 			m_stage->FallTrees();
 			nest->UpdateDistanceMap();
@@ -162,6 +172,7 @@ void Game::CheckGameEnd()
 		{
 			player->StartDance();
 			gameCamera->StartDanceCamera();
+			PlayBGM(EnSoundType::BgmDance);
 		}
 	}
 	if (m_endTimer < waitTime)

@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "SoundType.h"
 class Enemy;
 /** リスが撃つ弾。種類ごとの性能（威力・貫通・見た目・速さ、撃ち方）もここで持つ。 */
 class Bullet:public IGameObject
@@ -25,6 +26,7 @@ public:
 		float speed;				//飛ぶ速さ。
 		const char* modelFilePath;	//見た目のモデル。
 		float modelScale;			//モデルの大きさ。
+		EnSoundType fireSound;		//撃ったときの音。
 	};
 	/** 種類ごとの性能を取得する。撃つ側（リス）は、撃つ間隔や数をここから読む。 */
 	static const TypeData& GetTypeData(EnBulletType type);

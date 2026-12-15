@@ -18,10 +18,10 @@ namespace
 	/** 弾の種類ごとの性能の表。並びは EnBulletType と同じにする。 */
 	const Bullet::TypeData BULLET_TYPE_TABLE[] =
 	{
-		//名前,			間隔,	数,	角度,	弾薬,	威力,	貫通,	速さ,		モデル,									大きさ
-		{ L"ACORN",		0.12f,	1,	0.0f,	1,		3,		false,	600.0f,		"Assets/modelData/acorn.tkm",			1.0f },	//どんぐり。
-		{ L"SHOTGUN",	0.1f,	10,	2.9f,	1,		1,		false,	600.0f,		"Assets/modelData/acorn_fragment.tkm",	2.0f },	//ショットガン。
-		{ L"PINECONE",	0.8f,	1,	0.0f,	3,		10,		true,	600.0f,		"Assets/modelData/acorn.tkm",			2.5f },	//松ぼっくり。
+		//名前,			間隔,	数,	角度,	弾薬,	威力,	貫通,	速さ,		モデル,									大きさ,	撃つ音
+		{ L"ACORN",		0.12f,	1,	0.0f,	1,		3,		false,	600.0f,		"Assets/modelData/acorn.tkm",			1.0f,	EnSoundType::ShotAcorn },	//どんぐり。
+		{ L"SHOTGUN",	0.1f,	10,	2.9f,	1,		1,		false,	600.0f,		"Assets/modelData/acorn_fragment.tkm",	2.0f,	EnSoundType::ShotShotgun },	//ショットガン。
+		{ L"PINECONE",	0.8f,	1,	0.0f,	3,		10,		true,	600.0f,		"Assets/modelData/acorn.tkm",			2.5f,	EnSoundType::ShotPinecone },	//松ぼっくり。
 	};
 	static_assert(sizeof(BULLET_TYPE_TABLE) / sizeof(BULLET_TYPE_TABLE[0]) == static_cast<int>(Bullet::EnBulletType::Num), "弾の種類の表と EnBulletType の数が合っていない。");
 }

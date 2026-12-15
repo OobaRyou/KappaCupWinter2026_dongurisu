@@ -4,6 +4,7 @@
 #include "Nest.h"
 #include "Stage.h"
 #include"EffectType.h"
+#include "SoundType.h"
 namespace
 {
 	const int BEAR_MAX_HP = 300;		//最大体力。
@@ -89,6 +90,7 @@ bool Bear::Start()
 	//巣の方を向いてほえる。
 	TurnTo(m_nest->GetPosition());
 	ChangeBearState(EnBearState::Appear);
+	PlaySE(EnSoundType::BearRoar);
 
 	m_modelRender.SetPosition(m_position);
 	m_modelRender.SetRotation(m_rotation);
@@ -106,6 +108,7 @@ void Bear::Update()
 	if (IsDead() && m_bearState != EnBearState::Dead)
 	{
 		ChangeBearState(EnBearState::Dead);
+		PlaySE(EnSoundType::BearDown);
 	}
 	UpdateStagger();
 
@@ -331,6 +334,15 @@ void Bear::UpdateAttack()
 	if (!m_isAttackHit && m_stateTimer >= HIT_TIME)
 	{
 		m_isAttackHit = true;
+		//当たっても外れても、手を振る瞬間に音を鳴らす。
+		if (m_attackKind == EnAttackKind::Area)
+		{
+			PlaySE(EnSoundType::BearSlam);
+		}
+		else
+		{
+			PlaySE(EnSoundType::BearSwipe);
+		}
 		HitAttack();
 	}
 	if (m_stateTimer >= HIT_TIME && !m_modelRender.IsPlayingAnimation())
@@ -345,6 +357,7 @@ void Bear::UpdateNestAttack()
 	if (!m_isAttackHit && m_stateTimer >= HIT_TIME)
 	{
 		m_isAttackHit = true;
+		PlaySE(EnSoundType::BearSwipe);
 		m_nest->Damage(NEST_DAMAGE);
 	}
 	if (m_stateTimer >= HIT_TIME && !m_modelRender.IsPlayingAnimation())

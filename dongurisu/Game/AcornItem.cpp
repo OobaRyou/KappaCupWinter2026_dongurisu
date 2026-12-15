@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "AcornItem.h"
 #include"player.h"
+#include "SoundType.h"
 namespace
 {
 	const float PICKUP_RANGE = 30.0f;		//これより近づいたら拾う距離
@@ -22,6 +23,7 @@ void AcornItem::Update()
 	if (distance <= PICKUP_RANGE)
 	{
 		m_player->AddAmmo(ACORN_AMMO);
+		PlaySE(EnSoundType::Pickup);
 		DeleteGO(this);
 		return;
 	}

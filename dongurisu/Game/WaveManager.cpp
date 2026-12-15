@@ -3,6 +3,7 @@
 #include"Snake.h"
 #include"Crow.h"
 #include"Enemy.h"
+#include "SoundType.h"
 namespace
 {
 	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔, カラスの数, 次に来るもの, やるとよいこと }。上から1回目、2回目、3回目。
@@ -94,6 +95,7 @@ bool WaveManager::Start()
 	SetGuideText(0);
 	m_startGuideTimer = START_GUIDE_TIME;
 	ShowWaveText(L"WAVE 1");
+	PlaySE(EnSoundType::WaveStart);
 	return true;
 }
 void WaveManager::Update()
@@ -156,6 +158,7 @@ void WaveManager::Update()
 			m_restTimer = REST_TIME;
 			m_state = EnWaveState::Resting;
 			ShowWaveText(L"WAVE CLEAR!");
+			PlaySE(EnSoundType::WaveClear);
 			//休みの間に、次のウェーブの説明を出す。
 			SetGuideText(m_waveNo + 1);
 			UpdateCountText();
@@ -233,6 +236,7 @@ void WaveManager::Nextwave()
 	wchar_t text[32];
 	swprintf_s(text, L"WAVE %d", m_waveNo + 1);
 	ShowWaveText(text);
+	PlaySE(EnSoundType::WaveStart);
 }
 void WaveManager::ShowWaveText(const wchar_t* text)
 {

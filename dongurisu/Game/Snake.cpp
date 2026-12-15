@@ -5,6 +5,7 @@
 #include "Stage.h"
 #include"AcornItem.h"
 #include "EffectType.h"
+#include "SoundType.h"
 namespace
 {
 	const float SNAKE_SPEED = 40.0f;
@@ -58,6 +59,8 @@ void Snake:: Attack()
 	{
 		return;
 	}
+	//口を閉じる瞬間なので、当たっても外れてもかみつく音を鳴らす。
+	PlaySE(EnSoundType::SnakeBite);
 	//巣を狙っているときは、巣に届けば巣を噛む。
 	if (!m_isTargetPlayer)			
 	{

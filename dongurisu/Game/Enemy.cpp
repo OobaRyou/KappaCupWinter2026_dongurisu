@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Enemy.h"
 #include"DamageNumber.h"
+#include "SoundType.h"
 namespace {
 	// アニメーションを切り替えるときの補間時間(秒)。 
 	const float ANIMATION_INTERPOLATE_TIME = 0.2f;
@@ -116,6 +117,7 @@ bool Enemy::Damage(int damage, const Vector3& hitposion)
 	}
 	DamageNumber *damageNumber=NewGO<DamageNumber>(0, "damageNumber");	//名前は、Gameが消えるときに探して消すため。
 	damageNumber->Init(damage,hitposion);
+	PlaySE(EnSoundType::Hit);
 	m_hp -= damage;
 	if (m_hp <= 0)
 	{
