@@ -5,12 +5,13 @@
 #include"Enemy.h"
 namespace
 {
-	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔 }。上から1回目、2回目、3回目。
+	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔, カラスの数, 次に来るもの, やるとよいこと }。上から1回目、2回目、3回目。
+	//文字は、そのウェーブが始まる前に出す。フォントに無い字（「…」など）は使えない。
 	const WaveData WAVE_TABLE[] =
 	{
-		{ 20, 12, 2.0f ,0},		//1回目。合計20匹、同時に12匹まで。
-		{ 30, 15, 2.0f ,1},		//2回目。合計30匹、同時に15匹まで。
-		{ 40, 20, 2.0f ,1},		//3回目。合計40匹、同時に20匹まで。
+		{ 20, 12, 2.0f ,0, L"ヘビから巣の木を守れ！", L"幹に向かって進むと、木に登れる" },		//1回目。合計20匹、同時に12匹まで。
+		{ 30, 15, 2.0f ,1, L"カラスが来る！ 急降下に気をつけて", L"巣の木のそばにいると、どんぐりがたまる" },		//2回目。合計30匹、同時に15匹まで。
+		{ 40, 20, 2.0f ,1, L"ヘビがもっとふえる！", L"L（X）で、どんぐり10個を使って回復" },		//3回目。合計40匹、同時に20匹まで。
 	};
 	//ウェーブの数。
 	const int WAVE_NUM = sizeof(WAVE_TABLE) / sizeof(WAVE_TABLE[0]);
@@ -37,6 +38,43 @@ namespace
 	/** 残りの敵の数の文字の位置（文字の左上）。画面の左上の、エンジンが出すFPSの文字の下。 */
 	const Vector3 REMAIN_TEXT_POSITION = Vector3(-920.0f, 460.0f, 0.0f);
 	const float REMAIN_TEXT_SCALE = 1.2f;	//残りの敵の数の文字の大きさ。
+
+	//ボスが来る前の説明。何が来るかは、警告と登場で見せたいので、ここではぼかす。
+	const wchar_t* BOSS_NEXT_TEXT = L"森の奥から、何かが近づいてくる";
+	const wchar_t* BOSS_TIP_TEXT = L"今のうちに、どんぐりを満タンにしよう";
+	const float START_GUIDE_TIME = 6.0f;	//ゲームが始まったときの説明を出しておく時間（秒）。
+	//説明の文字の高さと大きさ。照準にかからないように、画面の上の方に出す。横はまん中にそろえる。
+	const float COUNT_TEXT_Y = 440.0f;		//残り時間。
+	const float COUNT_TEXT_SCALE = 1.3f;
+	const float NEXT_TEXT_Y = 375.0f;		//次に来るもの。
+	const float NEXT_TEXT_SCALE = 1.2f;
+	const float TIP_TEXT_Y = 310.0f;		//やるとよいこと。
+	const float TIP_TEXT_SCALE = 1.0f;
+	const Vector4 TIP_TEXT_COLOR = Vector4(1.0f, 0.9f, 0.4f, 1.0f);	//やるとよいことの色（黄色）。
+	//フォントの字1つの幅（大きさ1のとき）。半角の英数字は、ひらがなや漢字の半分になる。
+	const float FULL_CHAR_WIDTH = 44.0f;
+	const float HALF_CHAR_WIDTH = 22.0f;
+	const wchar_t HALF_CHAR_END = 0x80;		//文字の番号がこれより小さければ、半角の英数字や記号。
+
+	/** 文字を入れて、画面の横のまん中に置く。FontRenderの位置は文字の左上なので、幅の半分だけ左へずらす。 */
+	void SetCenterText(FontRender& fontRender, const wchar_t* text, float y, float scale)
+	{
+		float width = 0.0f;
+		for (int i = 0; text[i] != L'\0'; i++)
+		{
+			if (text[i] < HALF_CHAR_END)
+			{
+				width += HALF_CHAR_WIDTH;
+			}
+			else
+			{
+				width += FULL_CHAR_WIDTH;
+			}
+		}
+		fontRender.SetText(text);
+		fontRender.SetScale(scale);
+		fontRender.SetPosition(Vector3(-width * scale * 0.5f, y, 0.0f));
+	}
 }
 bool WaveManager::Start()
 {
@@ -47,6 +85,14 @@ bool WaveManager::Start()
 	m_enemyCount.SetPosition(REMAIN_TEXT_POSITION);
 	m_enemyCount.SetScale(REMAIN_TEXT_SCALE);
 	m_enemyCount.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	//説明の文字にも影を付ける。
+	m_countTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_nextTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_tipTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_tipTextRender.SetColor(TIP_TEXT_COLOR);
+	//始まったときは、最初のウェーブの説明を少しの間だけ出す。
+	SetGuideText(0);
+	m_startGuideTimer = START_GUIDE_TIME;
 	ShowWaveText(L"WAVE 1");
 	return true;
 }
@@ -63,6 +109,11 @@ void WaveManager::Update()
 			alpha = m_waveTextTimer / WAVE_TEXT_FADE_TIME;
 		}
 		m_waveTextRender.SetColor(1.0f, 1.0f, 1.0f, alpha);
+	}
+	//始まったときの説明の残り時間を減らす。
+	if (m_startGuideTimer > 0.0f)
+	{
+		m_startGuideTimer -= g_gameTime->GetFrameDeltaTime();
 	}
 
 	switch (m_state)
@@ -105,6 +156,9 @@ void WaveManager::Update()
 			m_restTimer = REST_TIME;
 			m_state = EnWaveState::Resting;
 			ShowWaveText(L"WAVE CLEAR!");
+			//休みの間に、次のウェーブの説明を出す。
+			SetGuideText(m_waveNo + 1);
+			UpdateCountText();
 		}
 		break;
 	}
@@ -115,7 +169,9 @@ void WaveManager::Update()
 		if (m_restTimer <= 0.0f)
 		{
 			Nextwave();
+			break;
 		}
+		UpdateCountText();
 		break;
 	}
 	case EnWaveState::Finished:
@@ -184,8 +240,40 @@ void WaveManager::ShowWaveText(const wchar_t* text)
 	m_waveTextRender.SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	m_waveTextTimer = WAVE_TEXT_TIME;
 }
+void WaveManager::SetGuideText(int nextWaveNo)
+{
+	const wchar_t* nextText = BOSS_NEXT_TEXT;
+	const wchar_t* tipText = BOSS_TIP_TEXT;
+	//まだウェーブが残っていれば、表に書いた説明にする。
+	if (nextWaveNo < CLERE_WAVE)
+	{
+		nextText = WAVE_TABLE[nextWaveNo].nextText;
+		tipText = WAVE_TABLE[nextWaveNo].tipText;
+	}
+	SetCenterText(m_nextTextRender, nextText, NEXT_TEXT_Y, NEXT_TEXT_SCALE);
+	SetCenterText(m_tipTextRender, tipText, TIP_TEXT_Y, TIP_TEXT_SCALE);
+}
+void WaveManager::UpdateCountText()
+{
+	//切り上げて、10、9、…、1と数える。切り捨てだと、最後の1秒が0になってしまう。
+	wchar_t text[32];
+	swprintf_s(text, L"あと %d", static_cast<int>(ceilf(m_restTimer)));
+	SetCenterText(m_countTextRender, text, COUNT_TEXT_Y, COUNT_TEXT_SCALE);
+}
 void WaveManager::Render(RenderContext& rc)
 {
+	//休みの間だけ、残り時間を出す。
+	bool isResting = m_state == EnWaveState::Resting;
+	if (isResting)
+	{
+		m_countTextRender.Draw(rc);
+	}
+	//休みの間と、始まってすぐの間は、説明を出す。
+	if (isResting || m_startGuideTimer > 0.0f)
+	{
+		m_nextTextRender.Draw(rc);
+		m_tipTextRender.Draw(rc);
+	}
 	//残り時間があるあいだだけ、文字を出す。
 	if (m_waveTextTimer > 0.0f)
 	{

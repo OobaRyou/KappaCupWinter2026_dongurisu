@@ -6,6 +6,8 @@ struct WaveData
 	int maxAlive;			//場に出てよい数の上限。
 	float spawnInterval;	//1匹ずつ出す間隔（秒）。
 	int crowNum;			//このウェーブに出すカラスの数。
+	const wchar_t* nextText;	//このウェーブが始まる前に出す、次に何が来るかの文字。
+	const wchar_t* tipText;		//このウェーブが始まる前に出す、やるとよいことの文字。
 };
 
 /** 敵をウェーブごとに出して、次のウェーブへ進める。 */
@@ -32,6 +34,10 @@ private:
 	void Nextwave();
 	/** ウェーブの切り替わりを知らせる文字を、少しのあいだ画面に出す。 */
 	void ShowWaveText(const wchar_t* text);
+	/** 説明の文字を、nextWaveNo のウェーブが始まる前のものにする。ウェーブがもう無ければ、ボスの前のものにする。 */
+	void SetGuideText(int nextWaveNo);
+	/** 次のウェーブまでの残り時間の文字を、今の時間に合わせる。 */
+	void UpdateCountText();
 	EnWaveState m_state = EnWaveState::spawning;		//今の状態。
 	int m_waveNo = 0;				//今のウェーブの番号（0から数える）。
 	int m_spawnCount = 0;			//今のウェーブで出した数。
@@ -41,5 +47,9 @@ private:
 	float m_waveTextTimer = 0.0f;	//文字を出しておく残り時間（秒）。0以下なら出さない。
 	FontRender m_enemyCount;		//残りの敵の数を出す（「ENEMY 7 / 20」のように）。
 	int m_crowSpawnCount = 0;		//今のウェーブで出したカラスの数。
+	FontRender m_countTextRender;	//次のウェーブまでの残り時間の文字。
+	FontRender m_nextTextRender;	//次に何が来るかの文字。
+	FontRender m_tipTextRender;		//やるとよいことの文字。
+	float m_startGuideTimer = 0.0f;	//ゲームが始まったときの説明を出しておく残り時間（秒）。
 };
 
