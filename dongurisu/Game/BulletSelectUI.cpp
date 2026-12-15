@@ -85,6 +85,11 @@ void BulletSelectUI::Update()
 }
 void BulletSelectUI::Render(RenderContext& rc)
 {
+	//ボスの登場中（リスの操作が止まっている間）は、ボスだけを見せたいので描かない。
+	if (m_player != nullptr && m_player->m_isStop)
+	{
+		return;
+	}
 	//一番前に出ているカードを探す。
 	int frontNo = 0;
 	for (int i = 1;i < BULLET_TYPE_NUM;i++)

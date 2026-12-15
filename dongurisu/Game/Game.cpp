@@ -130,7 +130,8 @@ void Game::CheckGameEnd()
 				//名前を "enemy" にすると、弾が当たるようになる。
 				m_bear = NewGO<Bear>(0, "enemy");
 				m_bear->SetPosition(BEAR_SPAWN_POSITION);
-				//ほえている間は、リスを止める。
+				//登場を映す間は、リスを止める。
+				gameCamera->StartBossCamera(m_bear);
 				player->SetStop(true);
 			}
 		}

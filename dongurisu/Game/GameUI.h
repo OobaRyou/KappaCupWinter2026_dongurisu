@@ -33,6 +33,11 @@ private:
 	void UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp);
 	/** 生きているカラスを探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
 	void UpdateBossGauge();
-	
+	SpriteRender m_focusLineRender;		//ボスの登場中に出す集中線。
+	float m_focusLineTimer = 0.0f;		//集中線の向きを次に変えるまでの時間（秒）。
+	/** ボスの登場を見せている途中か。この間は、ほかのUIを隠して集中線だけを出す。 */
+	bool IsBossAppearing() const;
+	/** 集中線の向きを短い間隔で変えて、ちらちら動いて見えるようにする。 */
+	void UpdateFocusLine();
 
 };

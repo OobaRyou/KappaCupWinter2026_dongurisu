@@ -67,6 +67,10 @@ namespace
 	const Vector4 GAUGE_COLOR_DANGER = Vector4(1.0f, 0.25f, 0.2f, 1.0f);	//残りわずか（赤）。
 	const float GAUGE_CAUTION_LINE = 0.5f;	//見せる割合がこれ以下なら黄。
 	const float GAUGE_DANGER_LINE = 0.35f;	//見せる割合がこれ以下なら赤。
+
+	//ボスの登場中に出す集中線。
+	const float FOCUS_LINE_SIZE = 2300.0f;		//画像の大きさ（縦横）。回しても画面の角が欠けないように、画面の対角線（約2203）より大きくする。
+	const float FOCUS_LINE_INTERVAL = 0.06f;	//向きを変える間隔（秒）。短いほど速くちらつく。
 	// 本当の割合（0〜1）を、ゲージに見せる割合（0〜1）に直す。残りわずかの所を長く見せる。 
 	float ToDisplayRatio(float realRatio)
 	{
@@ -163,10 +167,20 @@ bool GameUI::Start()
 	m_bossNameRender.SetScale(BOSS_NAME_SCALE);
 	m_bossNameRender.SetShadowParam(true, AMMO_TEXT_SHADOW_OFFSET, TEXT_SHADOW_COLOR);
 
+	//集中線。画面のまん中に置く。
+	m_focusLineRender.Init("Assets/sprite/focus_lines.DDS", FOCUS_LINE_SIZE, FOCUS_LINE_SIZE);
+	m_focusLineRender.Update();
+
 	return true;
 }
 void GameUI::Render(RenderContext& rc)
 {
+	//ボスの登場中は、ボスだけを見せたいので、集中線だけを描く。
+	if (IsBossAppearing())
+	{
+		m_focusLineRender.Draw(rc);
+		return;
+	}
 	//今の弾の種類の照準だけを描く。リスがいないときは、ショットガンの照準にする。
 	int crosshairNo = static_cast<int>(Bullet::EnBulletType::Shotgun);
 	if (m_player != nullptr)
@@ -219,6 +233,30 @@ void GameUI::Update()
 		UpdateHpGauge(m_nestHpFillRender, m_nest->GetHp(), m_nest->GetMaxHp());
 	}
 	UpdateBossGauge();
+	if (IsBossAppearing())
+	{
+		UpdateFocusLine();
+	}
+}
+bool GameUI::IsBossAppearing() const
+{
+	//ボスの登場中だけ、Game がリスの操作を止めている。
+	return m_player != nullptr && m_player->m_isStop;
+}
+void GameUI::UpdateFocusLine()
+{
+	m_focusLineTimer -= g_gameTime->GetFrameDeltaTime();
+	//まだ変える時間でなければ、同じ向きのままにする。
+	if (m_focusLineTimer > 0.0f)
+	{
+		return;
+	}
+	m_focusLineTimer = FOCUS_LINE_INTERVAL;
+	//でたらめな角度に回す。画像は1枚でも、線が毎回ちがう場所に出て見える。
+	Quaternion rotation;
+	rotation.SetRotationDegZ(static_cast<float>(rand() % 360));
+	m_focusLineRender.SetRotation(rotation);
+	m_focusLineRender.Update();
 }
 void GameUI::UpdateBossGauge()
 {

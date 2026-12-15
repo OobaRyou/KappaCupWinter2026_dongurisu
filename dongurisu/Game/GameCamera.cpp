@@ -1,10 +1,15 @@
 ﻿#include "stdafx.h"
 #include "GameCamera.h"
 #include "Player.h"
+#include"Bear.h"
 namespace
 {
 	const float TARGET_HEIGHT = 40.0f;		//注視点の高さ（リスの足元から）。
 	const float SHOULDER_OFFSET = 0.0f;	//肩越しにするため、注視点と視点を右へずらす量。
+	const float BOSS_CAMERA_DISTANCE = 450.0f;	//クマからカメラまでの、前への距離。
+	const float BOSS_CAMERA_SIDE = 150.0f;		//カメラを横へずらす量。少しななめから映す。
+	const float BOSS_CAMERA_HEIGHT = 50.0f;		//カメラの高さ。低くして見上げると、大きく見える。
+	const float BOSS_TARGET_HEIGHT = 120.0f;	//クマの足元から、見る所までの高さ。
 }
 
 GameCamera::GameCamera()
@@ -32,6 +37,17 @@ bool GameCamera::Start()
 }
 void GameCamera::Update()
 {
+	//クマの登場中は、クマを映す。
+	if (m_bear != nullptr)
+	{
+		if (m_bear->IsAppearing())
+		{
+			UpdateBossCamera();
+			return;
+		}
+		//ほえ終わったので、リスのカメラにもどす。
+		m_bear = nullptr;
+	}
 	//カメラを更新。
 	//注視点を計算する。
 	Vector3 target = m_player->position;
@@ -86,5 +102,27 @@ void GameCamera::Update()
 	g_camera3D->SetPosition(newpos);
 
 	//カメラの更新。
+	g_camera3D->Update();
+}
+void GameCamera::StartBossCamera(Bear* bear)
+{
+	m_bear = bear;
+}
+void GameCamera::UpdateBossCamera()
+{
+	Vector3 forward = m_bear->GetForward();
+	//上向きと前向きの両方に直角な向きが、横の向きになる。
+	Vector3 right;
+	right.Cross(Vector3::AxisY, forward);
+
+	Vector3 target = m_bear->GetPosition();
+	target.y += BOSS_TARGET_HEIGHT;
+	Vector3 cameraPosition = m_bear->GetPosition();
+	cameraPosition += forward * BOSS_CAMERA_DISTANCE;
+	cameraPosition += right * BOSS_CAMERA_SIDE;
+	cameraPosition.y += BOSS_CAMERA_HEIGHT;
+
+	g_camera3D->SetTarget(target);
+	g_camera3D->SetPosition(cameraPosition);
 	g_camera3D->Update();
 }
