@@ -74,6 +74,7 @@ namespace {
 	//リスまでの距離の地図で、ゴールを0にする半径。1マスの対角線の半分（35）より大きくして、必ず１マスは入るようにする。
 	const float PLAYER_GOAL_RADIUS = 40.0f;
 	const float CLIMB_CHECK_DISTANCE = 35.0f;	//登れるかを地図で調べる位置の、前への距離。
+	const float DANCE_TURN_RATE = 0.1f;	//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
 }
 bool Player::Start()
 {
@@ -102,6 +103,9 @@ Player::Player()
 	//登っている途中で止まったときの姿勢。走るアニメの、手足が壁に一番近い瞬間を取り出したもの。
 	animationClips[enAnimationClip_climbStop].Load("Assets/modelData/climb_stop.tka");
 	animationClips[enAnimationClip_climbStop].SetLoopFlag(true);
+	//クマに勝ったときのダンス。結果画面に進むまでくり返す。
+	animationClips[enAnimationClip_dance].Load("Assets/modelData/dance.tka");
+	animationClips[enAnimationClip_dance].SetLoopFlag(true);
 	//ユニティちゃんのモデルを読み込む。
 	modelRender.Init("Assets/modelData/Squirrel.tkm", animationClips, enAnimationClip_Num, enModelUpAxisY);
 	
@@ -116,7 +120,14 @@ Player::~Player()
 }
 void Player::Update()
 {
-
+	//勝ったあとは、操作を受け付けずにダンスだけする。
+	if (m_isDancing)
+	{
+		UpdateDance();
+		PlayAnimation();
+		modelRender.Update();
+		return;
+	}
 	if (IsDead()||m_nest->IsBroken()||m_isStop)
 	{	//アニメーションの再生。
 		PlayAnimation();
@@ -281,6 +292,11 @@ void Player::PlayAnimation()
 		else if(m_nest->IsBroken())
 		{
 			animNo = enAnimationClip_idle;
+		}
+		//ダンス中でも、まだ地面に着いていなければ、下のジャンプのアニメにする。
+		else if (m_isDancing && characterController.IsOnGround())
+		{
+			animNo = enAnimationClip_dance;
 		}
 		else if (m_isClimbing)
 		{
@@ -727,4 +743,42 @@ void Player::SetStop(bool isStop)
 	//止まっている間に走るアニメが流れないように、横の速さを0にする。
 	moveSpeed.x = 0.0f;
 	moveSpeed.z = 0.0f;
+}
+void Player::StartDance()
+{
+	m_isDancing = true;
+	//木に登っている途中なら、手をはなす。
+	m_isClimbing = false;
+	moveSpeed = Vector3::Zero;
+	//ダメージの点滅の途中で始まると、リスが消えたままになることがあるので、点滅を終わらせる。
+	m_invincibleTimer = 0.0f;
+}
+bool Player::IsDancing() const
+{
+	return m_isDancing;
+}
+void Player::UpdateDance()
+{
+	//地面にいなければ、重力で落とす。地面にいれば、その場から動かさない。
+	if (characterController.IsOnGround())
+	{
+		moveSpeed.y = 0.0f;
+	}
+	else
+	{
+		moveSpeed.y -= GRAVITY * DELTA_TIME;
+	}
+	position = characterController.Execute(moveSpeed, DELTA_TIME);
+	//木の幹の横を落ちるときに、幹の中へ入らないようにする。
+	PushOutFromWall();
+
+	//カメラの方を向く。一瞬で向くと不自然なので、少しずつ回す。
+	Vector3 toCamera = g_camera3D->GetPosition() - position;
+	toCamera.y = 0.0f;
+	Quaternion targetRotation;
+	targetRotation.SetRotationYFromDirectionXZ(toCamera);
+	rotation.Slerp(DANCE_TURN_RATE, rotation, targetRotation);
+
+	modelRender.SetPosition(position + Vector3::Up * MODEL_FOOT_OFFSET);
+	modelRender.SetRotation(rotation);
 }

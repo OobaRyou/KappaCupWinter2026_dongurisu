@@ -17,6 +17,12 @@ namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
 	const float END_WAIT_TIME = 2.0f;
+	/** クマを倒してからリスがダンスを始めるまでの時間（秒）。クマの倒れるアニメ（5秒）を見せてから始める。 */
+	const float DANCE_START_TIME = 5.0f;
+	/** ダンスを見せる時間（秒）。ダンスは1回3.8秒なので、2回分。 */
+	const float DANCE_TIME = 7.6f;
+	/** クマを倒してから結果画面へ進むまでの時間（秒）。 */
+	const float CLEAR_WAIT_TIME = DANCE_START_TIME + DANCE_TIME;
 	/** クマが出てくる場所。巣の反対側の、森の手前の端。 */
 	const Vector3 BEAR_SPAWN_POSITION = Vector3(800.0f, 0.0f, -570.0f);
 	/** クマといっしょに出てくるヘビの場所。1か所に1匹ずつ出すので、行を足すとヘビが増える。 */
@@ -147,7 +153,18 @@ void Game::CheckGameEnd()
 	}
 	//倒れるところを見せるために、少し待つ。
 	m_endTimer += g_gameTime->GetFrameDeltaTime();
-	if (m_endTimer < END_WAIT_TIME)
+	float waitTime = END_WAIT_TIME;
+	if (m_isClear)
+	{
+		waitTime = CLEAR_WAIT_TIME;
+		//クマが倒れ終わったら、リスがダンスを始める。始めるのは1回だけ。
+		if (m_endTimer >= DANCE_START_TIME && !player->IsDancing())
+		{
+			player->StartDance();
+			gameCamera->StartDanceCamera();
+		}
+	}
+	if (m_endTimer < waitTime)
 	{
 		return;
 	}

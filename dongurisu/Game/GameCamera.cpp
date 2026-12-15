@@ -10,6 +10,10 @@ namespace
 	const float BOSS_CAMERA_SIDE = 150.0f;		//カメラを横へずらす量。少しななめから映す。
 	const float BOSS_CAMERA_HEIGHT = 50.0f;		//カメラの高さ。低くして見上げると、大きく見える。
 	const float BOSS_TARGET_HEIGHT = 120.0f;	//クマの足元から、見る所までの高さ。
+	const float DANCE_CAMERA_DISTANCE = 60.0f;	//ダンス中の、リスからカメラまでの横の距離。
+	const float DANCE_CAMERA_HEIGHT = 8.0f;		//ダンス中の、注視点から見たカメラの高さ。
+	const float DANCE_TARGET_HEIGHT = 15.0f;	//ダンス中の注視点の高さ。リスの体のまん中くらい。
+	const float DANCE_CAMERA_RATE = 0.05f;		//1フレームで、目標までの残りの何割を近づけるか。
 }
 
 GameCamera::GameCamera()
@@ -24,6 +28,7 @@ bool GameCamera::Start()
 {
 	//注視点から視点までのベクトルを設定。
 	m_toCameraPos.Set(0.0f, 30.0f, -90.0f);
+	m_targetHeight = TARGET_HEIGHT;
 	//プレイヤーのインスタンスを探す。
 	m_player = FindGO<Player>("player");
 
@@ -47,6 +52,12 @@ void GameCamera::Update()
 		}
 		//ほえ終わったので、リスのカメラにもどす。
 		m_bear = nullptr;
+	}
+	//勝ったあとは、ダンスしているリスを映す。
+	if (m_isDanceCamera)
+	{
+		UpdateDanceCamera();
+		return;
 	}
 	//カメラを更新。
 	//注視点を計算する。
@@ -122,6 +133,31 @@ void GameCamera::UpdateBossCamera()
 	cameraPosition += right * BOSS_CAMERA_SIDE;
 	cameraPosition.y += BOSS_CAMERA_HEIGHT;
 
+	g_camera3D->SetTarget(target);
+	g_camera3D->SetPosition(cameraPosition);
+	g_camera3D->Update();
+}
+void GameCamera::StartDanceCamera()
+{
+	m_isDanceCamera = true;
+}
+void GameCamera::UpdateDanceCamera()
+{
+	//今のカメラの横の向きはそのままで、距離と高さだけを変えた位置を目標にする。
+	Vector3 goal = m_toCameraPos;
+	goal.y = 0.0f;
+	goal.Normalize();
+	goal *= DANCE_CAMERA_DISTANCE;
+	goal.y = DANCE_CAMERA_HEIGHT;
+	//目標へ少しずつ近づけるので、カメラが急に飛ばない。
+	m_toCameraPos.Lerp(DANCE_CAMERA_RATE, m_toCameraPos, goal);
+	m_targetHeight += (DANCE_TARGET_HEIGHT - m_targetHeight) * DANCE_CAMERA_RATE;
+
+	Vector3 target = m_player->position;
+	target.y += m_targetHeight;
+	//木や地形にめり込まないように、ぶつかったら手前に寄せる。
+	Vector3 cameraPosition;
+	m_cameraCollisionSolver.Execute(cameraPosition, target + m_toCameraPos, target);
 	g_camera3D->SetTarget(target);
 	g_camera3D->SetPosition(cameraPosition);
 	g_camera3D->Update();

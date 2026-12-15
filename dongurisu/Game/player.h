@@ -37,6 +37,12 @@ public:
 	bool IsDead()const;
 	//操作を止める、または動けるように戻す。ボスの登場を見せるときに使う。
 	void SetStop(bool isStop);
+	/** 勝ったときに呼ぶ。操作を止めて、カメラの方を向いてダンスを始める。 */
+	void StartDance();
+	/** ダンス中か。UIを消すかどうかの判断に使う。 */
+	bool IsDancing() const;
+	/** ダンス中の処理。空中や木の上にいたら地面まで落として、カメラの方を向かせる。 */
+	void UpdateDance();
 	//forward の向きに壁があるかを調べる。あったら wallNormal に壁の向きを入れて true を返す。
 	bool FindWall(const Vector3& forward, Vector3& wallNormal);
 	/** moveDirの少し前のマスが、登れるマスならtrue。見えない壁を登らないようにする。 */
@@ -72,6 +78,7 @@ public:
 		enAnimationClip_walk,
 		enAnimationClip_jump,
 		enAnimationClip_climbStop,	//登っている途中で止まったときの姿勢。
+		enAnimationClip_dance,		//クマに勝ったときのダンス。
 		enAnimationClip_Num,
 	};
 	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
@@ -93,6 +100,7 @@ public:
 	float m_wallDistance = 0.0f;	//壁までの距離。
 	float m_climbHeadAngle = 0.0f;	//壁の上での頭の向き(0度で上、90度で右、180度で下)。
 	bool m_isStop = false;	//操作を止めているか。
+	bool m_isDancing = false;	//勝ってダンスしているか。
 	Nest* m_nest=nullptr;
 	Stage* m_stage = nullptr;		//地図を持っているステージ。
 	int m_lastCellX = -1;			//最後に地図を作った時にいたマス。-1ならまだ作っていない。

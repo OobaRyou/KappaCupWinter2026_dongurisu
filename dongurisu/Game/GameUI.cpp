@@ -185,6 +185,11 @@ bool GameUI::Start()
 }
 void GameUI::Render(RenderContext& rc)
 {
+	//勝ったあとのダンス中は、リスだけを見せたいので何も描かない。
+	if (m_player != nullptr && m_player->IsDancing())
+	{
+		return;
+	}
 	//ボスの登場中は、ボスだけを見せたいので、集中線だけを描く。
 	if (IsBossAppearing())
 	{

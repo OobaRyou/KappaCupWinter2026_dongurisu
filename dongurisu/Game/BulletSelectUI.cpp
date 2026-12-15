@@ -85,8 +85,8 @@ void BulletSelectUI::Update()
 }
 void BulletSelectUI::Render(RenderContext& rc)
 {
-	//ボスの登場中（リスの操作が止まっている間）は、ボスだけを見せたいので描かない。
-	if (m_player != nullptr && m_player->m_isStop)
+	//ボスの登場中（リスの操作が止まっている間）は、ボスだけを見せたいので描かない。勝ったあとのダンス中も描かない。
+	if (m_player != nullptr && (m_player->m_isStop || m_player->IsDancing()))
 	{
 		return;
 	}
