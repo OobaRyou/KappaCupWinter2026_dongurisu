@@ -21,6 +21,8 @@ public:
 	bool Start();
 	void Update();
 	void Render(RenderContext& rc);
+	//数える場所を作る。
+	void AddDefeatCount();
 	Player* player = nullptr;
 	Nest* nest = nullptr;
 	WaveManager* waveManager = nullptr;
@@ -45,5 +47,7 @@ private:
 	bool m_isEnd = false;			//勝ち負けが決まったか。
 	bool m_isClear = false;			//勝ったか（全部のウェーブを守りきったか）。
 	float m_endTimer = 0.0f;		//勝ち負けが決まってからの時間（秒）。
+	float m_playTime = 0.0f;	//勝ち負けが決まるまでの時間。
+	int m_defeatNum = 0;		//倒した敵の数。
 };
 

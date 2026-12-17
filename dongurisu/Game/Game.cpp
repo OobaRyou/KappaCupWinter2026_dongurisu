@@ -111,6 +111,7 @@ void Game::CheckGameEnd()
 	//まだ決まっていなければ、勝ち負けを調べる。
 	if (!m_isEnd)
 	{
+		m_playTime += g_gameTime->GetFrameDeltaTime();
 		if (player->IsDead() || nest->IsBroken())
 		{
 			//リスが倒れたか、巣が壊れたら負け。負けを先に調べるので、同じフレームなら負けになる。
@@ -185,8 +186,22 @@ void Game::CheckGameEnd()
 	}
 	//結果画面を作って、勝ったかどうかを伝える。
 	Result* result = NewGO<Result>(0, "result");
-	result->SetClear(m_isClear);
+	ResultData data;
+	data.playTime = m_playTime;
+	data.defeatNum = m_defeatNum;
+	data.nestHp = nest->GetHp();
+	data.nestMaxHp = nest->GetMaxHp();
+	result->SetClear(m_isClear, data);
 	DeleteGO(this);
+}
+void Game::AddDefeatCount()
+{
+	//勝ったあとにまとめて倒すヘビは、数えない。
+	if (m_isEnd)
+	{
+		return;
+	}
+	m_defeatNum++;
 }
 void Game::SpawnBossSnakes()
 {

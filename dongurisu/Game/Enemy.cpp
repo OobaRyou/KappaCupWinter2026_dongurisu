@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Enemy.h"
+#include "Game.h"
 #include"DamageNumber.h"
 #include "SoundType.h"
 namespace {
@@ -124,6 +125,11 @@ bool Enemy::Damage(int damage, const Vector3& hitposion)
 		m_hp = 0;
 		m_state = EnState::Dead;
 		OnDead();
+		Game* game = FindGO<Game>("game");
+		if (game != nullptr)
+		{
+			game->AddDefeatCount();
+		}
 		return true;
 	}
 	m_state = EnState::Damage;
