@@ -3,6 +3,7 @@
 #include "Level3DRender/LevelRender.h"
 
 class Player;
+class BulletPool;
 class GameCamera;
 class Nest;
 class WaveManager;
@@ -36,6 +37,7 @@ private:
 	Vector3 m_pos;
 	GameCamera* gameCamera = nullptr;
 	Stage* m_stage = nullptr;		//ステージ。消すときのために覚えておく。
+	BulletPool* m_bulletPool = nullptr;//弾。
 	GameUI* m_gameUI = nullptr;		//UI。消すときのために覚えておく。
 	BulletSelectUI* m_bulletSelectUI = nullptr;//弾を選ぶカード消すときのために覚えておく。
 	BossWarning* m_bossWarning = nullptr;	//勝ったときに出すボスの警告。終わったかを見るために覚えておく。

@@ -1,11 +1,11 @@
 ﻿#pragma once
 #include "SoundType.h"
 class Enemy;
-/** リスが撃つ弾。種類ごとの性能（威力・貫通・見た目・速さ、撃ち方）もここで持つ。 */
+// リスが撃つ弾。種類ごとの性能（威力・貫通・見た目・速さ、撃ち方）もここで持つ。 
 class Bullet:public IGameObject
 {
 public:
-	/** 弾の種類。 */
+	//弾の種類。 
 	enum class EnBulletType : int
 	{
 		Acorn,		//どんぐり。1発ずつまっすぐ飛ぶ。連射できる。
@@ -13,7 +13,7 @@ public:
 		Pinecone,	//松ぼっくり。敵を通り抜ける。威力は高いが連射できない。
 		Num,		//種類の数。
 	};
-	/** 弾の種類ごとの性能。 */
+	//弾の種類ごとの性能。 
 	struct TypeData
 	{
 		const wchar_t* name;		//画面に出す名前。
@@ -28,24 +28,21 @@ public:
 		float modelScale;			//モデルの大きさ。
 		EnSoundType fireSound;		//撃ったときの音。
 	};
-	/** 種類ごとの性能を取得する。撃つ側（リス）は、撃つ間隔や数をここから読む。 */
+	//種類ごとの性能を取得する。撃つ側（リス）は、撃つ間隔や数をここから読む。 
 	static const TypeData& GetTypeData(EnBulletType type);
-
-	bool Start();
 	void Update();
 	void Render(RenderContext& rc);
-
-	/** 発射位置を設定する。 */
-	void SetPosition(const Vector3& position) { m_position = position; }
-	/** 飛ぶ向きを設定する。速さは種類で決まる。NewGO後、Startより前に呼ぶ。 */
-	void SetDirection(const Vector3& direction) { m_direction = direction; }
-	/** 弾の種類を設定する。NewGO後、Startより前に呼ぶ。 */
+	//プールが最初に一回だけ呼ぶ。種類覚えて、モデルを読み込む。
+	void Init(EnBulletType type);
+	//撃つたびに呼ぶ。位置・向き・タイマーなどを入れなおして、動き始める。
+	void Fire(const Vector3& position, const Vector3& direction);
+	// 弾の種類を設定する。NewGO後、Startより前に呼ぶ。 
 	void SetType(EnBulletType type) { m_type = type; }
 private:
 	ModelRender m_modelRender;
 	Vector3 m_position;
 	Vector3 m_direction;				//飛ぶ向き。
-	Vector3 m_velocity;					//速度（向き×種類の速さ）。Startで決める。
+	Vector3 m_velocity;					//速度（向き×種類の速さ）。Fireで決める。
 	Quaternion m_rotation;
 	float m_timer = 0.0f;
 	EnBulletType m_type = EnBulletType::Shotgun;	//弾の種類。

@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Game.h"
+#include"BulletPool.h"
 #include "Player.h"
 #include "GameCamera.h"
 #include "Nest.h"
@@ -36,13 +37,14 @@ namespace
 		Vector3(800.0f, 0.0f, 700.0f),		//右奥。
 	};
 	/** ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。 */
-	const char* SPAWNED_OBJECT_NAMES[] = { "enemy", "bullet", "acornItem", "damageNumber", "dropping"};
+	const char* SPAWNED_OBJECT_NAMES[] = { "enemy","acornItem", "damageNumber", "dropping"};
 }
 Game::~Game()
 {
 	//Startで作ったものを消す。消し忘れると、もう一度遊んだときに2つずつになる。
 	DeleteGO(m_stage);
 	DeleteGO(player);
+	DeleteGO(m_bulletPool);
 	DeleteGO(waveManager);
 	DeleteGO(m_gameUI);
 	DeleteGO(m_bulletSelectUI);
@@ -66,6 +68,8 @@ bool Game::Start()
 	g_renderingEngine->DisableRaytracing();
 	//森のステージ（地面・木・岩・見えない壁・空）を作る。リスが落ちないように、リスより先に作る。
 	m_stage = NewGO<Stage>(0, "stage");
+	//弾を作りおきするプールを作る。
+	m_bulletPool = NewGO<BulletPool>(0, "bulletPool");
 	//プレイヤーのオブジェクトを作る。
 	player = NewGO<Player>(0, "player");
 	//敵の出現を管理するオブジェクトを作る。

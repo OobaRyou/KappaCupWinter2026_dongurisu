@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "EffectType.h"
 #include "player.h"
+#include"BulletPool.h"
 #include "Enemy.h"
 #include "Nest.h"
 #include "Stage.h"
@@ -82,6 +83,7 @@ bool Player::Start()
 	//巣が壊れたら止まるので、巣を探して覚えておく。巣はリスより後に作られるので、コンストラクタではなくここで探す。
 	m_nest = FindGO<Nest>("nest");
 	m_stage = FindGO<Stage>("stage");
+	m_bulletPool = FindGO<BulletPool>("bulletPool");
 	return true;
 
 }
@@ -442,10 +444,11 @@ void Player::Fire()
 		Quaternion pitch;
 		pitch.SetRotationDeg(g_camera3D->GetRight(), pitchAngle);   //カメラの右向きを軸に回す → 上下に振れる。
 		pitch.Apply(fragmentDirection);
-		Bullet* bullet = NewGO<Bullet>(0, "bullet");
-		bullet->SetPosition(firePosition);
-		bullet->SetDirection(fragmentDirection);
-		bullet->SetType(m_bulletType);
+		Bullet* bullet = m_bulletPool->Get(m_bulletType);
+		if (bullet != nullptr)
+		{
+			bullet->Fire(firePosition, fragmentDirection);
+		}
 	}
 	//弾の種類ごとの音を、1回撃つたびに1つだけ鳴らす。
 	PlaySE(bulletType.fireSound);

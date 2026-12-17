@@ -227,6 +227,7 @@
     <ClCompile Include="Bear.cpp" />
     <ClCompile Include="BossWarning.cpp" />
     <ClCompile Include="Bullet.cpp" />
+    <ClCompile Include="BulletPool.cpp" />
     <ClCompile Include="BulletSelectUI.cpp" />
     <ClCompile Include="Crow.cpp" />
     <ClCompile Include="DamageNumber.cpp" />
@@ -258,6 +259,7 @@
     <ClInclude Include="Bear.h" />
     <ClInclude Include="BossWarning.h" />
     <ClInclude Include="Bullet.h" />
+    <ClInclude Include="BulletPool.h" />
     <ClInclude Include="BulletSelectUI.h" />
     <ClInclude Include="Crow.h" />
     <ClInclude Include="DamageNumber.h" />

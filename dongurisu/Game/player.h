@@ -3,6 +3,7 @@
 #include"Bullet.h"
 class Nest;
 class Stage;
+class BulletPool;
 class Player:public IGameObject
 {
 public:
@@ -103,6 +104,7 @@ public:
 	bool m_isDancing = false;	//勝ってダンスしているか。
 	Nest* m_nest=nullptr;
 	Stage* m_stage = nullptr;		//地図を持っているステージ。
+	BulletPool* m_bulletPool = nullptr;
 	int m_lastCellX = -1;			//最後に地図を作った時にいたマス。-1ならまだ作っていない。
 	int m_lastCellZ = -1;
 };

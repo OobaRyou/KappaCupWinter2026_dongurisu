@@ -29,16 +29,24 @@ const Bullet::TypeData& Bullet::GetTypeData(EnBulletType type)
 {
 	return BULLET_TYPE_TABLE[static_cast<int>(type)];
 }
-bool Bullet::Start()
+void Bullet::Init(EnBulletType type)
 {
+	m_type = type;
 	const TypeData& typeData = GetTypeData(m_type);
-	//向きと、種類の速さから、速度を決める。
-	m_velocity = m_direction * typeData.speed;
 	m_modelRender.Init(typeData.modelFilePath, nullptr, 0, enModelUpAxisY);
 	m_modelRender.SetShadowCasterFlag(false);
 	m_modelRender.SetScale(typeData.modelScale, typeData.modelScale, typeData.modelScale);
-	m_modelRender.SetPosition(m_position);
-	//破片事に最初の向きをバラバラにする
+}
+void Bullet::Fire(const Vector3& position, const Vector3& direction)
+{
+	m_position = position;
+	m_direction = direction;
+	//向きと、種類の速さから、速度を決める。
+	m_velocity = m_direction * GetTypeData(m_type).speed;
+	//前に撃った時の残りを消す。
+	m_timer = 0.0f;
+	m_hitEnemies.clear();
+	//破片ごとに最初の向きをバラバラにする。
 	float angleY = rand() / (float)RAND_MAX * 360.0f;
 	float angleX = rand() / (float)RAND_MAX * 360.0f;
 	Quaternion rotY;
@@ -47,9 +55,11 @@ bool Bullet::Start()
 	rotX.SetRotationDeg(Vector3::AxisX, angleX);
 	rotY.Multiply(rotX);
 	m_rotation = rotY;
-	m_modelRender.SetRotation(rotY);//Rotation()はこの向きから回り始める
+	m_modelRender.SetPosition(m_position);
+	m_modelRender.SetRotation(m_rotation);
 	m_modelRender.Update();
-	return true;
+	//休んでいた球を起こす。
+	Activate();
 }
 void Bullet::Update()
 {
@@ -65,14 +75,14 @@ void Bullet::Update()
 	if (PhysicsWorld::GetInstance()->RayTest(oldPosition, m_position, hitPos))
 	{
 		//何かに当たったら消える
-		DeleteGO(this);
+		Deactivate();
 		return;
 	}
 	//一定時間たったら自分を消す
 	m_timer += DELTA_TIME;
 	if (m_timer >= LIFE_TIME)
 	{
-		DeleteGO(this);
+		Deactivate();
 		return;
 	}
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
@@ -96,7 +106,7 @@ void Bullet::Update()
 					return true;
 				}
 				enemy->Damage(typeData.damage,m_position);
-				DeleteGO(this);
+				Deactivate();
 				//一つの破片が２体に当たらないようにここで探すのをやめる
 				return false;
 			}
