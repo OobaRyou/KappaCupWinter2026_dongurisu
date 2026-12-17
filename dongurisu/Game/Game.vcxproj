@@ -242,6 +242,7 @@
     <ClCompile Include="Nest.cpp" />
     <ClCompile Include="player.cpp" />
     <ClCompile Include="Result.cpp" />
+    <ClCompile Include="SettingBoard.cpp" />
     <ClCompile Include="Snake.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -274,6 +275,8 @@
     <ClInclude Include="Nest.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="Result.h" />
+    <ClInclude Include="Setting.h" />
+    <ClInclude Include="SettingBoard.h" />
     <ClInclude Include="Snake.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />

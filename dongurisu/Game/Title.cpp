@@ -3,6 +3,7 @@
 #include "Game.h"
 #include"Stage.h"
 #include "SoundType.h"
+#include "SettingBoard.h"
 namespace {
 	// 巣の木の位置。ゲームと同じ場所にする。
 	const Vector3 NEST_POSITION = Vector3(0.0f, 0.0f, 400.0f);
@@ -34,7 +35,7 @@ namespace {
 	const char* MENU_TEXT_FILE_PATHS[] = {
 		"Assets/sprite/menu_start.DDS",
 		"Assets/sprite/menu_howto.DDS",
-		"Assets/sprite/menu_menu.DDS",
+		"Assets/sprite/menu_setting.DDS",
 	};
 	static_assert(sizeof(MENU_TEXT_FILE_PATHS) / sizeof(MENU_TEXT_FILE_PATHS[0]) == static_cast<int>(Title::EnMenu::Num), "MENU_TEXT_FILE_PATHS の数が EnMenu と合っていない");
 	/** 看板の上のはしから、それぞれの項目の字のまん中までの下向きの長さ。 */
@@ -225,7 +226,9 @@ void Title::Update()
 				m_state = EnState::HowTo;
 				break;
 			case EnMenu::Menu:
-				//めにゅーの画面は、まだ無い。
+				PlaySE(EnSoundType::Decide);
+				m_settingBoard = NewGO<SettingBoard>(0, "settingBoard");
+				m_state = EnState::Setting;
 				break;
 			}
 		}
@@ -237,6 +240,17 @@ void Title::Update()
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
 			PlaySE(EnSoundType::Decide);
+			m_state = EnState::Menu;
+		}
+		break;
+	}
+	case EnState::Setting:
+	{
+		//看板が上がりきったら、消してメニューにもどる。
+		if (m_settingBoard->IsFinished())
+		{
+			DeleteGO(m_settingBoard);
+			m_settingBoard = nullptr;
 			m_state = EnState::Menu;
 		}
 		break;

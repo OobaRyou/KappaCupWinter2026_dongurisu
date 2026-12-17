@@ -2,10 +2,12 @@
 #include "GameCamera.h"
 #include "Player.h"
 #include"Bear.h"
+#include "Setting.h"
 namespace
 {
 	const float TARGET_HEIGHT = 40.0f;		//注視点の高さ（リスの足元から）。
 	const float SHOULDER_OFFSET = 0.0f;	//肩越しにするため、注視点と視点を右へずらす量。
+	const float CAMERA_ROTATE_SPEED = 1.3f;	//設定がふつうのときに、カメラが1フレームで回る角度（度）。
 	const float BOSS_CAMERA_DISTANCE = 450.0f;	//クマからカメラまでの、前への距離。
 	const float BOSS_CAMERA_SIDE = 150.0f;		//カメラを横へずらす量。少しななめから映す。
 	const float BOSS_CAMERA_HEIGHT = 50.0f;		//カメラの高さ。低くして見上げると、大きく見える。
@@ -69,15 +71,17 @@ void GameCamera::Update()
 	//パッドの入力を使ってカメラを回す。
 	float x = g_pad[0]->GetRStickXF();
 	float y = g_pad[0]->GetRStickYF();
+	//設定のカメラの速さを、回す角度にかける。
+	float rotateSpeed = CAMERA_ROTATE_SPEED * GetCameraSpeedRate();
 	//Y軸周りの回転
 	Quaternion qRot;
-	qRot.SetRotationDeg(Vector3::AxisY, 1.3f * x);
+	qRot.SetRotationDeg(Vector3::AxisY, rotateSpeed * x);
 	qRot.Apply(m_toCameraPos);
 	//X軸周りの回転。
 	Vector3 axisX;
 	axisX.Cross(Vector3::AxisY, m_toCameraPos);
 	axisX.Normalize();
-	qRot.SetRotationDeg(axisX, 1.3f * y);
+	qRot.SetRotationDeg(axisX, rotateSpeed * y);
 	qRot.Apply(m_toCameraPos);
 	//カメラの回転の上限をチェックする。
 	//注視点から視点までのベクトルを正規化する。

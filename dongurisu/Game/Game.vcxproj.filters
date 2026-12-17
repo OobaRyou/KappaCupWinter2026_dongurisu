@@ -35,6 +35,7 @@
     <ClCompile Include="Bear.cpp" />
     <ClCompile Include="BulletPool.cpp" />
     <ClCompile Include="Loading.cpp" />
+    <ClCompile Include="SettingBoard.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -66,5 +67,7 @@
     <ClInclude Include="EffectType.h" />
     <ClInclude Include="BulletPool.h" />
     <ClInclude Include="Loading.h" />
+    <ClInclude Include="Setting.h" />
+    <ClInclude Include="SettingBoard.h" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "sound/SoundEngine.h"
 #include "sound/SoundSource.h"
+#include "Setting.h"
 /** 音の番号。SOUND_TABLE と同じ順に並べる。 */
 enum class EnSoundType : int
 {
@@ -101,7 +102,7 @@ inline void RegisterSounds()
 		g_soundEngine->ResistWaveFileBank(i, SOUND_TABLE[i].filePath);
 	}
 }
-/** 音を1つ作って鳴らす。PlaySE と PlayBGM の中で使う。1回だけの音は、鳴り終わると自分で消える。 */
+/** 効果音を1つ作って鳴らす。PlaySE の中で使う。1回だけの音は、鳴り終わると自分で消える。 */
 inline void StartSound(EnSoundType type, const char* name)
 {
 	const int number = static_cast<int>(type);
@@ -112,7 +113,7 @@ inline void StartSound(EnSoundType type, const char* name)
 	}
 	SoundSource* sound = NewGO<SoundSource>(0, name);
 	sound->Init(number);
-	sound->SetVolume(SOUND_TABLE[number].volume);
+	sound->SetVolume(SOUND_TABLE[number].volume * GetSEVolumeRate());
 	sound->Play(SOUND_TABLE[number].isLoop);
 }
 /** 効果音を鳴らす。 */
@@ -130,6 +131,37 @@ inline void PlaySE(EnSoundType type)
 	lastPlayTime[number] = now;
 	StartSound(type, nullptr);
 }
+/** 曲を鳴らすもの。元の音の大きさを覚えておき、設定が変わったときに計算し直す。 */
+class BGMSource : public SoundSource
+{
+public:
+	float m_baseVolume = 1.0f;	//表に書いてある音の大きさ。
+};
+/** 曲を1つ作って流す。PlayBGM と AddBGM の中で使う。 */
+inline void StartBGM(EnSoundType type)
+{
+	const int number = static_cast<int>(type);
+	//ファイルが無くて読めなかった曲は、流さずに飛ばす。
+	if (g_soundEngine->GetWaveFileBank().FindWaveFile(number) == nullptr)
+	{
+		return;
+	}
+	BGMSource* bgm = NewGO<BGMSource>(0, BGM_OBJECT_NAME);
+	bgm->Init(number);
+	bgm->m_baseVolume = SOUND_TABLE[number].volume;
+	bgm->SetVolume(bgm->m_baseVolume * GetBGMVolumeRate());
+	bgm->Play(SOUND_TABLE[number].isLoop);
+}
+/** 流れている曲の大きさを、今の設定に合わせる。 */
+inline void UpdateBGMVolume()
+{
+	QueryGOs<BGMSource>(BGM_OBJECT_NAME, [](BGMSource* bgm)
+		{
+			bgm->SetVolume(bgm->m_baseVolume * GetBGMVolumeRate());
+			//全部の曲を変えたいので、いつも次へ進む。
+			return true;
+		});
+}
 /** 流れている曲を全部止める。 */
 inline void StopBGM()
 {
@@ -146,10 +178,10 @@ inline void StopBGM()
 inline void PlayBGM(EnSoundType type)
 {
 	StopBGM();
-	StartSound(type, BGM_OBJECT_NAME);
+	StartBGM(type);
 }
 /** 今の曲を止めずに、重ねて流す。StopBGM でいっしょに止まる。 */
 inline void AddBGM(EnSoundType type)
 {
-	StartSound(type, BGM_OBJECT_NAME);
+	StartBGM(type);
 }

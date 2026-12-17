@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "TitleAnimal.h"
 class Stage;
+class SettingBoard;
 class Title : public IGameObject
 {
 
@@ -12,6 +13,7 @@ public:
 		MenuDown,	//メニューが下りる
 		Menu,		//メニュー
 		HowTo,		//あそびかたを見ている。
+		Setting,	//設定を変えている。
 	};
 	enum class EnMenu :int
 	{
@@ -45,6 +47,7 @@ private:
 	float m_logoHeight = 0.0f;
 	SpriteRender m_howToBoardRender;	//あそびかたを書いた看板。字も画像に入っている。
 	float m_howToRate = 0.0f;			//あそびかたの看板が下りている割合。0で画面の外、1で下りきっている。
+	SettingBoard* m_settingBoard = nullptr;	//設定の看板。開いている間だけある。
 	float m_swingTimer = 0.0f;		//看板を揺らすための時間（秒）。
 
 };
