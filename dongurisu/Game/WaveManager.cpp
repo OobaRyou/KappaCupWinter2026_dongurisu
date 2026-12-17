@@ -29,7 +29,7 @@ namespace
 	//次のウェーブまでの休み時間（秒）。
 	const float REST_TIME = 10.0f;
 	//α版用
-	const int CLERE_WAVE = 1;
+	const int CLERE_WAVE = 3;
 
 	const float WAVE_TEXT_TIME = 2.0f;		//ウェーブの文字を出しておく時間（秒）。
 	const float WAVE_TEXT_FADE_TIME = 0.5f;	//最後のこの時間で、文字をだんだん透明にする（秒）。
