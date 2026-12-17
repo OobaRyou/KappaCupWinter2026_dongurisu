@@ -15,6 +15,7 @@
 #include"Snake.h"
 #include"EffectType.h"
 #include "SoundType.h"
+#include"Loading.h"
 namespace
 {
 	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
@@ -27,6 +28,7 @@ namespace
 	const float CLEAR_WAIT_TIME = DANCE_START_TIME + DANCE_TIME;
 	/** クマが出てくる場所。巣の反対側の、森の手前の端。 */
 	const Vector3 BEAR_SPAWN_POSITION = Vector3(800.0f, 0.0f, -570.0f);
+	const int LOADING_PRIORITY = 10;	//ロード画面の優先度。ほかのものより後に描いて、一番手前に出す。
 	/** クマといっしょに出てくるヘビの場所。1か所に1匹ずつ出すので、行を足すとヘビが増える。 */
 	const Vector3 BOSS_SNAKE_POSITIONS[] =
 	{
@@ -64,12 +66,34 @@ Game::~Game()
 }
 bool Game::Start()
 {
-	//レイトレーシング(映り込みの計算)は重いのでオフにする。
-	g_renderingEngine->DisableRaytracing();
-	//森のステージ（地面・木・岩・見えない壁・空）を作る。リスが落ちないように、リスより先に作る。
-	m_stage = NewGO<Stage>(0, "stage");
-	//弾を作りおきするプールを作る。
-	m_bulletPool = NewGO<BulletPool>(0, "bulletPool");
+	//最初にロード画面だけを出す。
+	if (m_loading == nullptr)
+	{
+		//レイトレーシング(映り込みの計算)は重いのでオフにする。
+		g_renderingEngine->DisableRaytracing();
+		m_loading = NewGO<Loading>(LOADING_PRIORITY, "loading");
+		return false;
+	}
+	//次のフレームから、森と弾の読み込みを始める。
+	if (m_stage == nullptr)
+	{
+		m_stage = NewGO<Stage>(0, "stage");
+		m_stage->SetLoadSlowly(true);
+		m_bulletPool = NewGO<BulletPool>(0, "bulletPool");
+		return false;
+	}
+	//森と弾の進み具合の平均を、ロード画面に伝える。
+	m_loading->SetLoadRate((m_stage->GetLoadRate() + m_bulletPool->GetLoadRate()) * 0.5f);
+	if (!m_stage->IsStart() || !m_bulletPool->IsStart())
+	{
+		return false;
+	}
+	//スタートのボタンが押されるまで待つ。
+	if (!m_loading->IsFinished())
+	{
+		return false;
+	}
+	DeleteGO(m_loading);
 	//プレイヤーのオブジェクトを作る。
 	player = NewGO<Player>(0, "player");
 	//敵の出現を管理するオブジェクトを作る。

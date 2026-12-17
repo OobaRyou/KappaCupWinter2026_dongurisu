@@ -146,6 +146,10 @@ namespace
 	const float FALL_DELAY_MAX = 1.0f;		//倒れ始めるまでの待ち時間の最大。木ごとにばらばらにする。
 	const float SINK_TIME = 2.0f;			//倒れた木が地面に沈みきるまでの時間。
 	const float SINK_DEPTH = 400.0f;		//倒れた木の沈めるときの深さ。
+	const int TREE_NUM = sizeof(TREE_TABLE) / sizeof(TREE_TABLE[0]);
+	const int SAPLING_NUM = sizeof(SAPLING_TABLE) / sizeof(SAPLING_TABLE[0]);
+	const int ROCK_NUM = sizeof(ROCK_TABLE) / sizeof(ROCK_TABLE[0]);
+	const int PROP_NUM = TREE_NUM + SAPLING_NUM + ROCK_NUM;
 }
 Stage::~Stage()
 {
@@ -153,45 +157,22 @@ Stage::~Stage()
 }
 bool Stage::Start()
 {
-	//地面。まん中は平らで、外側が丘になっている。見た目と同じ形の当たり判定を付ける。
-	m_groundRender.Init("Assets/modelData/stage_ground.tkm", nullptr, 0, enModelUpAxisY);
-	m_groundRender.Update();
-	m_groundPhysics.CreateFromModel(m_groundRender.GetModel(), m_groundRender.GetModel().GetWorldMatrix());
-
-	//見えない壁。リスが遊ぶ場所の外へ出ないようにする。描画はしない。
-	m_wallRender.Init("Assets/modelData/stage_wall.tkm", nullptr, 0, enModelUpAxisY);
-	m_wallRender.SetPosition(Vector3(0.0f, -100.0f, 0.0f));
-	m_wallRender.SetScale(Vector3(WALL_RADIUS, WALL_HEIGHT, WALL_RADIUS));
-	m_wallRender.Update();
-	m_wallPhysics.CreateFromModel(m_wallRender.GetModel(), m_wallRender.GetModel().GetWorldMatrix());
-	//マス目の地図を作る。木や岩を置くときに、そのマスへ印をつけていく。
-	m_gridMap.Init();
-	//木。当たり判定は幹と枝だけの形を使う（葉には当たらない）。
-	for (const TreeData& tree : TREE_TABLE)
+	//地面は最初の1回だけ読み込む。
+	if (!m_isGroundLoaded)
 	{
-		const TreeKind& kind = TREE_KINDS[tree.type];
-		const char* collider = tree.hasCollider ? kind.colliderFilePath : nullptr;
-		AddProp(kind.filePath, collider, tree.position, tree.scale, tree.angleY, TREE_HEIGHT_RATE, tree.hasCollider,kind.radius * tree.scale);
-		if (tree.hasCollider)
+		LoadGround();
+		m_isGroundLoaded = true;
+	}
+	while (m_loadNum < PROP_NUM)
+	{
+		LoadProp(m_loadNum);
+		m_loadNum++;
+		if (m_isLoadSlowly)
 		{
-			m_gridMap.SetCircle(tree.position, kind.radius * tree.scale, EnCellType::Climbable);
+			//続きは次のフレームで読み込む。
+			return false;
 		}
-
 	}
-	//若木。
-	for (const SaplingData& sapling : SAPLING_TABLE)
-	{
-		m_gridMap.SetCircle(sapling.position, SAPLING_RADIUS * sapling.scale, EnCellType::Climbable);
-		AddProp(SAPLING_FILE_PATH, SAPLING_COLLIDER_FILE_PATH, sapling.position, sapling.scale, sapling.angleY,TREE_HEIGHT_RATE,true,SAPLING_RADIUS*sapling.scale);
-	}
-	//岩。見た目と同じ形の当たり判定を付ける（リスは岩にも登れる）。
-	for (const RockData& rock : ROCK_TABLE)
-	{
-		m_gridMap.SetCircle(rock.position, rock.scale * ROCK_RADIUS_RATE, EnCellType::Climbable);
-		const char* filePath = ROCK_FILE_PATHS[rock.type - 1];
-		AddProp(filePath, filePath, rock.position, rock.scale, rock.angleY,ROCK_HEIGHT_RATE,false,rock.scale*ROCK_RADIUS_RATE);
-	}
-
 	//空。
 	m_skyCube = NewGO<SkyCube>(0, "skyCube");
 	m_skyCube->SetType(enSkyCubeType_Day);
@@ -225,6 +206,37 @@ void Stage::AddProp(const char* filePath, const char* colliderFilePath, const Ve
 	prop->baseRotation = rotation;
 	prop->radius = radius;
 	m_props.push_back(std::move(prop));
+}
+void Stage::LoadProp(int index)
+{
+	//木。当たり判定は幹と枝だけの形を使う（葉には当たらない）。
+	if (index < TREE_NUM)
+	{
+		const TreeData& tree = TREE_TABLE[index];
+		const TreeKind& kind = TREE_KINDS[tree.type];
+		const char* collider = tree.hasCollider ? kind.colliderFilePath : nullptr;
+		AddProp(kind.filePath, collider, tree.position, tree.scale, tree.angleY, TREE_HEIGHT_RATE, tree.hasCollider, kind.radius * tree.scale);
+		if (tree.hasCollider)
+		{
+			m_gridMap.SetCircle(tree.position, kind.radius * tree.scale, EnCellType::Climbable);
+		}
+		return;
+	}
+	//若木。
+	index -= TREE_NUM;
+	if (index < SAPLING_NUM)
+	{
+		const SaplingData& sapling = SAPLING_TABLE[index];
+		m_gridMap.SetCircle(sapling.position, SAPLING_RADIUS * sapling.scale, EnCellType::Climbable);
+		AddProp(SAPLING_FILE_PATH, SAPLING_COLLIDER_FILE_PATH, sapling.position, sapling.scale, sapling.angleY, TREE_HEIGHT_RATE, true, SAPLING_RADIUS * sapling.scale);
+		return;
+	}
+	//岩。見た目と同じ形の当たり判定を付ける（リスは岩にも登れる）。
+	index -= SAPLING_NUM;
+	const RockData& rock = ROCK_TABLE[index];
+	m_gridMap.SetCircle(rock.position, rock.scale * ROCK_RADIUS_RATE, EnCellType::Climbable);
+	const char* filePath = ROCK_FILE_PATHS[rock.type - 1];
+	AddProp(filePath, filePath, rock.position, rock.scale, rock.angleY, ROCK_HEIGHT_RATE, false, rock.scale * ROCK_RADIUS_RATE);
 }
 void Stage::Render(RenderContext& rc)
 {
@@ -357,4 +369,24 @@ void Stage::PushOutFromCircle(Vector3& position, const Vector3& center, float mi
 	toPosition.Normalize();
 	//足りない分だけ外へ動かす。
 	position += toPosition * (minDistance - distance);
+}
+float Stage::GetLoadRate() const
+{
+	return static_cast<float>(m_loadNum) / PROP_NUM;
+}
+void Stage::LoadGround()
+{
+	//地面。まん中は平らで、外側が丘になっている。見た目と同じ形の当たり判定を付ける。
+	m_groundRender.Init("Assets/modelData/stage_ground.tkm", nullptr, 0, enModelUpAxisY);
+	m_groundRender.Update();
+	m_groundPhysics.CreateFromModel(m_groundRender.GetModel(), m_groundRender.GetModel().GetWorldMatrix());
+
+	//見えない壁。リスが遊ぶ場所の外へ出ないようにする。描画はしない。
+	m_wallRender.Init("Assets/modelData/stage_wall.tkm", nullptr, 0, enModelUpAxisY);
+	m_wallRender.SetPosition(Vector3(0.0f, -100.0f, 0.0f));
+	m_wallRender.SetScale(Vector3(WALL_RADIUS, WALL_HEIGHT, WALL_RADIUS));
+	m_wallRender.Update();
+	m_wallPhysics.CreateFromModel(m_wallRender.GetModel(), m_wallRender.GetModel().GetWorldMatrix());
+	//マス目の地図を作る。木や岩を置くときに、そのマスへ印をつけていく。
+	m_gridMap.Init();
 }

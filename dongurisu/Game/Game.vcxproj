@@ -237,6 +237,7 @@
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="GridMap.cpp" />
     <ClCompile Include="InputHelper.cpp" />
+    <ClCompile Include="Loading.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Nest.cpp" />
     <ClCompile Include="player.cpp" />
@@ -269,6 +270,7 @@
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="GridMap.h" />
     <ClInclude Include="InputHelper.h" />
+    <ClInclude Include="Loading.h" />
     <ClInclude Include="Nest.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="Result.h" />

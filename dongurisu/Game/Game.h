@@ -13,6 +13,7 @@ class BulletSelectUI;
 class BossWarning;
 class Crow;
 class Bear;
+class Loading;
 class Game : public IGameObject
 {
 public:
@@ -44,6 +45,7 @@ private:
 	BulletSelectUI* m_bulletSelectUI = nullptr;//弾を選ぶカード消すときのために覚えておく。
 	BossWarning* m_bossWarning = nullptr;	//勝ったときに出すボスの警告。終わったかを見るために覚えておく。
 	Bear* m_bear = nullptr;
+	Loading* m_loading = nullptr;		//ロード画面。
 	bool m_isEnd = false;			//勝ち負けが決まったか。
 	bool m_isClear = false;			//勝ったか（全部のウェーブを守りきったか）。
 	float m_endTimer = 0.0f;		//勝ち負けが決まってからの時間（秒）。

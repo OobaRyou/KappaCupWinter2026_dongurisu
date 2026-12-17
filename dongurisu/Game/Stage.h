@@ -7,6 +7,8 @@ public:
 	~Stage();
 	/** モデルと当たり判定を作る。 */
 	bool Start();
+	//少しずつ読み込むかを決める
+	void SetLoadSlowly(bool isLoadSlowly) { m_isLoadSlowly = isLoadSlowly; }
 	/** 描画処理。 */
 	void Render(RenderContext& rc);
 	//マス目の地図を返す。蛇の道探しやリスの壁探しで使う。
@@ -19,6 +21,8 @@ public:
 	void PushOutFromProps(Vector3& position, float bodyRadius) const;
 	//centerからminDistanceより近ければ、その距離までpositionを押し出す。
 	static void PushOutFromCircle(Vector3& position, const Vector3& center, float minDistance);
+	//読み込み具合を返す関数。
+	float GetLoadRate()const;
 private:
 	enum class EnFallState :int
 	{
@@ -43,7 +47,11 @@ private:
 	};
 	//置き物を1つ作る。colliderFilePath が nullptr なら当たり判定は作らない。heightRate は縦にだけかける倍率。canFall はボスが来たときに倒れるか、radius は幹の太さ。
 	void AddProp(const char* filePath, const char* colliderFilePath, const Vector3& position, float scale, float angleY,float heightRate,bool canFall,float radius);
-
+	void LoadGround();			//地面と見えない壁を読み込む
+	void LoadProp(int index);	//index番目の置物（木・若木・岩）を読み込む。
+	bool m_isLoadSlowly = false;//1フレームに１個ずつ読み込むか。
+	bool m_isGroundLoaded = false;//地面を読み込んだか。
+	int m_loadNum = 0;			//もう読み込んだものの数。
 	ModelRender m_groundRender;				//地面の見た目。
 	PhysicsStaticObject m_groundPhysics;	//地面の当たり判定。
 	ModelRender m_wallRender;				//見えない壁の形を読むためのモデル。描画はしない。
