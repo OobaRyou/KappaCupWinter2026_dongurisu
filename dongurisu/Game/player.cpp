@@ -26,7 +26,7 @@ namespace {
 	//照準の先を探す一番遠い距離。弾が消えるまでに飛ぶ距離（Bullet の速さ600×2秒＝1200）に合わせる。
 	const float AIM_MAX_DISTANCE = 1200.0f;
 	//撃ったあと、照準の方を向き続ける時間（秒）。
-	const float AIM_FACE_TIME = 0.5f;
+	const float AIM_FACE_TIME = 0.4f;
 	//照準の線からこれより近い敵は、照準がさしていることにする。
 	const float AIM_ENEMY_RADIUS = 30.0f;
 	//照準の先が口より手前すぎると横に撃ってしまうので、口よりこれだけ奥を最低にする。
