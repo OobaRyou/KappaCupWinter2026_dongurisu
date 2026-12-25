@@ -27,7 +27,7 @@ namespace {
 	const float AIM_MAX_DISTANCE = 1200.0f;
 	//撃ったあと、照準の方を向き続ける時間（秒）。
 	const float AIM_FACE_TIME = 0.5f;
-	//照準の線からこれより近い敵は、照準が指していることにする（弾の当たり判定と同じ大きさ）。
+	//照準の線からこれより近い敵は、照準がさしていることにする。
 	const float AIM_ENEMY_RADIUS = 30.0f;
 	//照準の先が口より手前すぎると横に撃ってしまうので、口よりこれだけ奥を最低にする。
 	const float AIM_MIN_DISTANCE_FROM_MOUTH = 30.0f;
@@ -481,7 +481,6 @@ Vector3 Player::FindAimPosition(const Vector3& cameraPosition, const Vector3& ca
 		aimDistance = hitDistance;
 		rayEnd = cameraPosition + cameraForward * (aimDistance - 0.1f);
 	}
-
 	//敵は当たり判定の形を持っていないので、照準の線との距離で探す。
 	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
 		{
@@ -490,17 +489,17 @@ Vector3 Player::FindAimPosition(const Vector3& cameraPosition, const Vector3& ca
 				return true;
 			}
 			Vector3 toEnemy = enemy->GetPosition() - cameraPosition;
-			//照準の線の上で、敵と同じ奥行きの点までの距離。
-			float enemyDistance = toEnemy.Dot(cameraForward);
-			if (enemyDistance <= 0.0f || enemyDistance >= aimDistance)
+			//照準の線の上で、敵と同じ奥行きの点までの長さ。
+			float enemyDepth = toEnemy.Dot(cameraForward);
+			if (enemyDepth <= 0.0f || enemyDepth >= aimDistance)
 			{
 				//カメラの後ろか、今見つけている物より遠い。
 				return true;
 			}
-			Vector3 fromLine = toEnemy - cameraForward * enemyDistance;
+			Vector3 fromLine = toEnemy - cameraForward * enemyDepth;
 			if (fromLine.Length() <= AIM_ENEMY_RADIUS)
 			{
-				aimDistance = enemyDistance;
+				aimDistance = enemyDepth;
 			}
 			return true;
 		});
