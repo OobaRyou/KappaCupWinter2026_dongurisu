@@ -1,13 +1,18 @@
 ﻿#include "stdafx.h"
 #include "GameCamera.h"
 #include "Player.h"
-#include"Bear.h"
+#include "Bear.h"
 #include "Setting.h"
+#include "Enemy.h"
 namespace
 {
-	const float TARGET_HEIGHT = 40.0f;		//注視点の高さ（リスの足元から）。
-	const float SHOULDER_OFFSET = 0.0f;	//肩越しにするため、注視点と視点を右へずらす量。
-	const float CAMERA_ROTATE_SPEED = 1.3f;	//設定がふつうのときに、カメラが1フレームで回る角度（度）。
+	const float TARGET_HEIGHT = 40.0f;			//注視点の高さ（リスの足元から）。
+	const float SHOULDER_OFFSET = 0.0f;			//肩越しにするため、注視点と視点を右へずらす量。
+	const float CAMERA_ROTATE_SPEED = 1.3f;		//設定がふつうのときに、カメラが1フレームで回る角度（度）。
+	const float AIM_ASSIST_SPEED_RATE = 0.4f;	//照準の近くに敵がいるときの、カメラの回るはやさ。
+	const float AIM_ASSIST_RADIUS = 60.0f;		//照準の線からこの距離までの敵を照準の近くとする。
+	const float AIM_ASSIST_MAX_DISTANCE = 1200.0f;//これ以上奥の敵には遅くしない。
+	const float AIM_TARGET_HEIGHT = 10.0f;		//敵の足元から、体のまん中までの高さ。
 	const float BOSS_CAMERA_DISTANCE = 450.0f;	//クマからカメラまでの、前への距離。
 	const float BOSS_CAMERA_SIDE = 150.0f;		//カメラを横へずらす量。少しななめから映す。
 	const float BOSS_CAMERA_HEIGHT = 50.0f;		//カメラの高さ。低くして見上げると、大きく見える。
@@ -73,6 +78,10 @@ void GameCamera::Update()
 	float y = g_pad[0]->GetRStickYF();
 	//設定のカメラの速さを、回す角度にかける。
 	float rotateSpeed = CAMERA_ROTATE_SPEED * GetCameraSpeedRate();
+	if (IsEnemyNearAim())
+	{
+		rotateSpeed *= AIM_ASSIST_SPEED_RATE;
+	}
 	//Y軸周りの回転
 	Quaternion qRot;
 	qRot.SetRotationDeg(Vector3::AxisY, rotateSpeed * x);
@@ -165,4 +174,38 @@ void GameCamera::UpdateDanceCamera()
 	g_camera3D->SetTarget(target);
 	g_camera3D->SetPosition(cameraPosition);
 	g_camera3D->Update();
+}
+bool GameCamera::IsEnemyNearAim()
+{
+	//カメラの位置とまっすぐ前のむき。
+	Vector3 cameraPosition = g_camera3D->GetPosition();
+	Vector3 cameraForward = g_camera3D->GetForward();
+	//見つかったか。
+	bool isNear = false;
+	QueryGOs<Enemy>("enemy", [&](Enemy* enemy)
+		{
+			if (enemy->IsDead())
+			{
+				return true;
+			}
+			//足元はなく、体のまん中で調べる。
+			Vector3 enemyCenter = enemy->GetPosition() + Vector3(0.0f, AIM_TARGET_HEIGHT, 0.0f);
+			Vector3 toEnemy = enemyCenter - cameraPosition;
+			//照準の線の上で、敵と同じ奥行きの点までの長さ。
+			float enemyDepth = toEnemy.Dot(cameraForward);
+			if (enemyDepth <= 0.0f || enemyDepth >= AIM_ASSIST_MAX_DISTANCE)
+			{
+				return true;
+			}
+			//照準の線から敵までの横ずれ。
+			Vector3 fromLine = toEnemy - cameraForward * enemyDepth;
+			if (fromLine.Length() <= AIM_ASSIST_RADIUS)
+			{
+				isNear = true;
+
+				return false;
+			}
+			return true;
+		});
+	return isNear;
 }
