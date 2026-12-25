@@ -12,7 +12,7 @@ namespace
 	const float STOP_DISTANCE = 40.0f;
 	const float ATTACK_RANGE = 50.0f;		//かみつきが前へ届く長さ。
 	const float ATTACK_WIDTH = 40.0f;		//かみつきが届く横の幅。
-	const int SNAKE_ATTACK_DAMAGE = 8;
+	const int SNAKE_ATTACK_DAMAGE = 7;
 	const float CHASE_DISTANCE = 200.0f;
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
