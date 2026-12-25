@@ -3,7 +3,7 @@
 #include "player.h"
 #include "Nest.h"
 #include "Stage.h"
-#include"EffectType.h"
+#include "EffectType.h"
 #include "SoundType.h"
 namespace
 {
