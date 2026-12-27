@@ -114,7 +114,7 @@ Player::Player()
 	modelRender.Init("Assets/modelData/Squirrel.tkm", animationClips, enAnimationClip_Num, enModelUpAxisY);
 	
 	//キャラコンを初期化する。
-	characterController.Init(6.0f,8.0f, position);
+	characterController.Init(6.0f,8.0f, m_position);
 	m_ammo = MAX_AMMO;
 	m_hp = MAX_HP;
 }
@@ -228,7 +228,7 @@ void Player::Move()
 	if (characterController.IsOnGround())
 	{
 		Vector3 groundHit;
-		if (!PhysicsWorld::GetInstance()->RayTest(position + Vector3::Up, position - Vector3::Up * GROUND_SNAP_CHECK, groundHit))
+		if (!PhysicsWorld::GetInstance()->RayTest(m_position + Vector3::Up, m_position - Vector3::Up * GROUND_SNAP_CHECK, groundHit))
 		{
 			moveSpeed.y = CLIMB_AIR_SPEED;
 		}
@@ -236,11 +236,11 @@ void Player::Move()
 	
 
 	// キャラクターを移動させる
-	position = characterController.Execute(moveSpeed, DELTA_TIME);
+	m_position = characterController.Execute(moveSpeed, DELTA_TIME);
 
 	// モデルの表示位置を更新する
 	modelRender.SetPosition(
-		position + Vector3(0.0f, MODEL_FOOT_OFFSET, 0.0f)
+		m_position + Vector3(0.0f, MODEL_FOOT_OFFSET, 0.0f)
 	);
 }
 void Player::Jump()
@@ -443,7 +443,7 @@ void Player::Fire()
 	Vector3 front = cameraForward;
 	front.y = 0.0f;
 	front.Normalize();
-	Vector3 firePosition = position + Vector3(0.0f, MOUTH_HEIGHT, 0.0f) + front * MOUTH_FORWARD;
+	Vector3 firePosition = m_position + Vector3(0.0f, MOUTH_HEIGHT, 0.0f) + front * MOUTH_FORWARD;
 	//照準が指している点を探して、口からそこへ向けて撃つ。
 	//カメラは肩越しで横にずれているので、カメラの向きのまま撃つと照準から外れる。
 	Vector3 cameraPosition = g_camera3D->GetPosition();
@@ -563,7 +563,7 @@ void Player::Damage(int damage)
 	m_invincibleTimer = INVINCIBLE_TIME;
 	PlaySE(EnSoundType::PlayerDamage);
 	//当たったことが分かるように、火花を出す。
-	PlayEffect(EnEffectType::HitSpark, position + Vector3::Up * HIT_SPARK_HEIGHT, HIT_SPARK_RADIUS);
+	PlayEffect(EnEffectType::HitSpark, m_position + Vector3::Up * HIT_SPARK_HEIGHT, HIT_SPARK_RADIUS);
 	if (m_hp <= 0)
 	{
 		m_hp = 0;
@@ -582,7 +582,7 @@ bool Player::FindWall(const Vector3& forward, Vector3& wallNormal)
 	Vector3 right;
 	right.Cross(Vector3::Up, forward);
 	//レイの始点。体の真ん中から飛ばす。前に出すと、壁にくっついたときに始点が壁の中に入って当たらなくなる。
-	Vector3 rayStart = position + Vector3::Up * WALL_RAY_HEIGHT;
+	Vector3 rayStart = m_position + Vector3::Up * WALL_RAY_HEIGHT;
 	//左のレイ。始点を左にずらして前に伸ばす。
 	Vector3 leftStart = rayStart - right * WALL_RAYS_SIDE;
 	Vector3 leftEnd = leftStart + forward * WALL_CHECK_DISTANCE;
@@ -600,7 +600,7 @@ bool Player::FindWall(const Vector3& forward, Vector3& wallNormal)
 		return false;
 	}
 	//当たった2点の真ん中までの距離を、壁までの距離として覚えておく。
-	Vector3 toHit = (leftHit + rightHit) * 0.5f - position;
+	Vector3 toHit = (leftHit + rightHit) * 0.5f - m_position;
 	toHit.y = 0.0f;
 	m_wallDistance = toHit.Dot(forward);
 	//当たった2点を結ぶと壁に沿った向きになる。
@@ -626,8 +626,8 @@ void Player::PushOutFromWall()
 	{
 		return;
 	}
-	Vector3 center = position + Vector3::Up * WALL_RAY_HEIGHT;
-	Vector3 pushed = position;
+	Vector3 center = m_position + Vector3::Up * WALL_RAY_HEIGHT;
+	Vector3 pushed = m_position;
 	for (int i = 0; i < PUSH_OUT_DIRECTIONS; i++)
 	{
 		float angle = Math::PI * 2.0f * i / PUSH_OUT_DIRECTIONS;
@@ -639,9 +639,9 @@ void Player::PushOutFromWall()
 			pushed -= direction * (PUSH_OUT_DISTANCE - toHit.Length());
 		}
 	}
-	position = pushed;
-	characterController.SetPosition(position);
-	modelRender.SetPosition(position + Vector3::Up * MODEL_FOOT_OFFSET);
+	m_position = pushed;
+	characterController.SetPosition(m_position);
+	modelRender.SetPosition(m_position + Vector3::Up * MODEL_FOOT_OFFSET);
 }
 //登り中の移動。壁を探し直して、見つからなければ登り終わる。
 void Player::Climb()
@@ -683,21 +683,21 @@ void Player::Climb()
 	//横の移動だけキャラコンに任せる。上下をキャラコンで動かすと、幹のでこぼこに「乗った」と判定されて止まってしまう。
 	moveSpeed = side * stickL.x * CLIMB_SPEED + toWall * ((m_wallDistance - WALL_KEEP_DISTANCE) * WALL_KEEP_POWER);
 	moveSpeed.y = CLIMB_AIR_SPEED;
-	position = characterController.Execute(moveSpeed, DELTA_TIME);
+	m_position = characterController.Execute(moveSpeed, DELTA_TIME);
 	//上下は自分で動かす。
-	position.y += stickL.y * CLIMB_SPEED * DELTA_TIME;
-	characterController.SetPosition(position);
+	m_position.y += stickL.y * CLIMB_SPEED * DELTA_TIME;
+	characterController.SetPosition(m_position);
 	//モデルの表示位置を更新する。体の真ん中の高さで、足が壁に付くように離す。
-	modelRender.SetPosition(position + Vector3::Up * WALL_RAY_HEIGHT + m_wallNormal * MODEL_WALL_OFFSET);
+	modelRender.SetPosition(m_position + Vector3::Up * WALL_RAY_HEIGHT + m_wallNormal * MODEL_WALL_OFFSET);
 	//下りていて足元に地面があったら、登り終わる。頭を下にして下りてきたので、壁と反対の方を向かせる。
 	if (stickL.y < 0.0f)
 	{
-		Vector3 groundCheckEnd = position - Vector3::Up * CLIMB_GROUND_CHECK;
+		Vector3 groundCheckEnd = m_position - Vector3::Up * CLIMB_GROUND_CHECK;
 		Vector3 groundHit;
-		if (PhysicsWorld::GetInstance()->RayTest(position + Vector3::Up, groundCheckEnd, groundHit))
+		if (PhysicsWorld::GetInstance()->RayTest(m_position + Vector3::Up, groundCheckEnd, groundHit))
 		{
-			position.y = groundHit.y;
-			characterController.SetPosition(position);
+			m_position.y = groundHit.y;
+			characterController.SetPosition(m_position);
 			moveSpeed = Vector3::Zero;
 			m_isClimbing = false;
 			rotation.SetRotationYFromDirectionXZ(m_wallNormal);
@@ -750,7 +750,7 @@ void Player::UpdateDistanceMap()
 	GridMap& gridMap = m_stage->GetGridMap();
 	int x, z;
 	//地図の外にいるときは作らない。
-	if (!gridMap.ToCell(position, x, z))
+	if (!gridMap.ToCell(m_position, x, z))
 	{
 		return;
 	}
@@ -759,14 +759,14 @@ void Player::UpdateDistanceMap()
 	{
 		return;
 	}
-	gridMap.BuildDistanceMap(EnDistanceMap::Player, position, PLAYER_GOAL_RADIUS);
+	gridMap.BuildDistanceMap(EnDistanceMap::Player, m_position, PLAYER_GOAL_RADIUS);
 	m_lastCellX = x;
 	m_lastCellZ = z;
 }
 bool Player::IsClimbableAhead(const Vector3& moveDir)
 {
 	//少し前の位置が、地図で「登れる」マスかを調べる。
-	Vector3 checkPosition = position + moveDir * CLIMB_CHECK_DISTANCE;
+	Vector3 checkPosition = m_position + moveDir * CLIMB_CHECK_DISTANCE;
 	return m_stage->GetGridMap().GetCellType(checkPosition) == EnCellType::Climbable;
 }
 void Player::SetStop(bool isStop)
@@ -789,6 +789,14 @@ bool Player::IsDancing() const
 {
 	return m_isDancing;
 }
+const Vector3& Player::GetPosition() const
+{
+	return m_position;
+}
+bool Player::IsStop() const
+{
+	return m_isStop;
+}
 void Player::UpdateDance()
 {
 	//地面にいなければ、重力で落とす。地面にいれば、その場から動かさない。
@@ -800,17 +808,17 @@ void Player::UpdateDance()
 	{
 		moveSpeed.y -= GRAVITY * DELTA_TIME;
 	}
-	position = characterController.Execute(moveSpeed, DELTA_TIME);
+	m_position = characterController.Execute(moveSpeed, DELTA_TIME);
 	//木の幹の横を落ちるときに、幹の中へ入らないようにする。
 	PushOutFromWall();
 
 	//カメラの方を向く。一瞬で向くと不自然なので、少しずつ回す。
-	Vector3 toCamera = g_camera3D->GetPosition() - position;
+	Vector3 toCamera = g_camera3D->GetPosition() - m_position;
 	toCamera.y = 0.0f;
 	Quaternion targetRotation;
 	targetRotation.SetRotationYFromDirectionXZ(toCamera);
 	rotation.Slerp(DANCE_TURN_RATE, rotation, targetRotation);
 
-	modelRender.SetPosition(position + Vector3::Up * MODEL_FOOT_OFFSET);
+	modelRender.SetPosition(m_position + Vector3::Up * MODEL_FOOT_OFFSET);
 	modelRender.SetRotation(rotation);
 }

@@ -215,7 +215,7 @@ void Bear::UpdateStagger()
 	}
 	//撃たれたら、巣へ歩くのをやめてリスを追う。巣の近くでは、巣をねらい続ける。
 	//遠すぎるリスや木の上のリスは追えないので、そのまま歩く。追おうとすると、撃たれるたびに足が止まる。
-	float height = fabsf(m_player->position.y - m_position.y);
+	float height = fabsf(m_player->GetPosition().y - m_position.y);
 	bool canChase = GetDistanceToPlayer() <= GIVE_UP_DISTANCE && height <= ATTACK_HEIGHT;
 	if (m_bearState == EnBearState::Walk && GetDistanceToNest() > NEST_PRIORITY_DISTANCE && canChase)
 	{
@@ -273,7 +273,7 @@ void Bear::UpdateWalk()
 	}
 	//近くて、攻撃が届く高さにいるリスを追う。
 	//巣の近くでは追わない。UpdateChase が巣の近くで Walk にもどすので、追うと行ったり来たりして動けなくなる。
-	float height = fabsf(m_player->position.y - m_position.y);
+	float height = fabsf(m_player->GetPosition().y - m_position.y);
 	if (nestDistance > NEST_PRIORITY_DISTANCE && GetDistanceToPlayer() <= NOTICE_DISTANCE && height <= ATTACK_HEIGHT)
 	{
 		ChangeBearState(EnBearState::Chase);
@@ -293,7 +293,7 @@ void Bear::UpdateChase()
 		return;
 	}
 	//リスが遠くなったか、木の上など届かない高さに逃げたら、巣へもどる。
-	float height = fabsf(m_player->position.y - m_position.y);
+	float height = fabsf(m_player->GetPosition().y - m_position.y);
 	if (GetDistanceToPlayer() > GIVE_UP_DISTANCE || height > ATTACK_HEIGHT)
 	{
 		ChangeBearState(EnBearState::Walk);
@@ -307,13 +307,13 @@ void Bear::UpdateChase()
 		ShowWarningEffect();
 		return;
 	}
-	MoveTo(m_player->position, CHASE_SPEED);
+	MoveTo(m_player->GetPosition(), CHASE_SPEED);
 }
 
 void Bear::UpdateWarning()
 {
 	//予告の間は、リスの方を向き続ける。
-	TurnTo(m_player->position);
+	TurnTo(m_player->GetPosition());
 	//四角もクマの向きに合わせて回す。エフェクトは終わると自分で消えるので、毎回探して、あるときだけ回す。
 	EffectEmitter* effect = FindGO<EffectEmitter>(WARNING_EFFECT_NAME);
 	if (effect != nullptr)
@@ -435,7 +435,7 @@ void Bear::MoveTo(const Vector3& target, float speed)
 void Bear::HitAttack()
 {
 	//木の上など、高い所のリスには届かない。
-	if (fabsf(m_player->position.y - m_position.y) > ATTACK_HEIGHT)
+	if (fabsf(m_player->GetPosition().y - m_position.y) > ATTACK_HEIGHT)
 	{
 		return;
 	}
@@ -449,7 +449,7 @@ void Bear::HitAttack()
 		return;
 	}
 	//ひっかきは、前の四角の中なら当たる。
-	if (IsInFrontBox(m_player->position, SWIPE_WIDTH, SWIPE_RANGE))
+	if (IsInFrontBox(m_player->GetPosition(), SWIPE_WIDTH, SWIPE_RANGE))
 	{
 		m_player->Damage(SWIPE_DAMAGE);
 	}
@@ -505,7 +505,7 @@ Bear::EnBearAnimation Bear::GetBearAnimation() const
 
 float Bear::GetDistanceToPlayer() const
 {
-	Vector3 toPlayer = m_player->position - m_position;
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0.0f;
 	return toPlayer.Length();
 }

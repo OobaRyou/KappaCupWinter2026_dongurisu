@@ -250,7 +250,7 @@ void GameUI::Update()
 bool GameUI::IsBossAppearing() const
 {
 	//ボスの登場中だけ、Game がリスの操作を止めている。
-	return m_player != nullptr && m_player->m_isStop;
+	return m_player != nullptr && m_player->IsStop();
 }
 void GameUI::UpdateFocusLine()
 {

@@ -68,7 +68,7 @@ void Snake:: Attack()
 		return;						
 	}
 	//前の四角の中にリスがいれば、噛む。横や後ろへ逃げればよけられる。
-	if (IsInFrontBox(m_player->position, ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight())
+	if (IsInFrontBox(m_player->GetPosition(), ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight())
 	{
 		m_player->Damage(SNAKE_ATTACK_DAMAGE);
 	}
@@ -94,7 +94,7 @@ void Snake::Move()
 	if (m_isTargetPlayer)
 	{
 		//遠いときか、間に木や岩があるときは、地図を見て進む。
-		if (GetDistanceToPlayer() > PLAYER_DIRECT_DISTANCE|| !m_stage->GetGridMap().IsLineOpen(m_position, m_player->position, PLAYER_IGNORE_RADIUS))
+		if (GetDistanceToPlayer() > PLAYER_DIRECT_DISTANCE|| !m_stage->GetGridMap().IsLineOpen(m_position, m_player->GetPosition(), PLAYER_IGNORE_RADIUS))
 		{
 			//リスから遠いうちは、地図を見て、木や岩をよけた次のマスを目指す。
 			targetPosition = m_stage->GetGridMap().GetNextPosition(EnDistanceMap::Player, m_position);
@@ -103,7 +103,7 @@ void Snake::Move()
 		else
 		{
 			//近くまで来たら、リスそのものを目指して噛む。
-			targetPosition = m_player->position;
+			targetPosition = m_player->GetPosition();
 			stopDistance = STOP_DISTANCE;
 		}
 	}
@@ -156,7 +156,7 @@ bool Snake::CanAttack()
 		return GetDistanceToNest() <= NEST_ATTACK_RANGE;
 	}
 	//前の四角の中にリスがいれば、攻撃を始めてよい。
-	return IsInFrontBox(m_player->position, ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight();
+	return IsInFrontBox(m_player->GetPosition(), ATTACK_WIDTH, ATTACK_RANGE) && IsPlayerInReachHeight();
 }
 void Snake::OnAttackStart()
 {
@@ -168,7 +168,7 @@ void Snake::OnAttackStart()
 }
 float Snake::GetDistanceToPlayer()
 {
-	Vector3 toPlayer = m_player->position - m_position;
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0.0f;
 	return toPlayer.Length();
 }
@@ -181,7 +181,7 @@ float Snake::GetDistanceToNest()
 void Snake::UpdateTarget()
 {
 	//リスまでの距離を高さを含めて求める
-	Vector3 toPlayer = m_player->position - m_position;
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	float distance = toPlayer.Length();
 	//リスとの高さの差。上でも下でも同じに扱うので、fabsfでマイナスをとる。
 	float height = fabsf(toPlayer.y);
@@ -199,7 +199,7 @@ void Snake::UpdateTarget()
 bool Snake::IsPlayerInReachHeight()
 {
 	//ヘビとリスの高さの差。リスが上でも下でも同じに扱うので、fabsfでマイナスをとる。
-	float height = fabsf(m_player->position.y - m_position.y);
+	float height = fabsf(m_player->GetPosition().y - m_position.y);
 	return height <= ATTACK_HEIGHT;
 }
 float Snake::GetDistanceToBody(const Vector3& point) const

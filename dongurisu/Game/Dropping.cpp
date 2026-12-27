@@ -44,7 +44,7 @@ void Dropping::Update()
 	// リスに当たったらダメージを与える。
 	if (m_player != nullptr)
 	{
-		Vector3 toPlayer = (m_player->position + Vector3::Up * 10.0f) - m_position;
+		Vector3 toPlayer = (m_player->GetPosition() + Vector3::Up * 10.0f) - m_position;
 
 		if (toPlayer.Length() <= HIT_RANGE)
 		{

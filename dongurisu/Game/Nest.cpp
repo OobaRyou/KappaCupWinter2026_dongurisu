@@ -40,7 +40,7 @@ bool Nest::Start()
 }
 void Nest::Update()
 {
-	Vector3 toPlayer = m_player->position - m_position;	//\木からリスへの向き。
+	Vector3 toPlayer = m_player->GetPosition() - m_position;	//\木からリスへの向き。
 	toPlayer.y = 0;
 	float distance = toPlayer.Length();
 	if (distance <= REFILL_RANGE)

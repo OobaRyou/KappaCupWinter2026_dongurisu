@@ -136,7 +136,7 @@ void Crow::UpdateCircling()
 		m_dropTimer = 0.0f;
 
 		// 発射する瞬間のプレイヤーの位置を取得。
-		Vector3 targetPosition = m_player->position + Vector3::Up * 10.0f;
+		Vector3 targetPosition = m_player->GetPosition() + Vector3::Up * 10.0f;
 
 		// カラスから目標位置への方向を計算。
 		Vector3 dropDirection = targetPosition - m_position;
@@ -163,7 +163,7 @@ void Crow::UpdateCircling()
 void Crow::UpdateWarning()
 {
 	//リスへの横の向き。
-	Vector3 toPlayer = m_player->position - m_position;
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0.0f;
 	if (toPlayer.Length() > 0.0f)
 	{
@@ -180,9 +180,9 @@ void Crow::UpdateWarning()
 	{
 		//予告が始まったときに1回だけ鳴いて、急降下が来ることを音でも知らせる。
 		PlaySE(EnSoundType::CrowCry);
-		m_diveEffect = PlayBoxEffect(EnEffectType::DangerDive, m_player->position, m_rotation, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH);
+		m_diveEffect = PlayBoxEffect(EnEffectType::DangerDive, m_player->GetPosition(), m_rotation, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH);
 	}
-	m_diveEffect->SetPosition(GetDiveBoxStart(m_player->position, toPlayer) + Vector3::Up * EFFECT_HEIGHT);
+	m_diveEffect->SetPosition(GetDiveBoxStart(m_player->GetPosition(), toPlayer) + Vector3::Up * EFFECT_HEIGHT);
 	m_diveEffect->SetRotation(m_rotation);
 
 	if (m_stateTimer >= WARNING_TIME)
@@ -218,8 +218,8 @@ void Crow::UpdateDiving()
 	{
 		m_isDiveHit = true;
 		StopDiveEffect();
-		float height = fabsf(m_player->position.y - m_position.y);
-		if (IsInBox(GetDiveBoxStart(m_diveTarget, m_diveDirection), m_player->position, DIVE_HIT_WIDTH, DIVE_HIT_LENGTH) && height <= DIVE_HIT_HEIGHT)
+		float height = fabsf(m_player->GetPosition().y - m_position.y);
+		if (IsInBox(GetDiveBoxStart(m_diveTarget, m_diveDirection), m_player->GetPosition(), DIVE_HIT_WIDTH, DIVE_HIT_LENGTH) && height <= DIVE_HIT_HEIGHT)
 		{
 			m_player->Damage(DIVE_DAMAGE);
 		}
@@ -307,7 +307,7 @@ void Crow::ChangeCrowState(EnCrowState state)
 void Crow::StartDive()
 {
 	//今のリスの位置を、通り抜ける目標にする。このあとリスが動いても追いかけない。
-	m_diveTarget = m_player->position;
+	m_diveTarget = m_player->GetPosition();
 	Vector3 toTarget = m_diveTarget - m_position;
 	toTarget.y = 0.0f;
 	m_diveStartDistance = toTarget.Length();

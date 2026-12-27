@@ -19,7 +19,7 @@ bool AcornItem::Start()
 }
 void AcornItem::Update()
 {
-	Vector3 toPlayer = m_player->position - m_position;
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	float distance = toPlayer.Length();
 	if (distance <= PICKUP_RANGE)
 	{

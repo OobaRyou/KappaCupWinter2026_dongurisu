@@ -145,7 +145,7 @@ void Game::CheckGameEnd()
 		{
 			//ほえ終わったら、リスを動けるようにして、ヘビも出す。
 			//リスが止まっているのは登場中だけなので、ここを通るのは1回だけ。
-			if (player->m_isStop && !m_bear->IsAppearing())
+			if (player->IsStop() && !m_bear->IsAppearing())
 			{
 				player->SetStop(false);
 				SpawnBossSnakes();
