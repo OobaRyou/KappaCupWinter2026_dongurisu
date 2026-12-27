@@ -59,7 +59,33 @@ private:
 		enAnimationClip_dance,		//クマに勝ったときのダンス。
 		enAnimationClip_Num,
 	};
+	/** リスの状態。 */
+	enum class EnPlayerState : int
+	{
+		Normal,	//地面と空中を動く（待機・歩き・走り・ジャンプ）。
+		Climb,	//木に張りついて登る。
+		Stop,	//操作できない（ボスの登場中）。
+		Dance,	//勝ってダンスしている。
+		Dead,	//倒れた。
+		Lose,	//巣が壊れて負けた。
+	};
 
+	/** 状態を変える。 */
+	void ChangeState(EnPlayerState state);
+	/** 地面と空中を動く状態の処理。 */
+	void UpdateNormal();
+	/** 木に張りついて登る状態の処理。 */
+	void UpdateClimb();
+	/** 動く前に毎フレームする処理（入力・回復・無敵時間）。 */
+	void UpdateBeforeMove();
+	/** 動いた後に毎フレームする処理（ヘビ用の地図・弾の発射）。 */
+	void UpdateAfterMove();
+	/** 今の状態で再生するアニメーションを決める。 */
+	EnAnimationClip GetAnimationClip();
+	/** 地面と空中を動く状態のアニメーションを決める。 */
+	EnAnimationClip GetNormalAnimationClip();
+	/** 登っている状態のアニメーションを決める。 */
+	EnAnimationClip GetClimbAnimationClip();
 	/** 移動処理。 */
 	void Move();
 	/** ジャンプの処理 */
@@ -107,12 +133,11 @@ private:
 	int m_hp = 0;														//体力
 	float m_invincibleTimer = 0.0f;										//被弾後の無敵時間
 	int m_blinkCount = 0;												//点滅用のフレーム数
-	bool m_isClimbing = false;											//壁に張りついているか。
 	Vector3 m_wallNormal;												//張りついている壁の向き(壁からリスの方へ向かう向き)。
 	float m_wallDistance = 0.0f;										//壁までの距離。
 	float m_climbHeadAngle = 0.0f;										//壁の上での頭の向き(0度で上、90度で右、180度で下)。
-	bool m_isStop = false;												//操作を止めているか。
-	bool m_isDancing = false;											//勝ってダンスしているか。
+	EnPlayerState m_state = EnPlayerState::Normal;						//今の状態。
+	EnPlayerState m_stateBeforeStop = EnPlayerState::Normal;			//止まる前の状態（止まるのが終わったらこれに戻す）。
 	Nest* m_nest=nullptr;
 	Stage* m_stage = nullptr;	//地図を持っているステージ。
 	BulletPool* m_bulletPool = nullptr;

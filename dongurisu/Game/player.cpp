@@ -76,8 +76,9 @@ namespace {
 	const float GUN_SPEED = 0.7f;
 	//リスまでの距離の地図で、ゴールを0にする半径。1マスの対角線の半分（35）より大きくして、必ず１マスは入るようにする。
 	const float PLAYER_GOAL_RADIUS = 40.0f;
-	const float CLIMB_CHECK_DISTANCE = 35.0f;	//登れるかを地図で調べる位置の、前への距離。
-	const float DANCE_TURN_RATE = 0.1f;			//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
+	const float CLIMB_CHECK_DISTANCE = 35.0f;		//登れるかを地図で調べる位置の、前への距離。
+	const float DANCE_TURN_RATE = 0.1f;				//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
+	const float ANIMATION_INTERPOLATE_TIME = 0.2f;	//アニメーションを切り替えるときの補間時間（秒）。
 }
 bool Player::Start()
 {
@@ -124,70 +125,97 @@ Player::~Player()
 }
 void Player::Update()
 {
-	//勝ったあとは、操作を受け付けずにダンスだけする。
-	if (m_isDancing)
+	//倒れたら倒れる状態に、巣が壊れたら負けの状態にする。勝ってダンスしているときは変えない。
+	if (m_state != EnPlayerState::Dance && m_state != EnPlayerState::Dead)
 	{
-		UpdateDance();
-		PlayAnimation();
-		modelRender.Update();
-		return;
+		if (IsDead())
+		{
+			ChangeState(EnPlayerState::Dead);
+		}
+		else if (m_nest->IsBroken() && m_state != EnPlayerState::Lose)
+		{
+			ChangeState(EnPlayerState::Lose);
+		}
 	}
-	if (IsDead()||m_nest->IsBroken()||m_isStop)
-	{	//アニメーションの再生。
-		PlayAnimation();
 
-		//絵描きさんの更新処理。
-		modelRender.Update();
-		return;
+	//状態ごとの処理。
+	switch (m_state)
+	{
+	case EnPlayerState::Normal:
+		UpdateNormal();
+		break;
+	case EnPlayerState::Climb:
+		UpdateClimb();
+		break;
+	case EnPlayerState::Dance:
+		UpdateDance();
+		break;
+	case EnPlayerState::Stop:
+	case EnPlayerState::Dead:
+	case EnPlayerState::Lose:
+		//操作を受け付けず、その場で止まっている。
+		break;
 	}
+
+	//アニメーションの再生。
+	PlayAnimation();
+	//絵描きさんの更新処理。
+	modelRender.Update();
+}
+void Player::ChangeState(EnPlayerState state)
+{
+	m_state = state;
+}
+void Player::UpdateNormal()
+{
+	UpdateBeforeMove();
+	//ジャンプ処理。上下の速さを決めてから移動させるので、Move より先に呼ぶ。
+	Jump();
+	//移動処理。
+	Move();
+	//落ちている間に壁へ入りこまないように押し出す。
+	PushOutFromWall();
+	//スティックを倒した向きに壁があったら張りつく。
+	Vector3 moveDir = moveSpeed;
+	moveDir.y = 0.0f;
+	if (moveDir.Length() > 0.001f)
+	{
+		moveDir.Normalize();
+		if (FindWall(moveDir, m_wallNormal) && IsClimbableAhead(moveDir))
+		{
+			ChangeState(EnPlayerState::Climb);
+			//張りついたときは頭を上にする。
+			m_climbHeadAngle = 0.0f;
+		}
+	}
+	//回転処理。
+	Rotation();
+	UpdateAfterMove();
+}
+void Player::UpdateClimb()
+{
+	UpdateBeforeMove();
+	//登り中の移動。登り終わったら、中で地上の状態にもどす。
+	Climb();
+	UpdateAfterMove();
+}
+void Player::UpdateBeforeMove()
+{
 	//入力を読む。移動やジャンプより先に呼ぶ。
 	m_input.Update();
 	//回復。
 	Heal();
 	//無敵時間を減らす。0より下は「無敵ではない」と同じ扱いなので、そのままでよい。
 	m_invincibleTimer -= DELTA_TIME;
-	//
+	//点滅用に、フレームを数える。
 	m_blinkCount += 1;
-	if (m_isClimbing)
-	{
-		Climb();
-	}
-	else
-	{
-		//ジャンプ処理。上下の速さを決めてから移動させるので、Move より先に呼ぶ。
-		Jump();
-		//移動処理。
-		Move();
-		//落ちている間に壁へ入りこまないように押し出す。
-		PushOutFromWall();
-		//スティックを倒した向きに壁があったら張りつく。
-		Vector3 moveDir = moveSpeed;
-		moveDir.y = 0.0f;
-		if (moveDir.Length() > 0.001f)
-		{
-			moveDir.Normalize();
-			if (FindWall(moveDir, m_wallNormal) && IsClimbableAhead(moveDir))
-			{
-				m_isClimbing = true;
-				//張りついたときは頭を上にする。
-				m_climbHeadAngle = 0.0f;
-			}
-		}
-		//回転処理。
-		Rotation();
-		
-	}
-
+}
+void Player::UpdateAfterMove()
+{
+	//ヘビが追いかけるための、リスまでの距離の地図を作り直す。
 	UpdateDistanceMap();
-	//弾発射
+	//弾発射。
 	Fire();
-
-	//アニメーションの再生。
-	PlayAnimation();
-	
-
-	//絵描きさんの更新処理。
-	modelRender.Update();
 }
 void Player::Move()
 {
@@ -287,54 +315,69 @@ void Player::Rotation()
 }
 void Player::PlayAnimation()
 {
-
 	int animNo = previewAnimation;
-	if (animNo == -1) {
-		if (IsDead() == true)
-		{
-			animNo = enAnimationClip_dying;
-		}
-		else if(m_nest->IsBroken())
-		{
-			animNo = enAnimationClip_idle;
-		}
-		//ダンス中でも、まだ地面に着いていなければ、下のジャンプのアニメにする。
-		else if (m_isDancing && characterController.IsOnGround())
-		{
-			animNo = enAnimationClip_dance;
-		}
-		else if (m_isClimbing)
-		{
-			//登り専用のアニメは作らず、走るアニメで代用する。止まったら手足を壁に付けた姿勢にする。
-			if (fabsf(g_pad[0]->GetLStickXF()) >= 0.001f || fabsf(g_pad[0]->GetLStickYF()) >= 0.001f)
-			{
-				animNo = enAnimationClip_run;
-			}
-			else
-			{
-				animNo = enAnimationClip_climbStop;
-			}
-		}
-		//自動：空中ならjump、移動していたらrun、止まっていたらidle。
-		else if (!characterController.IsOnGround())
-		{
-			animNo = enAnimationClip_jump;
-		}
-		else if (fabsf(moveSpeed.x) >= 0.001f || fabsf(moveSpeed.z) >= 0.001f) {
-			//移動中：ダッシュならrun、歩きならwalk。
-			if (m_input.IsDash()) {
-				animNo = enAnimationClip_run;
-			}
-			else {
-				animNo = enAnimationClip_walk;
-			}
-		}
-		else {
-
-			animNo = enAnimationClip_idle;
-		}
+	if (animNo == -1)
+	{
+		animNo = GetAnimationClip();
 	}
-	modelRender.PlayAnimation(animNo, 0.2f);
+	modelRender.PlayAnimation(animNo, ANIMATION_INTERPOLATE_TIME);
+}
+Player::EnAnimationClip Player::GetAnimationClip()
+{
+	switch (m_state)
+	{
+	case EnPlayerState::Dead:
+		return enAnimationClip_dying;
+	case EnPlayerState::Lose:
+		return enAnimationClip_idle;
+	case EnPlayerState::Dance:
+		//まだ地面に着いていなければ、落ちている間はジャンプのアニメにする。
+		if (characterController.IsOnGround())
+		{
+			return enAnimationClip_dance;
+		}
+		return enAnimationClip_jump;
+	case EnPlayerState::Climb:
+		return GetClimbAnimationClip();
+	case EnPlayerState::Stop:
+		//止まる前に木に登っていたら、登っているときの姿勢のままにする。
+		if (m_stateBeforeStop == EnPlayerState::Climb)
+		{
+			return GetClimbAnimationClip();
+		}
+		return GetNormalAnimationClip();
+	case EnPlayerState::Normal:
+	default:
+		return GetNormalAnimationClip();
+	}
+}
+Player::EnAnimationClip Player::GetNormalAnimationClip()
+{
+	//空中ならjump。
+	if (!characterController.IsOnGround())
+	{
+		return enAnimationClip_jump;
+	}
+	//移動中：ダッシュならrun、歩きならwalk。
+	if (fabsf(moveSpeed.x) >= 0.001f || fabsf(moveSpeed.z) >= 0.001f)
+	{
+		if (m_input.IsDash())
+		{
+			return enAnimationClip_run;
+		}
+		return enAnimationClip_walk;
+	}
+	//止まっていたらidle。
+	return enAnimationClip_idle;
+}
+Player::EnAnimationClip Player::GetClimbAnimationClip()
+{
+	//登り専用のアニメは作らず、走るアニメで代用する。止まったら手足を壁に付けた姿勢にする。
+	if (fabsf(g_pad[0]->GetLStickXF()) >= 0.001f || fabsf(g_pad[0]->GetLStickYF()) >= 0.001f)
+	{
+		return enAnimationClip_run;
+	}
+	return enAnimationClip_climbStop;
 }
 
 //描画処理。
@@ -653,7 +696,7 @@ void Player::Climb()
 	//壁がなければ登りきったので、上に跳ねて地上の動きに戻す。
 	if (!FindWall(toWall, newNormal))
 	{
-		m_isClimbing = false;
+		ChangeState(EnPlayerState::Normal);
 		moveSpeed.y = JUMP_SPEED;
 		PlaySE(EnSoundType::Jump);
 		rotation.SetRotationYFromDirectionXZ(toWall);
@@ -665,7 +708,7 @@ void Player::Climb()
 	{
 		moveSpeed.y = JUMP_SPEED;
 		PlaySE(EnSoundType::Jump);
-		m_isClimbing = false;
+		ChangeState(EnPlayerState::Normal);
 		rotation.SetRotationYFromDirectionXZ(toWall);
 		modelRender.SetRotation(rotation);
 		return;
@@ -699,7 +742,7 @@ void Player::Climb()
 			m_position.y = groundHit.y;
 			characterController.SetPosition(m_position);
 			moveSpeed = Vector3::Zero;
-			m_isClimbing = false;
+			ChangeState(EnPlayerState::Normal);
 			rotation.SetRotationYFromDirectionXZ(m_wallNormal);
 			modelRender.SetRotation(rotation);
 			return;
@@ -771,23 +814,34 @@ bool Player::IsClimbableAhead(const Vector3& moveDir)
 }
 void Player::SetStop(bool isStop)
 {
-	m_isStop = isStop;
+	if (isStop)
+	{
+		//動ける状態のときだけ止める。止まる前の状態（地上か木の上か）を覚えておき、動けるようになったらもどす。
+		if (m_state == EnPlayerState::Normal || m_state == EnPlayerState::Climb)
+		{
+			m_stateBeforeStop = m_state;
+			ChangeState(EnPlayerState::Stop);
+		}
+	}
+	else if (m_state == EnPlayerState::Stop)
+	{
+		ChangeState(m_stateBeforeStop);
+	}
 	//止まっている間に走るアニメが流れないように、横の速さを0にする。
 	moveSpeed.x = 0.0f;
 	moveSpeed.z = 0.0f;
 }
 void Player::StartDance()
 {
-	m_isDancing = true;
-	//木に登っている途中なら、手をはなす。
-	m_isClimbing = false;
+	//木に登っている途中でも、ダンスの状態にすれば手をはなす。
+	ChangeState(EnPlayerState::Dance);
 	moveSpeed = Vector3::Zero;
 	//ダメージの点滅の途中で始まると、リスが消えたままになることがあるので、点滅を終わらせる。
 	m_invincibleTimer = 0.0f;
 }
 bool Player::IsDancing() const
 {
-	return m_isDancing;
+	return m_state == EnPlayerState::Dance;
 }
 const Vector3& Player::GetPosition() const
 {
@@ -795,7 +849,7 @@ const Vector3& Player::GetPosition() const
 }
 bool Player::IsStop() const
 {
-	return m_isStop;
+	return m_state == EnPlayerState::Stop;
 }
 void Player::UpdateDance()
 {
