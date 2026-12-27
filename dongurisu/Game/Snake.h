@@ -7,6 +7,8 @@ class Snake:public Enemy
 {
 public:
 	Snake();
+	/** 弾が当たったかを調べるための、体までの距離。体は足元から頭まで縦に立っているので、その縦の線までの距離を返す。 */
+	float GetDistanceToBody(const Vector3& point) const override;
 protected:
 	const char* GetModelFilePath()override;
 	const char* GetAnimationFilePath(EnState state)override;

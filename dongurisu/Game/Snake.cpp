@@ -18,6 +18,7 @@ namespace
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
 	const float PLAYER_DIRECT_DISTANCE = 80.0f;	//リスがこれより近ければ地図を使わずまっすぐ行く。
+	const float HIT_BODY_HEIGHT = 40.0f;		//弾の当たりの縦の線の長さ（足元から）。起こした頭の高さ（約45）に合わせる。
 	const float ATTACK_HEIGHT = 20.0f;			//攻撃の高さ。
 	const float CHACE_HEIGHT = 60.0f;			//リスとの差がこれより大きければ木を攻撃する。
 	const float PLAYER_IGNORE_RADIUS = 40.0f;	//まっすぐ行けるか調べるとき、リスの周りのこの中は調べない。
@@ -205,4 +206,21 @@ bool Snake::IsPlayerInReachHeight()
 	//ヘビとリスの高さの差。リスが上でも下でも同じに扱うので、fabsfでマイナスをとる。
 	float height = fabsf(m_player->position.y - m_position.y);
 	return height <= ATTACK_HEIGHT;
+}
+float Snake::GetDistanceToBody(const Vector3& point) const
+{
+	//体は、足元から頭まで縦に立っている。その縦の線の上で、point に一番近い点を探す。
+	//縦の線なので、一番近いのは point と同じ高さの点。ただし線のはしより先へは行かない。
+	float height = point.y - m_position.y;
+	if (height > HIT_BODY_HEIGHT)
+	{
+		height = HIT_BODY_HEIGHT;
+	}
+	if (height < 0.0f)
+	{
+		height = 0.0f;
+	}
+	Vector3 nearest = m_position;
+	nearest.y += height;
+	return (point - nearest).Length();
 }
