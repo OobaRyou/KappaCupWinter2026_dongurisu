@@ -6,21 +6,21 @@
 #include "Enemy.h"
 namespace
 {
-	const float TARGET_HEIGHT = 40.0f;			//注視点の高さ（リスの足元から）。
-	const float SHOULDER_OFFSET = 0.0f;			//肩越しにするため、注視点と視点を右へずらす量。
-	const float CAMERA_ROTATE_SPEED = 1.3f;		//設定がふつうのときに、カメラが1フレームで回る角度（度）。
-	const float AIM_ASSIST_SPEED_RATE = 0.4f;	//照準の近くに敵がいるときの、カメラの回るはやさ。
-	const float AIM_ASSIST_RADIUS = 60.0f;		//照準の線からこの距離までの敵を照準の近くとする。
-	const float AIM_ASSIST_MAX_DISTANCE = 1200.0f;//これ以上奥の敵には遅くしない。
-	const float AIM_TARGET_HEIGHT = 10.0f;		//敵の足元から、体のまん中までの高さ。
-	const float BOSS_CAMERA_DISTANCE = 450.0f;	//クマからカメラまでの、前への距離。
-	const float BOSS_CAMERA_SIDE = 150.0f;		//カメラを横へずらす量。少しななめから映す。
-	const float BOSS_CAMERA_HEIGHT = 50.0f;		//カメラの高さ。低くして見上げると、大きく見える。
-	const float BOSS_TARGET_HEIGHT = 120.0f;	//クマの足元から、見る所までの高さ。
-	const float DANCE_CAMERA_DISTANCE = 60.0f;	//ダンス中の、リスからカメラまでの横の距離。
-	const float DANCE_CAMERA_HEIGHT = 8.0f;		//ダンス中の、注視点から見たカメラの高さ。
-	const float DANCE_TARGET_HEIGHT = 15.0f;	//ダンス中の注視点の高さ。リスの体のまん中くらい。
-	const float DANCE_CAMERA_RATE = 0.05f;		//1フレームで、目標までの残りの何割を近づけるか。
+	const float TARGET_HEIGHT = 40.0f;				//注視点の高さ（リスの足元から）。
+	const float SHOULDER_OFFSET = 0.0f;				//肩越しにするため、注視点と視点を右へずらす量。
+	const float CAMERA_ROTATE_SPEED = 1.3f;			//設定がふつうのときに、カメラが1フレームで回る角度（度）。
+	const float AIM_ASSIST_SPEED_RATE = 0.4f;		//照準の近くに敵がいるときの、カメラの回るはやさ。
+	const float AIM_ASSIST_RADIUS = 60.0f;			//照準の線からこの距離までの敵を照準の近くとする。
+	const float AIM_ASSIST_MAX_DISTANCE = 1200.0f;	//これ以上奥の敵には遅くしない。
+	const float AIM_TARGET_HEIGHT = 10.0f;			//敵の足元から、体のまん中までの高さ。
+	const float BOSS_CAMERA_DISTANCE = 450.0f;		//クマからカメラまでの、前への距離。
+	const float BOSS_CAMERA_SIDE = 150.0f;			//カメラを横へずらす量。少しななめから映す。
+	const float BOSS_CAMERA_HEIGHT = 50.0f;			//カメラの高さ。低くして見上げると、大きく見える。
+	const float BOSS_TARGET_HEIGHT = 120.0f;		//クマの足元から、見る所までの高さ。
+	const float DANCE_CAMERA_DISTANCE = 60.0f;		//ダンス中の、リスからカメラまでの横の距離。
+	const float DANCE_CAMERA_HEIGHT = 8.0f;			//ダンス中の、注視点から見たカメラの高さ。
+	const float DANCE_TARGET_HEIGHT = 15.0f;		//ダンス中の注視点の高さ。リスの体のまん中くらい。
+	const float DANCE_CAMERA_RATE = 0.05f;			//1フレームで、目標までの残りの何割を近づけるか。
 }
 
 GameCamera::GameCamera()

@@ -8,17 +8,18 @@
 #include "SoundType.h"
 namespace
 {
+	const int SNAKE_ATTACK_DAMAGE = 7;
+
 	const float SNAKE_SPEED = 40.0f;
 	const float STOP_DISTANCE = 40.0f;
-	const float ATTACK_RANGE = 50.0f;		//かみつきが前へ届く長さ。
-	const float ATTACK_WIDTH = 40.0f;		//かみつきが届く横の幅。
-	const int SNAKE_ATTACK_DAMAGE = 7;
+	const float ATTACK_RANGE = 50.0f;	//かみつきが前へ届く長さ。
+	const float ATTACK_WIDTH = 40.0f;	//かみつきが届く横の幅。
 	const float CHASE_DISTANCE = 200.0f;
 	const float NEST_STOP_DISTANCE = 150.0f;
 	const float NEST_ATTACK_RANGE = 160.0f;
-	const float PLAYER_DIRECT_DISTANCE = 80.0f;//リスがこれより近ければ地図を使わずまっすぐ行く。
-	const float ATTACK_HEIGHT = 20.0f;		//攻撃の高さ。
-	const float CHACE_HEIGHT = 60.0f;		//リスとの差がこれより大きければ木を攻撃する。
+	const float PLAYER_DIRECT_DISTANCE = 80.0f;	//リスがこれより近ければ地図を使わずまっすぐ行く。
+	const float ATTACK_HEIGHT = 20.0f;			//攻撃の高さ。
+	const float CHACE_HEIGHT = 60.0f;			//リスとの差がこれより大きければ木を攻撃する。
 	const float PLAYER_IGNORE_RADIUS = 40.0f;	//まっすぐ行けるか調べるとき、リスの周りのこの中は調べない。
 }
 Snake::Snake()

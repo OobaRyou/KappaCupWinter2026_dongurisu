@@ -4,8 +4,9 @@
 #include "SoundType.h"
 namespace
 {
-	const float PICKUP_RANGE = 30.0f;		//これより近づいたら拾う距離
-	const int ACORN_AMMO = 3;				//どんぐり１個で増える弾薬数
+	const int ACORN_AMMO = 3;	//どんぐり１個で増える弾薬数
+
+	const float PICKUP_RANGE = 30.0f;	//これより近づいたら拾う距離
 }
 bool AcornItem::Start()
 {

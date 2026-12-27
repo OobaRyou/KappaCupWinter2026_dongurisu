@@ -3,14 +3,6 @@
 #include "SoundType.h"
 namespace
 {
-	//図鑑のページの画像。出す順に並べる。
-	const char* PAGE_FILE_PATHS[] = {
-		"Assets/sprite/zukan_0.DDS",
-		"Assets/sprite/zukan_1.DDS",
-		"Assets/sprite/zukan_2.DDS",
-		"Assets/sprite/zukan_3.DDS",
-		"Assets/sprite/zukan_4.DDS",
-	};
 	const float PAGE_WIDTH = 1400.0f;			//ページの幅。
 	const float PAGE_HEIGHT = 760.0f;			//ページの高さ。
 	const float PAGE_Y = 10.0f;					//ページの y。
@@ -19,11 +11,20 @@ namespace
 	const float PAGE_SLIDE_LENGTH = 1920.0f;	//動く長さ。画面の幅と同じ。
 	const float BAR_WIDTH = 900.0f;				//バーの幅。
 	const float BAR_HEIGHT = 20.0f;				//バーの高さ。
+
+	//図鑑のページの画像。出す順に並べる。
+	const char* PAGE_FILE_PATHS[] = {
+		"Assets/sprite/zukan_0.DDS",
+		"Assets/sprite/zukan_1.DDS",
+		"Assets/sprite/zukan_2.DDS",
+		"Assets/sprite/zukan_3.DDS",
+		"Assets/sprite/zukan_4.DDS",
+	};
 	const Vector3 BAR_POSITION = Vector3(-450.0f, -410.0f, 0.0f);	//バーの左はしの位置。
 	const Vector2 BAR_PIVOT = Vector2(0.0f, 0.5f);					//バーの基準点。左のまん中。
 	const Vector4 BAR_BACK_COLOR = Vector4(0.05f, 0.02f, 0.01f, 1.0f);
 	const Vector4 BAR_COLOR = Vector4(1.0f, 0.6f, 0.1f, 1.0f);
-	const Vector3 TEXT_POSITION = Vector3(0.0f, -470.0f, 0.0f);		//下の字の位置。
+	const Vector3 TEXT_POSITION = Vector3(0.0f, -470.0f, 0.0f);	//下の字の位置。
 }
 bool Loading::Start()
 {

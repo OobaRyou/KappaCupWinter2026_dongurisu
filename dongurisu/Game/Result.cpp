@@ -5,14 +5,30 @@
 #include "SoundType.h"
 namespace
 {
+	const int CHAR_COLON = 10;		//「:」の番号。
+	const int CHAR_HIKI = 11;		//「匹」の番号。
+	const int CHAR_PERCENT = 12;	//「%」の番号。
+	//どんぐりをもらうのに必要な、巣の体力（%）。1個目はクリアすればもらえる。
+	const int ACORN_NEST_PERCENT[] = { 0, 50, 80 };
+
+	const float LINE_Y[] = { 130.0f, 20.0f, -90.0f };		//成績の行ごとの y。
+	const float LABEL_X = -115.0f;							//成績の名前の x。
+	const float CHAR_X = 30.0f;								//1字目の数字の x。
+	const float CHAR_WIDTH = 40.0f;							//数字の画像の幅。
+	const float CHAR_HEIGHT = 72.0f;						//数字の画像の高さ。
+	const float LINE_INTERVAL = 0.4f;						//次の行が出るまでの時間（秒）。
+	const float BOARD_WIDTH = 560.0f;						//看板の画像の幅。
+	const float BOARD_HEIGHT = 900.0f;						//看板の画像の高さ。
+	const float BOARD_SHOW_Y = 540.0f;						//下りきったときの、看板の上のはしの y。
+	const float BOARD_HIDE_Y = BOARD_SHOW_Y + BOARD_HEIGHT;	//かくれているときの y。
+	const float BOARD_DOWN_TIME = 0.6f;						//下りるのにかかる時間（秒）。
+	const float LINE_X = -210.0f;							//成績の文字の左はしの x。
+	const float ACORN_X[] = { -100.0f, 0.0f, 100.0f };		//どんぐりの x。左から順。
+	const float ACORN_Y = -180.0f;							//どんぐりの y。
+	const float ACORN_SIZE = 84.0f;							//どんぐりの大きさ（たて・よこ同じ）。
+
 	const Vector3 HEAD_POSITION = Vector3(0.0f, 280.0f, 0.0f);		//見出しの位置。
 	const Vector3 GUIDE_POSITION = Vector3(0.0f, -260.0f, 0.0f);	//操作の説明の位置。
-	const float LINE_Y[] = { 130.0f, 20.0f, -90.0f };	//成績の行ごとの y。
-	const float LABEL_X = -115.0f;		//成績の名前の x。
-	const float CHAR_X = 30.0f;			//1字目の数字の x。
-	const float CHAR_WIDTH = 40.0f;		//数字の画像の幅。
-	const float CHAR_HEIGHT = 72.0f;	//数字の画像の高さ。
-	const float LINE_INTERVAL = 0.4f;	//次の行が出るまでの時間（秒）。
 	//成績の名前の画像。上の行から順に並べる。
 	const char* LABEL_FILE_PATHS[] = {
 		"Assets/sprite/result_time.DDS",
@@ -35,25 +51,11 @@ namespace
 		"Assets/sprite/num_hiki.DDS",
 		"Assets/sprite/num_percent.DDS",
 	};
-	const int CHAR_COLON = 10;		//「:」の番号。
-	const int CHAR_HIKI = 11;		//「匹」の番号。
-	const int CHAR_PERCENT = 12;	//「%」の番号。
 	//後ろの森。タイトルと同じ場所から見る。
 	const Vector3 NEST_POSITION = Vector3(0.0f, 0.0f, 400.0f);
 	const Vector3 CAMERA_POSITION = Vector3(-120.0f, 15.0f, 80.0f);
 	const Vector3 CAMERA_TARGET = Vector3(-160.0f, 60.0f, 400.0f);
-	const float BOARD_WIDTH = 560.0f;			//看板の画像の幅。
-	const float BOARD_HEIGHT = 900.0f;			//看板の画像の高さ。
-	const Vector2 BOARD_PIVOT = Vector2(0.5f, 1.0f);	//基準点。上のまん中。
-	const float BOARD_SHOW_Y = 540.0f;			//下りきったときの、看板の上のはしの y。
-	const float BOARD_HIDE_Y = BOARD_SHOW_Y + BOARD_HEIGHT;	//かくれているときの y。
-	const float BOARD_DOWN_TIME = 0.6f;			//下りるのにかかる時間（秒）。
-	const float LINE_X = -210.0f;				//成績の文字の左はしの x。
-	const float ACORN_X[] = { -100.0f, 0.0f, 100.0f };	//どんぐりの x。左から順。
-	const float ACORN_Y = -180.0f;			//どんぐりの y。
-	const float ACORN_SIZE = 84.0f;			//どんぐりの大きさ（たて・よこ同じ）。
-	//どんぐりをもらうのに必要な、巣の体力（%）。1個目はクリアすればもらえる。
-	const int ACORN_NEST_PERCENT[] = { 0, 50, 80 };
+	const Vector2 BOARD_PIVOT = Vector2(0.5f, 1.0f);					//基準点。上のまん中。
 	const Vector4 ACORN_OFF_COLOR = Vector4(0.15f, 0.15f, 0.15f, 1.0f);	//まだ光っていないどんぐりの色。
 }
 bool Result::Start()

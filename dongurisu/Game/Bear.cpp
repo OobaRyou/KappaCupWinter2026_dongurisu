@@ -7,50 +7,53 @@
 #include "SoundType.h"
 namespace
 {
-	const int BEAR_MAX_HP = 300;		//最大体力。
-	const float BEAR_SCALE = 1.0;		//大きさ。出してから目で合わせる。
-	const float ANIMATION_INTERPOLATE_TIME = 0.2f;//アニメーションを切り替えるときの補間時間。
-	const float WALK_SPEED = 60.0f;		//巣へ歩く速さ。
-	const float CHASE_SPEED = 90.0f;	//リスを追う速さ。
-	const float NOTICE_DISTANCE = 400.0f;//リスがこれより近いと、リスをおう。
-	const float GIVE_UP_DISTANCE = 600.0f;//リスがこれより遠くなると巣へ注意を向ける。
-	const float ATTACK_RANGE = 200.0f;	//リスがこれより近いと攻撃の予告に入る。
-	const float ATTACK_HEIGHT = 100.0f;	//攻撃の届く高さ。
-	const float NEST_STOP_DISTANCE = 250.0f;//巣からこの距離で立ち止まって、巣を攻撃する。
-	const float WARNING_TIME = 0.8f;		//ひっかきの予告の時間。
-	const float AREA_WARNING_TIME = 0.8f;	//回りたたきの予告の時間。広いので長めにする。
-	const float HIT_TIME = 0.5f;			//攻撃を始めてから当たるまでの時間。
-	const float SWIPE_RANGE = 220.0f;		//ひっかきが前へ届く長さ。
-	const float SWIPE_WIDTH = 200.0f;		//ひっかきが届く横の幅。
-	const float AREA_RADIUS = 250.0f;		//回りたたきの半径。
-	const int SWIPE_DAMAGE = 20;					//ひっかきのダメージ。
-	const int AREA_DAMAGE = 15;						//まわりたたきのダメージ。
-	const int NEST_DAMAGE = 30;						//巣へのダメージ。
-	const int STAGGER_DAMAGE = 30;					//これだけダメージがたまったら、ひるむ。
-	const float STAGGER_INTERVAL = 6.0f;			//一度ひるんだら、この時間（秒）は次のひるみをためない。ひるみ続けて何もできなくなるのを防ぐ。
-	const int ANGER_DAMAGE = 50;					//巣を攻撃中にこれだけダメージがたまったら、怒ってリスを追う。
-	const float ANGER_TIME = 8.0f;					//怒ってリスを追い続ける時間（秒）。
-	const float MIN_DISTANCE = 1.0f;				//これより近い目標には向きを変えない。0で割らないため。
-	const float BODY_RADIUS = 80.0f;			//体の半径。巣の木の幹にぶつかる大きさ。
-	//岩にぶつかるときの体の半径。地図の道はマス（50）単位で岩のすぐ横を通るので、
-	//これより大きいと、岩に押しもどされ続けて動けなくなる場所ができる。
-	const float ROCK_BODY_RADIUS = 50.0f;
-	const float NEST_TRUNK_RADIUS = 100.0f;		//巣の木の幹の半径。Nest.cpp の NEST_RADIUS と同じにする。
-	const float MOVE_LIMIT_RADIUS = 1070.0f;	//ステージのまん中から離れてよい距離。遊ぶ場所の半径1150から、体の半径を引いた値。
-	const float NEST_PRIORITY_DISTANCE = 450.0f;//巣がこれより近いと、リスより巣をねらう。
-	//弾が当たる体の形（カプセル）。モデルの大きさ（高さ約180、幅約120、前後約270）に合わせてある。
-	const float HIT_BODY_HEIGHT = 90.0f * BEAR_SCALE;	//足元から、体のまん中の線までの高さ。
-	const float HIT_BODY_FRONT = 95.0f * BEAR_SCALE;	//座標から、線の前のはしまでの長さ。
-	const float HIT_BODY_BACK = 55.0f * BEAR_SCALE;		//座標から、線の後ろのはしまでの長さ。
-	const float HIT_BODY_RADIUS = 60.0f * BEAR_SCALE;	//体の太さ（線から表面までの距離）。
-	const char* WARNING_EFFECT_NAME = "bearWarning";	//予告のエフェクトの名前。FindGO で探すときに使う。
-	/** アニメーション1つ分のデータ。 */
+	//アニメーション1つ分のデータ。
 	struct BearAnimationData
 	{
 		const char* filePath;	//ファイルの場所。
 		bool isLoop;			//くり返すか。
 	};
-	/** クマのアニメーション。EnBearAnimation と同じ順に並べる。 */
+
+	const int BEAR_MAX_HP = 300;	//最大体力。
+	const int SWIPE_DAMAGE = 20;	//ひっかきのダメージ。
+	const int AREA_DAMAGE = 15;		//まわりたたきのダメージ。
+	const int NEST_DAMAGE = 30;		//巣へのダメージ。
+	const int STAGGER_DAMAGE = 30;	//これだけダメージがたまったら、ひるむ。
+	const int ANGER_DAMAGE = 50;	//巣を攻撃中にこれだけダメージがたまったら、怒ってリスを追う。
+
+	const float BEAR_SCALE = 1.0;					//大きさ。出してから目で合わせる。
+	const float ANIMATION_INTERPOLATE_TIME = 0.2f;	//アニメーションを切り替えるときの補間時間。
+	const float WALK_SPEED = 60.0f;					//巣へ歩く速さ。
+	const float CHASE_SPEED = 90.0f;				//リスを追う速さ。
+	const float NOTICE_DISTANCE = 400.0f;			//リスがこれより近いと、リスをおう。
+	const float GIVE_UP_DISTANCE = 600.0f;			//リスがこれより遠くなると巣へ注意を向ける。
+	const float ATTACK_RANGE = 200.0f;				//リスがこれより近いと攻撃の予告に入る。
+	const float ATTACK_HEIGHT = 100.0f;				//攻撃の届く高さ。
+	const float NEST_STOP_DISTANCE = 250.0f;		//巣からこの距離で立ち止まって、巣を攻撃する。
+	const float WARNING_TIME = 0.8f;				//ひっかきの予告の時間。
+	const float AREA_WARNING_TIME = 0.8f;			//回りたたきの予告の時間。広いので長めにする。
+	const float HIT_TIME = 0.5f;					//攻撃を始めてから当たるまでの時間。
+	const float SWIPE_RANGE = 220.0f;				//ひっかきが前へ届く長さ。
+	const float SWIPE_WIDTH = 200.0f;				//ひっかきが届く横の幅。
+	const float AREA_RADIUS = 250.0f;				//回りたたきの半径。
+	const float STAGGER_INTERVAL = 6.0f;			//一度ひるんだら、この時間（秒）は次のひるみをためない。ひるみ続けて何もできなくなるのを防ぐ。
+	const float ANGER_TIME = 8.0f;					//怒ってリスを追い続ける時間（秒）。
+	const float MIN_DISTANCE = 1.0f;				//これより近い目標には向きを変えない。0で割らないため。
+	const float BODY_RADIUS = 80.0f;				//体の半径。巣の木の幹にぶつかる大きさ。
+	//岩にぶつかるときの体の半径。地図の道はマス（50）単位で岩のすぐ横を通るので、
+	//これより大きいと、岩に押しもどされ続けて動けなくなる場所ができる。
+	const float ROCK_BODY_RADIUS = 50.0f;
+	const float NEST_TRUNK_RADIUS = 100.0f;			//巣の木の幹の半径。Nest.cpp の NEST_RADIUS と同じにする。
+	const float MOVE_LIMIT_RADIUS = 1070.0f;		//ステージのまん中から離れてよい距離。遊ぶ場所の半径1150から、体の半径を引いた値。
+	const float NEST_PRIORITY_DISTANCE = 450.0f;	//巣がこれより近いと、リスより巣をねらう。
+	//弾が当たる体の形（カプセル）。モデルの大きさ（高さ約180、幅約120、前後約270）に合わせてある。
+	const float HIT_BODY_HEIGHT = 90.0f * BEAR_SCALE;	//足元から、体のまん中の線までの高さ。
+	const float HIT_BODY_FRONT = 95.0f * BEAR_SCALE;	//座標から、線の前のはしまでの長さ。
+	const float HIT_BODY_BACK = 55.0f * BEAR_SCALE;		//座標から、線の後ろのはしまでの長さ。
+	const float HIT_BODY_RADIUS = 60.0f * BEAR_SCALE;	//体の太さ（線から表面までの距離）。
+
+	const char* WARNING_EFFECT_NAME = "bearWarning";	//予告のエフェクトの名前。FindGO で探すときに使う。
+	//クマのアニメーション。EnBearAnimation と同じ順に並べる。
 	const BearAnimationData BEAR_ANIMATIONS[] =
 	{
 		{ "Assets/modelData/bear_battleidle.tka", true },	//Idle。

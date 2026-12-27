@@ -1,11 +1,11 @@
 ﻿#include "stdafx.h"
 #include "InputHelper.h"
 namespace {
-	/** スティックの値の最大(sThumbLX などはこの範囲)。 */
+	//スティックの値の最大(sThumbLX などはこの範囲)。
 	const float STICK_MAX = 32767.0f;
-	/** これより小さい倒し具合は 0 とみなす。 */
+	//これより小さい倒し具合は 0 とみなす。
 	const float STICK_DEADZONE = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE / STICK_MAX;
-	/** 倒し具合がこれ以上ならダッシュ。 */
+	//倒し具合がこれ以上ならダッシュ。
 	const float DASH_THRESHOLD = 0.7f;
 }
 void InputHelper::Update()
@@ -46,7 +46,7 @@ void InputHelper::Update()
 bool InputHelper::IsMoving() const
 {
 	if (m_isPadConnected)
-	{//パッド：スティックを少しでも倒していれば移動中。
+	{	//パッド：スティックを少しでも倒していれば移動中。
 		return m_stickStrength > 0.0f;
 	}
 	return g_pad[0]->GetLStickXF() != 0.0f || g_pad[0]->GetLStickYF() != 0.0f;

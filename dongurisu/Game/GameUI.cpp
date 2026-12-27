@@ -6,74 +6,67 @@
 #include"Bear.h"
 namespace
 {
-	
-	
+	const int AMMO_DANGER_NUM = 10;	//弾薬がこれ以下なら、文字を赤くする。
+
 	const float CROSSHAIR_SIZE = 128.0f;	//照準の画像の大きさ（縦横）。
-	//弾の種類ごとの照準の画像。
-	const char* CROSSHAIR_FILE_PATHS[]=
-	{
-		"Assets/sprite/crosshair_acorn.DDS",		//どんぐり。
-		"Assets/sprite/crosshair.DDS",				//ショットガン。
-		"Assets/sprite/crosshair_pinecone.DDS",		//松ぼっくり。
-	};
-	static_assert(sizeof(CROSSHAIR_FILE_PATHS) / sizeof(CROSSHAIR_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num), "照準の画像の表と EnBulletType の数が合っていない。");
 	//画面は1920×1080で、まん中が(0,0)、上が＋。
 	//左下にリスと巣のHP、右下に弾、上のまん中にカラスのHPを出す。左上の残りの敵の数は WaveManager が出す。
-
 	//弾薬数のUI。画面の右下に出す。
 	const float BELT_WIDTH = 400.0f;			//帯の画像の幅。
 	const float BELT_HEIGHT = 100.0f;			//帯の画像の高さ。
-	const Vector3 BELT_POSITION = Vector3(700.0f, -455.0f, 0.0f);	//帯の中心の位置。
 	const float AMMO_ICON_SIZE = 120.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 AMMO_ICON_POSITION = Vector3(490.0f, -450.0f, 0.0f);	//アイコンの中心の位置（帯の左端に重ねる）。
-	const Vector3 AMMO_TEXT_POSITION = Vector3(570.0f, -420.0f, 0.0f);	//文字の左上の位置（アイコンの右）。
 	const float AMMO_TEXT_SCALE = 1.5f;			//文字の大きさ。
 	const float AMMO_TEXT_SHADOW_OFFSET = 2.0f;	//文字の影をずらす量（ピクセル）。
-	const int AMMO_DANGER_NUM = 10;				//弾薬がこれ以下なら、文字を赤くする。
-
 	//リスのHPゲージ。左下の、巣のHPゲージの上に出す。
 	const float PLAYER_GAUGE_WIDTH = 400.0f;	//ゲージの幅（画像は512×64なので、縦横の比を8:1にそろえる）。
 	const float PLAYER_GAUGE_HEIGHT = 50.0f;	//ゲージの高さ。
-	const Vector3 PLAYER_GAUGE_POSITION = Vector3(-630.0f, -370.0f, 0.0f);	//ゲージの中心の位置。
 	const float PLAYER_ICON_SIZE = 100.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 PLAYER_ICON_POSITION = Vector3(-860.0f, -370.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
-
 	//巣のHPゲージ。左下に、リスのものと同じ大きさで出す。
-	const float NEST_GAUGE_WIDTH = 400.0f;		//ゲージの幅。
-	const float NEST_GAUGE_HEIGHT = 50.0f;		//ゲージの高さ。
-	const Vector3 NEST_GAUGE_POSITION = Vector3(-630.0f, -470.0f, 0.0f);	//ゲージの中心の位置。
-	const float NEST_ICON_SIZE = 100.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 NEST_ICON_POSITION = Vector3(-860.0f, -470.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
-
+	const float NEST_GAUGE_WIDTH = 400.0f;	//ゲージの幅。
+	const float NEST_GAUGE_HEIGHT = 50.0f;	//ゲージの高さ。
+	const float NEST_ICON_SIZE = 100.0f;	//アイコンの大きさ（縦横）。
 	//ボス（クマ・カラス）のHPゲージ。ボスが出ている間だけ、画面の上のまん中に出す。
-	const float BOSS_GAUGE_WIDTH = 640.0f;		//ゲージの幅。枠のとげまで入れた大きさ。
-	const float BOSS_GAUGE_HEIGHT = 92.0f;		//ゲージの高さ。枠のとげまで入れた大きさ。
-	const Vector3 BOSS_GAUGE_POSITION = Vector3(0.0f, 435.0f, 0.0f);	//ゲージの中心の位置。
-	const float BOSS_ICON_SIZE = 110.0f;		//アイコンの大きさ（縦横）。
-	const Vector3 BOSS_ICON_POSITION = Vector3(-300.0f, 435.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
-	//ボスの名前の文字の左上の位置。アイコンの右で、ゲージの上に出す。
-	const Vector3 BOSS_NAME_POSITION = Vector3(-230.0f, 520.0f, 0.0f);
-	const float BOSS_NAME_SCALE = 1.0f;			//ボスの名前の文字の大きさ。
-
-	//文字の影の色（黒）。明るい背景でも読めるようにする。 
-	const Vector4 TEXT_SHADOW_COLOR = Vector4(0.0f, 0.0f, 0.0f, 1.0f);
-
-	//中身の画像の基準点を左はしにするピボット（x=0が左はし、y=0.5が上下のまん中）。 
-	const Vector2 GAUGE_FILL_PIVOT = Vector2(0.0f, 0.5f);
+	const float BOSS_GAUGE_WIDTH = 640.0f;	//ゲージの幅。枠のとげまで入れた大きさ。
+	const float BOSS_GAUGE_HEIGHT = 92.0f;	//ゲージの高さ。枠のとげまで入れた大きさ。
+	const float BOSS_ICON_SIZE = 110.0f;	//アイコンの大きさ（縦横）。
+	const float BOSS_NAME_SCALE = 1.0f;		//ボスの名前の文字の大きさ。
 	//HPゲージの「残りわずか」を長く見せるための折れ曲がりの点。
 	const float GAUGE_BEND_REAL = 0.2f;		//本当の割合がここまでを「残りわずか」とする。
 	const float GAUGE_BEND_SHOW = 0.35f;	//そのとき、ゲージはここまで見せる。
+	const float GAUGE_CAUTION_LINE = 0.5f;	//見せる割合がこれ以下なら黄。
+	const float GAUGE_DANGER_LINE = 0.35f;	//見せる割合がこれ以下なら赤。
+	//ボスの登場中に出す集中線。
+	const float FOCUS_LINE_SIZE = 2300.0f;		//画像の大きさ（縦横）。回しても画面の角が欠けないように、画面の対角線（約2203）より大きくする。
+	const float FOCUS_LINE_INTERVAL = 0.06f;	//向きを変える間隔（秒）。短いほど速くちらつく。
 
+	//弾の種類ごとの照準の画像。
+	const char* CROSSHAIR_FILE_PATHS[]=
+	{
+		"Assets/sprite/crosshair_acorn.DDS",	//どんぐり。
+		"Assets/sprite/crosshair.DDS",			//ショットガン。
+		"Assets/sprite/crosshair_pinecone.DDS",	//松ぼっくり。
+	};
+	const Vector3 BELT_POSITION = Vector3(700.0f, -455.0f, 0.0f);			//帯の中心の位置。
+	const Vector3 AMMO_ICON_POSITION = Vector3(490.0f, -450.0f, 0.0f);		//アイコンの中心の位置（帯の左端に重ねる）。
+	const Vector3 AMMO_TEXT_POSITION = Vector3(570.0f, -420.0f, 0.0f);		//文字の左上の位置（アイコンの右）。
+	const Vector3 PLAYER_GAUGE_POSITION = Vector3(-630.0f, -370.0f, 0.0f);	//ゲージの中心の位置。
+	const Vector3 PLAYER_ICON_POSITION = Vector3(-860.0f, -370.0f, 0.0f);	//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	const Vector3 NEST_GAUGE_POSITION = Vector3(-630.0f, -470.0f, 0.0f);	//ゲージの中心の位置。
+	const Vector3 NEST_ICON_POSITION = Vector3(-860.0f, -470.0f, 0.0f);		//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	const Vector3 BOSS_GAUGE_POSITION = Vector3(0.0f, 435.0f, 0.0f);		//ゲージの中心の位置。
+	const Vector3 BOSS_ICON_POSITION = Vector3(-300.0f, 435.0f, 0.0f);		//アイコンの中心の位置（ゲージの左はしに重ねる）。
+	//ボスの名前の文字の左上の位置。アイコンの右で、ゲージの上に出す。
+	const Vector3 BOSS_NAME_POSITION = Vector3(-230.0f, 520.0f, 0.0f);
+	//文字の影の色（黒）。明るい背景でも読めるようにする。 
+	const Vector4 TEXT_SHADOW_COLOR = Vector4(0.0f, 0.0f, 0.0f, 1.0f);
+	//中身の画像の基準点を左はしにするピボット（x=0が左はし、y=0.5が上下のまん中）。 
+	const Vector2 GAUGE_FILL_PIVOT = Vector2(0.0f, 0.5f);
 	//ゲージの色（赤, 緑, 青, 不透明度）。
 	const Vector4 GAUGE_COLOR_SAFE = Vector4(0.4f, 0.9f, 0.3f, 1.0f);		//たくさん残っている（緑）。
 	const Vector4 GAUGE_COLOR_CAUTION = Vector4(1.0f, 0.85f, 0.2f, 1.0f);	//減ってきた（黄）。
 	const Vector4 GAUGE_COLOR_DANGER = Vector4(1.0f, 0.25f, 0.2f, 1.0f);	//残りわずか（赤）。
-	const float GAUGE_CAUTION_LINE = 0.5f;	//見せる割合がこれ以下なら黄。
-	const float GAUGE_DANGER_LINE = 0.35f;	//見せる割合がこれ以下なら赤。
 
-	//ボスの登場中に出す集中線。
-	const float FOCUS_LINE_SIZE = 2300.0f;		//画像の大きさ（縦横）。回しても画面の角が欠けないように、画面の対角線（約2203）より大きくする。
-	const float FOCUS_LINE_INTERVAL = 0.06f;	//向きを変える間隔（秒）。短いほど速くちらつく。
+	static_assert(sizeof(CROSSHAIR_FILE_PATHS) / sizeof(CROSSHAIR_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num), "照準の画像の表と EnBulletType の数が合っていない。");
 	// 本当の割合（0〜1）を、ゲージに見せる割合（0〜1）に直す。残りわずかの所を長く見せる。 
 	float ToDisplayRatio(float realRatio)
 	{

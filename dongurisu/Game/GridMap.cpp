@@ -3,21 +3,23 @@
 #include "GridMap.h"
 namespace
 {
-	const float CELL_SIZE = 50.0f;		//１マスの大きさ。
-	const float MAP_ORIGIN = -1250.0f;	//地図の端（ｘ・ｚの一番小さいところ）。50*50マスの-1250～1250を覆う。
-	const float PLAY_RADIUS = 1150.0f;	//遊ぶ場所の半径。これより外は登れない壁にする。
-	const int NO_DISTANCE = -1;			//まだ距離が入っていない、またはたどりつけないマス。
-	//隣のマスへの向き。右・左・奥・手前の４つ。
-	const int DIRECTION_NUM = 4;
-	const int DIRECTION_X[] = { 1,-1,0,0 };
-	const int DIRECTION_Z[] = { 0,0,1,-1 };
-	const float LINE_CHECK_STEP = CELL_SIZE * 0.5;	//線の上を調べる間隔。半マスずつ見れば、マスを飛ばさない。
 	//順番待ちの列に入れるマスの番号。
 	struct Cell
 	{
 		int x;
 		int z;
 	};
+
+	const int NO_DISTANCE = -1;	//まだ距離が入っていない、またはたどりつけないマス。
+	//隣のマスへの向き。右・左・奥・手前の４つ。
+	const int DIRECTION_NUM = 4;
+	const int DIRECTION_X[] = { 1,-1,0,0 };
+	const int DIRECTION_Z[] = { 0,0,1,-1 };
+
+	const float CELL_SIZE = 50.0f;					//１マスの大きさ。
+	const float MAP_ORIGIN = -1250.0f;				//地図の端（ｘ・ｚの一番小さいところ）。50*50マスの-1250～1250を覆う。
+	const float PLAY_RADIUS = 1150.0f;				//遊ぶ場所の半径。これより外は登れない壁にする。
+	const float LINE_CHECK_STEP = CELL_SIZE * 0.5;	//線の上を調べる間隔。半マスずつ見れば、マスを飛ばさない。
 }
 void GridMap::Init()
 {

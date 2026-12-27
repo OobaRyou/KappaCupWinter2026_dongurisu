@@ -6,58 +6,58 @@
 #include "SoundType.h"
 namespace
 {
+	//α版用
+	const int CLERE_WAVE = 3;
+
+	//次のウェーブまでの休み時間（秒）。
+	const float REST_TIME = 10.0f;
+	const float WAVE_TEXT_TIME = 2.0f;		//ウェーブの文字を出しておく時間（秒）。
+	const float WAVE_TEXT_FADE_TIME = 0.5f;	//最後のこの時間で、文字をだんだん透明にする（秒）。
+	const float WAVE_TEXT_SCALE = 2.5f;		//ウェーブの文字の大きさ。
+	const float REMAIN_TEXT_SCALE = 1.2f;	//残りの敵の数の文字の大きさ。
+	const float START_GUIDE_TIME = 6.0f;	//ゲームが始まったときの説明を出しておく時間（秒）。
+	//説明の文字の高さと大きさ。照準にかからないように、画面の上の方に出す。横はまん中にそろえる。
+	const float COUNT_TEXT_Y = 440.0f;	//残り時間。
+	const float COUNT_TEXT_SCALE = 1.3f;
+	const float NEXT_TEXT_Y = 375.0f;	//次に来るもの。
+	const float NEXT_TEXT_SCALE = 1.2f;
+	const float TIP_TEXT_Y = 310.0f;	//やるとよいこと。
+	const float TIP_TEXT_SCALE = 1.0f;
+	//フォントの字1つの幅（大きさ1のとき）。半角の英数字は、ひらがなや漢字の半分になる。
+	const float FULL_CHAR_WIDTH = 44.0f;
+	const float HALF_CHAR_WIDTH = 22.0f;
+
 	//ウェーブごとの出現データ。{ 出す数（合計）, 場に出てよい数, 出す間隔, カラスの数, 次に来るもの, やるとよいこと }。上から1回目、2回目、3回目。
 	//文字は、そのウェーブが始まる前に出す。フォントに無い字（「…」など）は使えない。
 	const WaveData WAVE_TABLE[] =
 	{
 		{ 20, 12, 2.0f ,0, L"ヘビから巣の木を守れ！", L"幹に向かって進むと、木に登れる" },		//1回目。合計20匹、同時に12匹まで。
-		{ 30, 15, 2.0f ,1, L"カラスが来る！ 急降下に気をつけて", L"巣の木のそばにいると、どんぐりがたまる" },		//2回目。合計30匹、同時に15匹まで。
-		{ 40, 20, 2.0f ,1, L"ヘビがもっとふえる！", L"L（X）で、どんぐり10個を使って回復" },		//3回目。合計40匹、同時に20匹まで。
+		{ 30, 15, 2.0f ,1, L"カラスが来る！ 急降下に気をつけて", L"巣の木のそばにいると、どんぐりがたまる" },	//2回目。合計30匹、同時に15匹まで。
+		{ 40, 20, 2.0f ,1, L"ヘビがもっとふえる！", L"L（X）で、どんぐり10個を使って回復" },	//3回目。合計40匹、同時に20匹まで。
 	};
 	//ウェーブの数。
 	const int WAVE_NUM = sizeof(WAVE_TABLE) / sizeof(WAVE_TABLE[0]);
 	//敵が出てくる場所。
 	const Vector3 SPAWN_POSITIONS[] =
 	{
-		Vector3(-700.0f, 0.0f, -500.0f),//左手前。
-		Vector3(700.0f, 0.0f, -500.0f),	//右手前。
-		Vector3(-800.0f, 0.0f,  700.0f),//左奥。
-		Vector3(800.0f, 0.0f,  700.0f),	//右奥。
+		Vector3(-700.0f, 0.0f, -500.0f),	//左手前。
+		Vector3(700.0f, 0.0f, -500.0f),		//右手前。
+		Vector3(-800.0f, 0.0f,  700.0f),	//左奥。
+		Vector3(800.0f, 0.0f,  700.0f),		//右奥。
 	};
 	//出てくる場所の数。
 	const int SPAWN_POSITION_NUM = sizeof(SPAWN_POSITIONS) / sizeof(SPAWN_POSITIONS[0]);
-	//次のウェーブまでの休み時間（秒）。
-	const float REST_TIME = 10.0f;
-	//α版用
-	const int CLERE_WAVE = 3;
-
-	const float WAVE_TEXT_TIME = 2.0f;		//ウェーブの文字を出しておく時間（秒）。
-	const float WAVE_TEXT_FADE_TIME = 0.5f;	//最後のこの時間で、文字をだんだん透明にする（秒）。
-	/** ウェーブの文字の位置。FontRenderの位置は文字の左上なので、まん中に見えるように左へずらしている。 */
+	//ウェーブの文字の位置。FontRenderの位置は文字の左上なので、まん中に見えるように左へずらしている。
 	const Vector3 WAVE_TEXT_POSITION = Vector3(-250.0f, 250.0f, 0.0f);
-	const float WAVE_TEXT_SCALE = 2.5f;		//ウェーブの文字の大きさ。
-	/** 残りの敵の数の文字の位置（文字の左上）。画面の左上の、エンジンが出すFPSの文字の下。 */
+	//残りの敵の数の文字の位置（文字の左上）。画面の左上の、エンジンが出すFPSの文字の下。
 	const Vector3 REMAIN_TEXT_POSITION = Vector3(-920.0f, 460.0f, 0.0f);
-	const float REMAIN_TEXT_SCALE = 1.2f;	//残りの敵の数の文字の大きさ。
-
 	//ボスが来る前の説明。何が来るかは、警告と登場で見せたいので、ここではぼかす。
 	const wchar_t* BOSS_NEXT_TEXT = L"森の奥から、何かが近づいてくる";
 	const wchar_t* BOSS_TIP_TEXT = L"今のうちに、どんぐりを満タンにしよう";
-	const float START_GUIDE_TIME = 6.0f;	//ゲームが始まったときの説明を出しておく時間（秒）。
-	//説明の文字の高さと大きさ。照準にかからないように、画面の上の方に出す。横はまん中にそろえる。
-	const float COUNT_TEXT_Y = 440.0f;		//残り時間。
-	const float COUNT_TEXT_SCALE = 1.3f;
-	const float NEXT_TEXT_Y = 375.0f;		//次に来るもの。
-	const float NEXT_TEXT_SCALE = 1.2f;
-	const float TIP_TEXT_Y = 310.0f;		//やるとよいこと。
-	const float TIP_TEXT_SCALE = 1.0f;
 	const Vector4 TIP_TEXT_COLOR = Vector4(1.0f, 0.9f, 0.4f, 1.0f);	//やるとよいことの色（黄色）。
-	//フォントの字1つの幅（大きさ1のとき）。半角の英数字は、ひらがなや漢字の半分になる。
-	const float FULL_CHAR_WIDTH = 44.0f;
-	const float HALF_CHAR_WIDTH = 22.0f;
-	const wchar_t HALF_CHAR_END = 0x80;		//文字の番号がこれより小さければ、半角の英数字や記号。
+	const wchar_t HALF_CHAR_END = 0x80;								//文字の番号がこれより小さければ、半角の英数字や記号。
 
-	/** 文字を入れて、画面の横のまん中に置く。FontRenderの位置は文字の左上なので、幅の半分だけ左へずらす。 */
+	//文字を入れて、画面の横のまん中に置く。FontRenderの位置は文字の左上なので、幅の半分だけ左へずらす。
 	void SetCenterText(FontRender& fontRender, const wchar_t* text, float y, float scale)
 	{
 		float width = 0.0f;

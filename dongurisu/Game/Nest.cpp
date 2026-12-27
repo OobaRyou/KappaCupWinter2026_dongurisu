@@ -6,8 +6,9 @@
 namespace
 {
 	const int NEST_MAX_HP = 500;
-	const float REFILL_RANGE = 180.0f;//補充できる、木の中心からの横の距離。
-	const float REFILL_TIME = 2.0f;//補充までにかかる時間。
+
+	const float REFILL_RANGE = 180.0f;	//補充できる、木の中心からの横の距離。
+	const float REFILL_TIME = 2.0f;		//補充までにかかる時間。
 	const float NEST_RADIUS = 100.0f;	//巣の木の幹の太さ（半径）。地図に書きこむのに使う。
 }
 bool Nest::Start()

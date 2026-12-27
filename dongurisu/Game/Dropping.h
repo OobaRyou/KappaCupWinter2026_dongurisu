@@ -9,6 +9,7 @@ public:
 	void Init(const Vector3& position, const Vector3& direction);
 private:
 	ModelRender m_modelRender;
+
 	Player* m_player = nullptr;
 	Vector3 m_position;
 	Vector3 m_direction;

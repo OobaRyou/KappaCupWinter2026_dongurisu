@@ -5,12 +5,13 @@
 
 namespace
 {
-	const float SPEED = 300.0f;       // フンの移動速度。
-	const float HIT_RANGE = 25.0f;    // リスに当たる距離。
-	const int DAMAGE = 5;             // ダメージ。
-	const float GROUND_HEIGHT = 0.0f; // 地面の高さ。
-	const float LIFE_TIME = 5.0f;     // 消えるまでの時間。
-	const float SCALE = 3.0f;          // 大きさ。
+	const int DAMAGE = 5;	// ダメージ。
+
+	const float SPEED = 300.0f;			// フンの移動速度。
+	const float HIT_RANGE = 25.0f;		// リスに当たる距離。
+	const float GROUND_HEIGHT = 0.0f;	// 地面の高さ。
+	const float LIFE_TIME = 5.0f;		// 消えるまでの時間。
+	const float SCALE = 3.0f;			// 大きさ。
 }
 
 void Dropping::Init(const Vector3& position, const Vector3& direction)

@@ -3,6 +3,7 @@
 namespace
 {
 	const int POOL_NUM[] = { 20,100,5 };
+
 	static_assert(sizeof(POOL_NUM)/sizeof(POOL_NUM[0]) == static_cast<int>(Bullet::EnBulletType::Num), "POOL_NUMとEnBulletTypeの数があっていません");
 }
 BulletPool::~BulletPool()

@@ -15,7 +15,7 @@ namespace
 	//atan(48 / 540 × tan(30度)) ≒ 2.9度。照準の画像の大きさを変えたら、ここも合わせて変える。
 	//速さは、消えるまでの時間（LIFE_TIME）と合わせて、Player の照準を探す距離（600×2秒＝1200）になるようにしている。
 	//松ぼっくりのモデルはまだ無いので、どんぐりを大きくして代わりにしている。
-	/** 弾の種類ごとの性能の表。並びは EnBulletType と同じにする。 */
+	//弾の種類ごとの性能の表。並びは EnBulletType と同じにする。
 	const Bullet::TypeData BULLET_TYPE_TABLE[] =
 	{
 		//名前,			間隔,	数,	角度,	弾薬,	威力,	貫通,	速さ,		モデル,									大きさ,	撃つ音
@@ -23,6 +23,7 @@ namespace
 		{ L"SHOTGUN",	0.5f,	10,	2.9f,	1,		1,		false,	600.0f,		"Assets/modelData/acorn_fragment.tkm",	2.0f,	EnSoundType::ShotShotgun },	//ショットガン。
 		{ L"PINECONE",	0.8f,	1,	0.0f,	3,		10,		true,	600.0f,		"Assets/modelData/acorn.tkm",			2.5f,	EnSoundType::ShotPinecone },	//松ぼっくり。
 	};
+
 	static_assert(sizeof(BULLET_TYPE_TABLE) / sizeof(BULLET_TYPE_TABLE[0]) == static_cast<int>(Bullet::EnBulletType::Num), "弾の種類の表と EnBulletType の数が合っていない。");
 }
 const Bullet::TypeData& Bullet::GetTypeData(EnBulletType type)

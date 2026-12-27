@@ -7,31 +7,33 @@
 #include "SoundType.h"
 namespace
 {
-	const float CIRCLE_RADIUS = 400.0f;		//旋回の半径。
-	const float CIRCLE_HEIGHT = 300.0f;		//旋回の高さ。
+	const int DIVE_DAMAGE = 15;		//急降下のダメージ。
+	const int DROP_BURST_NUM = 3;	//1回の連射で落とす数。
+	const int ACORN_DROP_NUM = 3;	//倒したときに落とすどんぐりの数。
+	const int CROW_MAX_HP = 10;		//最大の体力。
+
+	const float CIRCLE_RADIUS = 400.0f;			//旋回の半径。
+	const float CIRCLE_HEIGHT = 300.0f;			//旋回の高さ。
 	const float CIRCLE_SPEED = 0.8f;			//旋回の速さ。
-	const Vector3 CIRCLE_CENTER = Vector3(0.0f, 0.0f, 400.0f);//旋回の中心。
-	const float CIRCLE_TIME = 5.0f;			//旋回する時間(秒)。これがたつと予告に入る。
-	const float WARNING_TIME = 1.0f;		//予告の時間(秒)。上がりながら助走をつける。
-	const float WARNING_RISE_SPEED = 150.0f;//予告中に上がる速さ。
-	const float WARNING_BACK_SPEED = 100.0f;//予告中に、リスから離れる速さ（助走）。
-	const float DIVE_SPEED = 700.0f;		//急降下の横の速さ。
-	const float DIVE_HIT_WIDTH = 100.0f;	//急降下が当たる四角の、横の幅。
-	const float DIVE_HIT_LENGTH = 200.0f;	//急降下が当たる四角の、飛ぶ向きの長さ。
-	const float DIVE_HIT_HEIGHT = 50.0f;	//急降下が当たる、カラスとの高さの差。これより高さが離れていれば当たらない。
-	const float DIVE_LOW_HEIGHT = 20.0f;	//一番低い所の、リスの足元からの高さ。
-	const float DIVE_MIN_DISTANCE = 1.0f;	//目標までの距離の最小。真上にいても0で割らないため。
-	const int DIVE_DAMAGE = 15;				//急降下のダメージ。
-	const float RISE_SPEED = 300.0f;		//上昇の速さ。
-	const float RISE_END_DISTANCE = 10.0f;	//戻り先までこの距離になったら旋回に戻る。
-	const int DROP_BURST_NUM = 3;			//1回の連射で落とす数。
-	const float DROP_BURST_INTERVAL = 0.2f;	//連射の中の、1発ごとの間かく(秒)。
-	const float DROP_REST_TIME = 2.0f;		//連射が終わってから、次の連射までの休み(秒)。
-	const float FALL_GRAVITY = 1500.0f;		//倒れて落ちるときの重力。
-	const float DEAD_GROUND_HEIGHT = 0.0f;	//倒れて落ちる地面の高さ。
-	const int ACORN_DROP_NUM = 3;			//倒したときに落とすどんぐりの数。
-	const float ACORN_SPREAD = 30.0f;		//どんぐりを散らす距離。
-	const int CROW_MAX_HP = 10;				//最大の体力。
+	const float CIRCLE_TIME = 5.0f;				//旋回する時間(秒)。これがたつと予告に入る。
+	const float WARNING_TIME = 1.0f;			//予告の時間(秒)。上がりながら助走をつける。
+	const float WARNING_RISE_SPEED = 150.0f;	//予告中に上がる速さ。
+	const float WARNING_BACK_SPEED = 100.0f;	//予告中に、リスから離れる速さ（助走）。
+	const float DIVE_SPEED = 700.0f;			//急降下の横の速さ。
+	const float DIVE_HIT_WIDTH = 100.0f;		//急降下が当たる四角の、横の幅。
+	const float DIVE_HIT_LENGTH = 200.0f;		//急降下が当たる四角の、飛ぶ向きの長さ。
+	const float DIVE_HIT_HEIGHT = 50.0f;		//急降下が当たる、カラスとの高さの差。これより高さが離れていれば当たらない。
+	const float DIVE_LOW_HEIGHT = 20.0f;		//一番低い所の、リスの足元からの高さ。
+	const float DIVE_MIN_DISTANCE = 1.0f;		//目標までの距離の最小。真上にいても0で割らないため。
+	const float RISE_SPEED = 300.0f;			//上昇の速さ。
+	const float RISE_END_DISTANCE = 10.0f;		//戻り先までこの距離になったら旋回に戻る。
+	const float DROP_BURST_INTERVAL = 0.2f;		//連射の中の、1発ごとの間かく(秒)。
+	const float DROP_REST_TIME = 2.0f;			//連射が終わってから、次の連射までの休み(秒)。
+	const float FALL_GRAVITY = 1500.0f;			//倒れて落ちるときの重力。
+	const float DEAD_GROUND_HEIGHT = 0.0f;		//倒れて落ちる地面の高さ。
+	const float ACORN_SPREAD = 30.0f;			//どんぐりを散らす距離。
+
+	const Vector3 CIRCLE_CENTER = Vector3(0.0f, 0.0f, 400.0f);	//旋回の中心。
 }
 Crow::Crow()
 {
@@ -76,7 +78,7 @@ const char* Crow::GetAnimationFilePath(EnState state)
 {
 	switch (state)
 	{
-	case EnState::Idle:   return "Assets/modelData/crow_glide.tka";			//予告で止まったときに鳴く。
+	case EnState::Idle:   return "Assets/modelData/crow_glide.tka";	//予告で止まったときに鳴く。
 	case EnState::Move:   return "Assets/modelData/crow_flyStraight.tka";
 	case EnState::Attack: return "Assets/modelData/crow_peck.tka";			//今は使わない。
 	case EnState::Damage: return "Assets/modelData/crow_flyStraight.tka";	//空中で長く止まらないように、飛ぶアニメのままにする。

@@ -2,20 +2,11 @@
 #include "BulletSelectUI.h"
 #include "player.h"
 namespace {
-	//カードの画像。並びは Bullet::EnBulletType と同じにする。 
-	const char* CARD_FILE_PATHS[] = {
-		"Assets/sprite/card_acorn.DDS",
-		"Assets/sprite/card_shotgun.DDS",
-		"Assets/sprite/card_pinecone.DDS",
-	};
-	static_assert(sizeof(CARD_FILE_PATHS) / sizeof(CARD_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num),
-		"カードの画像の数を、弾の種類の数と同じにする。");
 	// 弾の種類の数。 
 	const int BULLET_TYPE_NUM = static_cast<int>(Bullet::EnBulletType::Num);
-	const float CARD_WIDTH = 256.0f;		//カードの画像の幅。
-	const float CARD_HEIGHT = 160.0f;		//カードの画像の高さ。
-	// 輪の中心の位置（弾薬の帯の上）。 
-	const Vector3 CARD_CENTER_POSITION = Vector3(700.0f, -300.0f, 0.0f);
+
+	const float CARD_WIDTH = 256.0f;	//カードの画像の幅。
+	const float CARD_HEIGHT = 160.0f;	//カードの画像の高さ。
 	//輪の半径。奥のカードが左右にどれだけはみ出すか。 
 	const float CARD_RADIUS = 140.0f;
 	// となりのカードとの角度（度）。3枚なら120度。 
@@ -26,6 +17,18 @@ namespace {
 	const float FRONT_SCALE = 1.0f;			//一番前のカードの大きさ。
 	const float BACK_BRIGHTNESS = 0.4f;		//一番奥のカードの明るさ。
 	const float FRONT_BRIGHTNESS = 1.0f;	//一番前のカードの明るさ。
+
+	//カードの画像。並びは Bullet::EnBulletType と同じにする。 
+	const char* CARD_FILE_PATHS[] = {
+		"Assets/sprite/card_acorn.DDS",
+		"Assets/sprite/card_shotgun.DDS",
+		"Assets/sprite/card_pinecone.DDS",
+	};
+	// 輪の中心の位置（弾薬の帯の上）。 
+	const Vector3 CARD_CENTER_POSITION = Vector3(700.0f, -300.0f, 0.0f);
+
+	static_assert(sizeof(CARD_FILE_PATHS) / sizeof(CARD_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num),
+		"カードの画像の数を、弾の種類の数と同じにする。");
 }
 bool BulletSelectUI::Start()
 {

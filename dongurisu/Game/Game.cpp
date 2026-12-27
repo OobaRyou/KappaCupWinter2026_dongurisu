@@ -18,18 +18,20 @@
 #include"Loading.h"
 namespace
 {
-	/** 勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。 */
-	const float END_WAIT_TIME = 2.0f;
-	/** クマを倒してからリスがダンスを始めるまでの時間（秒）。クマの倒れるアニメ（5秒）を見せてから始める。 */
-	const float DANCE_START_TIME = 5.0f;
-	/** ダンスを見せる時間（秒）。ダンスは1回3.8秒なので、2回分。 */
-	const float DANCE_TIME = 7.6f;
-	/** クマを倒してから結果画面へ進むまでの時間（秒）。 */
-	const float CLEAR_WAIT_TIME = DANCE_START_TIME + DANCE_TIME;
-	/** クマが出てくる場所。巣の反対側の、森の手前の端。 */
-	const Vector3 BEAR_SPAWN_POSITION = Vector3(800.0f, 0.0f, -570.0f);
 	const int LOADING_PRIORITY = 10;	//ロード画面の優先度。ほかのものより後に描いて、一番手前に出す。
-	/** クマといっしょに出てくるヘビの場所。1か所に1匹ずつ出すので、行を足すとヘビが増える。 */
+
+	//勝ち負けが決まってから結果画面へ進むまでの時間（秒）。倒れるところや壊れた巣を見せるため。
+	const float END_WAIT_TIME = 2.0f;
+	//クマを倒してからリスがダンスを始めるまでの時間（秒）。クマの倒れるアニメ（5秒）を見せてから始める。
+	const float DANCE_START_TIME = 5.0f;
+	//ダンスを見せる時間（秒）。ダンスは1回3.8秒なので、2回分。
+	const float DANCE_TIME = 7.6f;
+	//クマを倒してから結果画面へ進むまでの時間（秒）。
+	const float CLEAR_WAIT_TIME = DANCE_START_TIME + DANCE_TIME;
+
+	//クマが出てくる場所。巣の反対側の、森の手前の端。
+	const Vector3 BEAR_SPAWN_POSITION = Vector3(800.0f, 0.0f, -570.0f);
+	//クマといっしょに出てくるヘビの場所。1か所に1匹ずつ出すので、行を足すとヘビが増える。
 	const Vector3 BOSS_SNAKE_POSITIONS[] =
 	{
 		Vector3(-700.0f, 0.0f, -500.0f),	//左手前。
@@ -38,7 +40,7 @@ namespace
 		Vector3(-800.0f, 0.0f, 700.0f),		//左奥。
 		Vector3(800.0f, 0.0f, 700.0f),		//右奥。
 	};
-	/** ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。 */
+	//ゲーム中に後から出てくるものの名前。NewGOで付けた名前と同じにする。
 	const char* SPAWNED_OBJECT_NAMES[] = { "enemy","acornItem", "damageNumber", "dropping"};
 }
 Game::~Game()
@@ -114,7 +116,7 @@ bool Game::Start()
 	PlayBGM(EnSoundType::BgmBattle);
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
-	/*crow = NewGO<Crow>(0, "enemy");*/
+	//crow = NewGO<Crow>(0, "enemy");
 
 	m_modelRender.Init("Assets/modelData/Squirrel.tkm");
 

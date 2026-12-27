@@ -5,57 +5,59 @@
 #include "SoundType.h"
 #include "SettingBoard.h"
 namespace {
+	const float CAMERA_NEAR = 1.0f;			//これより近くは描かない。
+	const float CAMERA_FAR = 10000.0f;		//これより遠くは描かない。
+	const float LOGO_WIDTH = 1200.0f;		//ロゴの画像の幅。
+	const float LOGO_HEIGHT = 720.0f;		//ロゴの画像の高さ。
+	const float LOGO_SCALE = 0.5f;			//ロゴの大きさ。
+	const float SWING_MAX_ANGLE = 3.0f;		//看板が揺れる一番大きい角度（度）。
+	const float SWING_SPEED = 1.5f;			//看板が揺れる速さ。大きいほど速く揺れる。
+	const float MENU_BOARD_WIDTH = 560.0f;	//メニューの看板の画像の幅。
+	const float MENU_BOARD_HEIGHT = 900.0f;	//メニューの看板の画像の高さ。
+	const float MENU_BOARD_X = -620.0f;		//メニューの看板の x。画面の左寄り。
+	//下りきったときの、看板の上のはしの y。画面の上のはしにそろえる。
+	const float MENU_BOARD_SHOW_Y = 540.0f;
+	//かくれているときの、看板の上のはしの y。看板の高さぶん上にして、画面の上の外に出す。
+	const float MENU_BOARD_HIDE_Y = MENU_BOARD_SHOW_Y + MENU_BOARD_HEIGHT;
+	const float MENU_TEXT_WIDTH = 420.0f;	//項目の字の画像の幅。
+	const float MENU_TEXT_HEIGHT = 120.0f;	//項目の字の画像の高さ。
+	//看板の上のはしから、それぞれの項目の字のまん中までの下向きの長さ。
+	const float MENU_TEXT_OFFSET_Y[] = { 360.0f, 530.0f, 700.0f };
+	const float MENU_TEXT_OFFSET_X = 20.0f;										//看板のまん中から、字のまん中までの右向きの長さ。
+	const float MENU_CURSOR_SIZE = 120.0f;										//どんぐりの印の画像の大きさ（たて・よこ同じ）。
+	const float MENU_CURSOR_OFFSET_X = -210.0f;									//看板のまん中から、印のまん中までの横の長さ。左なのでマイナス。
+	const float LOGO_UP_TIME = 0.4f;											//ロゴが上に引っ込むのにかかる時間。
+	const float MENU_DOWN_TIME = 0.6f;											//メニューの看板が下りてくるのにかかる時間。
+	const float HOWTO_BOARD_WIDTH = 1200.0f;									//あそびかたの看板の画像の幅。
+	const float HOWTO_BOARD_HEIGHT = 960.0f;									//あそびかたの看板の画像の高さ。
+	const float HOWTO_BOARD_X = 320.0f;											//あそびかたの看板の x。メニューの看板の右の、空いている所。
+	const float HOWTO_BOARD_SHOW_Y = 540.0f;									//下りきったときの、看板の上のはしの y。画面の上のはしにそろえる。
+	const float HOWTO_BOARD_HIDE_Y = HOWTO_BOARD_SHOW_Y + HOWTO_BOARD_HEIGHT;	//かくれているときの、看板の上のはしの y。
+	const float HOWTO_MOVE_TIME = 0.4f;											//あそびかたの看板が下りる・上がるのにかかる時間（秒）。
+
 	// 巣の木の位置。ゲームと同じ場所にする。
 	const Vector3 NEST_POSITION = Vector3(0.0f, 0.0f, 400.0f);
 	// カメラの位置。地面すれすれの、巣の木の左手前。 
 	const Vector3 CAMERA_POSITION = Vector3(-120.0f, 15.0f, 80.0f);
 	//カメラが見る所。巣の木の幹の少し上を、少し見上げる。
 	const Vector3 CAMERA_TARGET = Vector3(-160.0f, 60.0f, 400.0f);
-	const float CAMERA_NEAR = 1.0f;			//これより近くは描かない。
-	const float CAMERA_FAR = 10000.0f;		//これより遠くは描かない。
-	const float LOGO_WIDTH = 1200.0f;		//ロゴの画像の幅。
-	const float LOGO_HEIGHT = 720.0f;		//ロゴの画像の高さ。
-	/** ロゴの基準点（上のまん中）を置く場所。画面の上のはしのまん中。画像のロープが上のはしから始まるので、上からつるして見える。 */
+	//ロゴの基準点（上のまん中）を置く場所。画面の上のはしのまん中。画像のロープが上のはしから始まるので、上からつるして見える。
 	const Vector3 LOGO_POSITION = Vector3(-560.0f, 540.0f, 0.0f);
-	/** ロゴの基準点を上のまん中にする（x=0.5がまん中、y=1が上のはし）。回すと、ここを中心に揺れる。 */
+	//ロゴの基準点を上のまん中にする（x=0.5がまん中、y=1が上のはし）。回すと、ここを中心に揺れる。
 	const Vector2 LOGO_PIVOT = Vector2(0.5f, 1.0f);
-	const float LOGO_SCALE = 0.5f;			//ロゴの大きさ。
-	const float SWING_MAX_ANGLE = 3.0f;		//看板が揺れる一番大きい角度（度）。
-	const float SWING_SPEED = 1.5f;			//看板が揺れる速さ。大きいほど速く揺れる。
-	const float MENU_BOARD_WIDTH = 560.0f;		//メニューの看板の画像の幅。
-	const float MENU_BOARD_HEIGHT = 900.0f;		//メニューの看板の画像の高さ。
-	const float MENU_BOARD_X = -620.0f;			//メニューの看板の x。画面の左寄り。
-	/** 下りきったときの、看板の上のはしの y。画面の上のはしにそろえる。 */
-	const float MENU_BOARD_SHOW_Y = 540.0f;
-	/** かくれているときの、看板の上のはしの y。看板の高さぶん上にして、画面の上の外に出す。 */
-	const float MENU_BOARD_HIDE_Y = MENU_BOARD_SHOW_Y + MENU_BOARD_HEIGHT;
-	const float MENU_TEXT_WIDTH = 420.0f;		//項目の字の画像の幅。
-	const float MENU_TEXT_HEIGHT = 120.0f;		//項目の字の画像の高さ。
-	/** 項目の字の画像。EnMenu と同じ順に並べる。 */
+	//項目の字の画像。EnMenu と同じ順に並べる。
 	const char* MENU_TEXT_FILE_PATHS[] = {
 		"Assets/sprite/menu_start.DDS",
 		"Assets/sprite/menu_howto.DDS",
 		"Assets/sprite/menu_setting.DDS",
 	};
-	static_assert(sizeof(MENU_TEXT_FILE_PATHS) / sizeof(MENU_TEXT_FILE_PATHS[0]) == static_cast<int>(Title::EnMenu::Num), "MENU_TEXT_FILE_PATHS の数が EnMenu と合っていない");
-	/** 看板の上のはしから、それぞれの項目の字のまん中までの下向きの長さ。 */
-	const float MENU_TEXT_OFFSET_Y[] = { 360.0f, 530.0f, 700.0f };
-	static_assert(sizeof(MENU_TEXT_OFFSET_Y) / sizeof(MENU_TEXT_OFFSET_Y[0]) == static_cast<int>(Title::EnMenu::Num), "MENU_TEXT_OFFSET_Y の数が EnMenu と合っていない");
-	const float MENU_TEXT_OFFSET_X = 20.0f;		//看板のまん中から、字のまん中までの右向きの長さ。
-	const float MENU_CURSOR_SIZE = 120.0f;		//どんぐりの印の画像の大きさ（たて・よこ同じ）。
-	const float MENU_CURSOR_OFFSET_X = -210.0f;	//看板のまん中から、印のまん中までの横の長さ。左なのでマイナス。
-	const float LOGO_UP_TIME = 0.4f;			//ロゴが上に引っ込むのにかかる時間。
-	const float MENU_DOWN_TIME = 0.6f;			//メニューの看板が下りてくるのにかかる時間。
 	//ロゴが上に引っ込んだ時の上の端のｙ。ロゴの高さ分上にして、画面の外に出す。
 	const float LOGO_HIDE_Y = LOGO_POSITION.y + LOGO_HEIGHT * LOGO_SCALE;
 	//選んでない項目の字にかける色。少し暗くして、選んでいる項目を目立たせる。
 	const Vector4 MENU_NOT_SERECT_COLOR = Vector4(0.55f, 0.55f, 0.55f, 1.0f);
-	const float HOWTO_BOARD_WIDTH = 1200.0f;	//あそびかたの看板の画像の幅。
-	const float HOWTO_BOARD_HEIGHT = 960.0f;	//あそびかたの看板の画像の高さ。
-	const float HOWTO_BOARD_X = 320.0f;			//あそびかたの看板の x。メニューの看板の右の、空いている所。
-	const float HOWTO_BOARD_SHOW_Y = 540.0f;	//下りきったときの、看板の上のはしの y。画面の上のはしにそろえる。
-	const float HOWTO_BOARD_HIDE_Y = HOWTO_BOARD_SHOW_Y + HOWTO_BOARD_HEIGHT;	//かくれているときの、看板の上のはしの y。
-	const float HOWTO_MOVE_TIME = 0.4f;			//あそびかたの看板が下りる・上がるのにかかる時間（秒）。
+
+	static_assert(sizeof(MENU_TEXT_FILE_PATHS) / sizeof(MENU_TEXT_FILE_PATHS[0]) == static_cast<int>(Title::EnMenu::Num), "MENU_TEXT_FILE_PATHS の数が EnMenu と合っていない");
+	static_assert(sizeof(MENU_TEXT_OFFSET_Y) / sizeof(MENU_TEXT_OFFSET_Y[0]) == static_cast<int>(Title::EnMenu::Num), "MENU_TEXT_OFFSET_Y の数が EnMenu と合っていない");
 }
 bool Title::Start()
 {
@@ -149,7 +151,7 @@ void Title::Update()
 	switch (m_state)
 	{
 	case EnState::Logo:
-	{//ボタンを押したら。ロゴを引っ込める。
+	{	//ボタンを押したら。ロゴを引っ込める。
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
 			PlaySE(EnSoundType::Decide);

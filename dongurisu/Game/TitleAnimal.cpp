@@ -15,22 +15,11 @@ namespace
 		float flySpeed;					//入ってくるときと、出ていくときの速さ（1秒あたり）。
 		float outsideHeight;			//画面の外の場所の高さ。空から来る動物は高くする。
 	};
-	//動物の表。並びはEnAnimalTypeと同じにする。
-	const AnimalData ANIMAL_TABLE[] =
-	{
-		//リス。足元はPlayerと同じ。出入りも走る。
-		{"Assets/modelData/Squirrel.tkm","Assets/modelData/run.tka","Assets/modelData/idle.tka", 120.0f, 9.4f, 1.0f,
-			"Assets/modelData/run.tka", 120.0f, 0.0f },
-		//ヘビ。速さと大きさはゲームのヘビと同じ。原点が地面なので、足元はずらさない。出入りもはう。
-		{"Assets/modelData/snake.tkm","Assets/modelData/snake_move.tka","Assets/modelData/snake_idle.tka", 40.0f, 0.0f, 1.5f,
-			"Assets/modelData/snake_move.tka", 40.0f, 0.0f },
-		//カラス。地面ではぴょんぴょん歩いてつつき、空から飛んできて、飛んで出ていく。
-		//跳ねるアニメは、元のアニメ（crow_hopForward）から前に進む分を取りのぞいて、その場で跳ねるようにしたもの。
-		//元のアニメは1秒に11.6進むので、大きさ（6）を掛けた約70で動かすと、足が地面をすべらない。大きさを変えたら速さも変える。
-		{ "Assets/modelData/crow.tkm","Assets/modelData/crow_hopInPlace.tka","Assets/modelData/crow_peck.tka", 70.0f, 0.0f, 6.0f,"Assets/modelData/crow_flyStraight.tka", 200.0f, 150.0f },
-	};
-	static_assert(sizeof(ANIMAL_TABLE) / sizeof(ANIMAL_TABLE[0]) == static_cast<int>(TitleAnimal::EnAnimalType::Num),
-		"動物の表の数を、EnAnimalType の数と同じにする。");
+
+	//よい所が見つかるまで、選び直す回数の上限。見つからなくても止まらないようにする。
+	const int CHOOSE_TARGET_TRY_NUM = 30;
+	const int WANDER_COUNT_MIN = 3;	//うろちょろで目的地に着く回数の、一番少ないとき。
+	const int WANDER_COUNT_MAX = 5;	//うろちょろで目的地に着く回数の、一番多いとき。
 
 	//動物がウロチョロする範囲。カメラの映るところに合わせる。
 	//巣の木は(0,0,400)にあって幹の半径が100なので、幹の手前の面はz=300。体の大きさの分も空けて、それより手前だけにする。
@@ -51,19 +40,32 @@ namespace
 	const float SCREEN_HALF_HEIGHT = 540.0f;	//画面の高さの半分（1080の半分）。
 	//次の目的地は、今の場所からこれ以上はなれた所にする。近すぎると、ちょっと動いてすぐ止まって見える。
 	const float MIN_MOVE_DISTANCE = 90.0f;
-	//よい所が見つかるまで、選び直す回数の上限。見つからなくても止まらないようにする。
-	const int CHOOSE_TARGET_TRY_NUM = 30;
-	const float STOP_TIME_MIN = 0.5f;		//着いたあと止まっている時間の、一番短いとき（秒）。
-	const float STOP_TIME_MAX = 2.0f;		//着いたあと止まっている時間の、一番長いとき（秒）。
-	const float FIRST_WAIT_TIME_MIN = 0.5f;	//タイトルが出てから入ってくるまでの時間の、一番短いとき（秒）。
-	const float FIRST_WAIT_TIME_MAX = 1.5f;	//タイトルが出てから入ってくるまでの時間の、一番長いとき（秒）。
-	const float WAIT_TIME_MIN = 2.0f;		//出ていってから、また入ってくるまでの時間の、一番短いとき（秒）。
-	const float WAIT_TIME_MAX = 5.0f;		//出ていってから、また入ってくるまでの時間の、一番長いとき（秒）。
-	const int WANDER_COUNT_MIN = 3;			//うろちょろで目的地に着く回数の、一番少ないとき。
-	const int WANDER_COUNT_MAX = 5;			//うろちょろで目的地に着く回数の、一番多いとき。
+	const float STOP_TIME_MIN = 0.5f;				//着いたあと止まっている時間の、一番短いとき（秒）。
+	const float STOP_TIME_MAX = 2.0f;				//着いたあと止まっている時間の、一番長いとき（秒）。
+	const float FIRST_WAIT_TIME_MIN = 0.5f;			//タイトルが出てから入ってくるまでの時間の、一番短いとき（秒）。
+	const float FIRST_WAIT_TIME_MAX = 1.5f;			//タイトルが出てから入ってくるまでの時間の、一番長いとき（秒）。
+	const float WAIT_TIME_MIN = 2.0f;				//出ていってから、また入ってくるまでの時間の、一番短いとき（秒）。
+	const float WAIT_TIME_MAX = 5.0f;				//出ていってから、また入ってくるまでの時間の、一番長いとき（秒）。
 	const float ANIMATION_INTERPOLATE_TIME = 0.2f;	//アニメを切り替えるときに、なめらかにつなぐ時間（秒）
 
-	/** その場所が、画面のはしから少し内側に映るか。 */
+	//動物の表。並びはEnAnimalTypeと同じにする。
+	const AnimalData ANIMAL_TABLE[] =
+	{
+		//リス。足元はPlayerと同じ。出入りも走る。
+		{"Assets/modelData/Squirrel.tkm","Assets/modelData/run.tka","Assets/modelData/idle.tka", 120.0f, 9.4f, 1.0f,
+			"Assets/modelData/run.tka", 120.0f, 0.0f },
+		//ヘビ。速さと大きさはゲームのヘビと同じ。原点が地面なので、足元はずらさない。出入りもはう。
+		{"Assets/modelData/snake.tkm","Assets/modelData/snake_move.tka","Assets/modelData/snake_idle.tka", 40.0f, 0.0f, 1.5f,
+			"Assets/modelData/snake_move.tka", 40.0f, 0.0f },
+		//カラス。地面ではぴょんぴょん歩いてつつき、空から飛んできて、飛んで出ていく。
+		//跳ねるアニメは、元のアニメ（crow_hopForward）から前に進む分を取りのぞいて、その場で跳ねるようにしたもの。
+		//元のアニメは1秒に11.6進むので、大きさ（6）を掛けた約70で動かすと、足が地面をすべらない。大きさを変えたら速さも変える。
+		{ "Assets/modelData/crow.tkm","Assets/modelData/crow_hopInPlace.tka","Assets/modelData/crow_peck.tka", 70.0f, 0.0f, 6.0f,"Assets/modelData/crow_flyStraight.tka", 200.0f, 150.0f },
+	};
+
+	static_assert(sizeof(ANIMAL_TABLE) / sizeof(ANIMAL_TABLE[0]) == static_cast<int>(TitleAnimal::EnAnimalType::Num),
+		"動物の表の数を、EnAnimalType の数と同じにする。");
+	//その場所が、画面のはしから少し内側に映るか。
 	bool IsOnScreen(const Vector3& position)
 	{
 		//画面のまん中が(0,0)の座標で、どこに映るかを計算してもらう。

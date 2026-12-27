@@ -12,37 +12,37 @@ public:
 	void Render(RenderContext& rc);
 	void Update();
 private:
-	SpriteRender m_crosshairRenders[static_cast<int>(Bullet::EnBulletType::Num)];		//弾の種類ごとの画像。
-	SpriteRender m_beltRender;			//弾薬数の下に敷く帯の画像。
-	SpriteRender m_ammoRender;			//弾薬（どんぐり）のアイコン。
-	FontRender m_fontRender;			//弾薬数の文字（「30 / 30」）。
-	Player* m_player = nullptr;			//弾薬数を聞く相手。
-
-	SpriteRender m_playerHpFrameRender;	//リスのHPゲージの枠。
-	SpriteRender m_playerHpFillRender;	//リスのHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
-	SpriteRender m_playerHpIconRender;	//リスのHPゲージのアイコン。
-	SpriteRender m_nestHpFrameRender;	//巣のHPゲージの枠。
-	SpriteRender m_nestHpFillRender;	//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
-	SpriteRender m_nestHpIconRender;	//巣のHPゲージのアイコン。
-	Nest* m_nest = nullptr;				//巣のHPを聞く相手。
-	SpriteRender m_bossHpFrameRender;	//ボスのHPゲージの枠。
-	SpriteRender m_bossHpFillRender;	//ボスのHPゲージの中身。
-	SpriteRender m_bearIconRender;		//クマのアイコン。
-	SpriteRender m_crowIconRender;		//カラスのアイコン。
-	SpriteRender* m_bossIconRender = &m_bearIconRender;	//今描くボスのアイコン（クマかカラスのどちらかを指す）。
-	FontRender m_bossNameRender;		//ボスのHPゲージの上に出す名前。
-	bool m_isBossVisible = false;		//ボスのHPゲージを出すか（生きているボスがいるか）。
 	/** HPゲージの中身の長さと色を、今のHPに合わせる。 */
 	void UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp);
 	/** 生きているボス（クマ・カラス）を探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
 	void UpdateBossGauge();
 	/** ボスのHPゲージを出す。名前と長さとアイコンを、渡されたものに合わせる。 */
 	void ShowBossGauge(const wchar_t* name, int hp, int maxHp, SpriteRender& iconRender);
-	SpriteRender m_focusLineRender;		//ボスの登場中に出す集中線。
-	float m_focusLineTimer = 0.0f;		//集中線の向きを次に変えるまでの時間（秒）。
 	/** ボスの登場を見せている途中か。この間は、ほかのUIを隠して集中線だけを出す。 */
 	bool IsBossAppearing() const;
 	/** 集中線の向きを短い間隔で変えて、ちらちら動いて見えるようにする。 */
 	void UpdateFocusLine();
 
+	SpriteRender m_crosshairRenders[static_cast<int>(Bullet::EnBulletType::Num)];	//弾の種類ごとの画像。
+	SpriteRender m_beltRender;														//弾薬数の下に敷く帯の画像。
+	SpriteRender m_ammoRender;														//弾薬（どんぐり）のアイコン。
+	FontRender m_fontRender;														//弾薬数の文字（「30 / 30」）。
+	SpriteRender m_playerHpFrameRender;												//リスのHPゲージの枠。
+	SpriteRender m_playerHpFillRender;												//リスのHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
+	SpriteRender m_playerHpIconRender;												//リスのHPゲージのアイコン。
+	SpriteRender m_nestHpFrameRender;												//巣のHPゲージの枠。
+	SpriteRender m_nestHpFillRender;												//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
+	SpriteRender m_nestHpIconRender;												//巣のHPゲージのアイコン。
+	SpriteRender m_bossHpFrameRender;												//ボスのHPゲージの枠。
+	SpriteRender m_bossHpFillRender;												//ボスのHPゲージの中身。
+	SpriteRender m_bearIconRender;													//クマのアイコン。
+	SpriteRender m_crowIconRender;													//カラスのアイコン。
+	FontRender m_bossNameRender;													//ボスのHPゲージの上に出す名前。
+	SpriteRender m_focusLineRender;													//ボスの登場中に出す集中線。
+
+	Player* m_player = nullptr;							//弾薬数を聞く相手。
+	Nest* m_nest = nullptr;								//巣のHPを聞く相手。
+	SpriteRender* m_bossIconRender = &m_bearIconRender;	//今描くボスのアイコン（クマかカラスのどちらかを指す）。
+	bool m_isBossVisible = false;						//ボスのHPゲージを出すか（生きているボスがいるか）。
+	float m_focusLineTimer = 0.0f;						//集中線の向きを次に変えるまでの時間（秒）。
 };

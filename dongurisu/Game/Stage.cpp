@@ -3,22 +3,14 @@
 #include "SoundType.h"
 namespace
 {
-	/** 木の種類ごとのファイル。 */
+	//木の種類ごとのファイル。
 	struct TreeKind
 	{
 		const char* filePath;			//見た目のモデル。
 		const char* colliderFilePath;	//当たり判定の形（幹と枝だけのモデル）。
 		float radius;					//幹の太さ（半径）。地図のマスに印をつけるのに使う。
 	};
-	//木の種類。TreeData の type は、この表の何番目かを表す。
-	const TreeKind TREE_KINDS[] =
-	{
-		{ "Assets/modelData/stage_plane_tree.tkm", "Assets/modelData/stage_plane_tree_collider.tkm",80.0f },		//0: プラタナス（高さ2100）。
-		{ "Assets/modelData/stage_tree_pack.tkm", "Assets/modelData/stage_tree_pack_collider.tkm",80.0f },		//1: 葉の大きい木（高さ1900）。
-		{ "Assets/modelData/stage_lemon_tree1.tkm", "Assets/modelData/stage_lemon_tree1_collider.tkm" ,50.0f },	//2: レモンの木その1（高さ1300）。
-		{ "Assets/modelData/stage_lemon_tree2.tkm", "Assets/modelData/stage_lemon_tree2_collider.tkm" ,50.0f },	//3: レモンの木その2（高さ1150）。
-	};
-	/** 木1本の置き方。 */
+	//木1本の置き方。
 	struct TreeData
 	{
 		int type;			//種類（TREE_KINDS の番号）。
@@ -27,20 +19,46 @@ namespace
 		float angleY;		//向き（度）。
 		bool hasCollider;	//当たり判定を作るか。壁の外の木は、リスが届かないので作らない。
 	};
-	/** 若木（小さな木）1本の置き方。 */
+	//若木（小さな木）1本の置き方。
 	struct SaplingData
 	{
 		Vector3 position;	//位置（根元）。
 		float scale;		//大きさ（1で高さ450）。
 		float angleY;		//向き（度）。
 	};
-	/** 岩1つの置き方。 */
+	//岩1つの置き方。
 	struct RockData
 	{
 		int type;			//形の種類（1〜3）。
 		Vector3 position;	//位置。
 		float scale;		//大きさ（岩のモデルは大きさ1くらい）。
 		float angleY;		//向き（度）。
+	};
+
+	//見えない壁（円筒）の半径と高さ。遊ぶ場所の平らな地面（半径1150）の少し外に置く。
+	const float WALL_RADIUS = 1230.0f;
+	const float WALL_HEIGHT = 600.0f;
+	//空の大きさ。空のモデルは半径10なので、800倍で半径8000。
+	//地面（2400四方）より大きく、カメラが描く一番遠い距離（10000）より小さくする。
+	const float SKY_SCALE = 800.0f;
+	const float SAPLING_RADIUS = 25.0f;		//草木の幹の太さ（大きさ１のとき）。
+	const float ROCK_RADIUS_RATE = 0.6f;	//岩の半径は大きさ*このくらいの値になる。
+	const float SKY_LUMINANCE = 0.3f;		//空の明るさ。
+	const float TREE_HEIGHT_RATE = 1.8f;	//木を縦にだけ伸ばす倍率。葉の下をカラスが飛べるように高くする。
+	const float ROCK_HEIGHT_RATE = 1.0f;	//岩の高さの倍率。
+	const float FALL_TIME = 1.5f;			//木が倒れるまでの時間（秒）。
+	const float FALL_ANGLE = 88.0f;			//倒れた時の角度。90だと地面に埋まるから少し前にする。
+	const float FALL_DELAY_MAX = 1.0f;		//倒れ始めるまでの待ち時間の最大。木ごとにばらばらにする。
+	const float SINK_TIME = 2.0f;			//倒れた木が地面に沈みきるまでの時間。
+	const float SINK_DEPTH = 400.0f;		//倒れた木の沈めるときの深さ。
+
+	//木の種類。TreeData の type は、この表の何番目かを表す。
+	const TreeKind TREE_KINDS[] =
+	{
+		{ "Assets/modelData/stage_plane_tree.tkm", "Assets/modelData/stage_plane_tree_collider.tkm",80.0f },	//0: プラタナス（高さ2100）。
+		{ "Assets/modelData/stage_tree_pack.tkm", "Assets/modelData/stage_tree_pack_collider.tkm",80.0f },	//1: 葉の大きい木（高さ1900）。
+		{ "Assets/modelData/stage_lemon_tree1.tkm", "Assets/modelData/stage_lemon_tree1_collider.tkm" ,50.0f },	//2: レモンの木その1（高さ1300）。
+		{ "Assets/modelData/stage_lemon_tree2.tkm", "Assets/modelData/stage_lemon_tree2_collider.tkm" ,50.0f },	//3: レモンの木その2（高さ1150）。
 	};
 	//木の置き場所。最初の5本は遊ぶ場所の中（隠れる場所）、残りは外の丘でぐるりと囲む。
 	//丘の上の木の高さは、地面の高さに合わせてある（モデルを作ったツールで計算した値）。
@@ -130,22 +148,6 @@ namespace
 	};
 	const char* SAPLING_FILE_PATH = "Assets/modelData/stage_lemon_sapling.tkm";
 	const char* SAPLING_COLLIDER_FILE_PATH = "Assets/modelData/stage_lemon_sapling_collider.tkm";
-	//見えない壁（円筒）の半径と高さ。遊ぶ場所の平らな地面（半径1150）の少し外に置く。
-	const float WALL_RADIUS = 1230.0f;
-	const float WALL_HEIGHT = 600.0f;
-	//空の大きさ。空のモデルは半径10なので、800倍で半径8000。
-	//地面（2400四方）より大きく、カメラが描く一番遠い距離（10000）より小さくする。
-	const float SKY_SCALE = 800.0f;
-	const float SAPLING_RADIUS = 25.0f;		//草木の幹の太さ（大きさ１のとき）。
-	const float ROCK_RADIUS_RATE = 0.6f;		//岩の半径は大きさ*このくらいの値になる。
-	const float SKY_LUMINANCE = 0.3f;	//空の明るさ。
-	const float TREE_HEIGHT_RATE = 1.8f;	//木を縦にだけ伸ばす倍率。葉の下をカラスが飛べるように高くする。
-	const float ROCK_HEIGHT_RATE = 1.0f;	//岩の高さの倍率。
-	const float FALL_TIME = 1.5f;			//木が倒れるまでの時間（秒）。
-	const float FALL_ANGLE = 88.0f;			//倒れた時の角度。90だと地面に埋まるから少し前にする。
-	const float FALL_DELAY_MAX = 1.0f;		//倒れ始めるまでの待ち時間の最大。木ごとにばらばらにする。
-	const float SINK_TIME = 2.0f;			//倒れた木が地面に沈みきるまでの時間。
-	const float SINK_DEPTH = 400.0f;		//倒れた木の沈めるときの深さ。
 	const int TREE_NUM = sizeof(TREE_TABLE) / sizeof(TREE_TABLE[0]);
 	const int SAPLING_NUM = sizeof(SAPLING_TABLE) / sizeof(SAPLING_TABLE[0]);
 	const int ROCK_NUM = sizeof(ROCK_TABLE) / sizeof(ROCK_TABLE[0]);

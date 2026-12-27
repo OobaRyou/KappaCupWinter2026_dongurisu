@@ -7,9 +7,8 @@ public:
 	void Render(RenderContext& rc);
 private:
 	FontRender m_fontRender;
+
 	Vector3 m_position;
 	float m_timer=0.0f;
-
-
 };
 

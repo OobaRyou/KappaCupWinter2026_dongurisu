@@ -7,17 +7,30 @@
 #include "Stage.h"
 #include "SoundType.h"
 namespace {
-	/** モデルの原点は足元より上にあるので、表示するときにこの分だけ上げて足を地面に合わせる。 */
+	//木や地面を探す光線を、近い当たりへ縮めながら何回やり直すか（エンジンの光線は一番近い当たりを返さないことがあるため）。
+	const int AIM_RAY_RETRY = 4;
+	//弾の最大保有数
+	const int MAX_AMMO = 50;
+	//最大HP
+	const int MAX_HP = 50;
+	//一回の回復で使うどんぐりの数。、
+	const int HEAL_AMMO_COST = 10;
+	//一回の恢復で増えるHP
+	const int HEAL_AMOUNT = 15;
+	//押し出しで調べる向きの数。
+	const int PUSH_OUT_DIRECTIONS = 8;
+
+	//モデルの原点は足元より上にあるので、表示するときにこの分だけ上げて足を地面に合わせる。
 	const float MODEL_FOOT_OFFSET = 9.4f;
-	/** 歩きの速さ。 */
+	//歩きの速さ。
 	const float WALK_SPEED = 60.0f;
-	/** ダッシュの速さ。 */
+	//ダッシュの速さ。
 	const float DASH_SPEED = 240.0f;
-	/** ジャンプの初速(1秒あたり)。重力と合わせて、滞空が約0.45秒・高さが約30になる。 */
+	//ジャンプの初速(1秒あたり)。重力と合わせて、滞空が約0.45秒・高さが約30になる。
 	const float JUMP_SPEED = 270.0f;
-	/** 重力加速度(1秒あたり)。ジャンプアニメの空中の長さ(約0.45秒)に合わせた値。 */
+	//重力加速度(1秒あたり)。ジャンプアニメの空中の長さ(約0.45秒)に合わせた値。
 	const float GRAVITY = 1200.0f;
-	/** 1フレームの時間(秒)。 */
+	//1フレームの時間(秒)。
 	const float DELTA_TIME =1.0f / 60.0f;
 	//発射位置高さ
 	const float MOUTH_HEIGHT = 12.0f;
@@ -31,16 +44,6 @@ namespace {
 	const float AIM_ENEMY_RADIUS = 30.0f;
 	//照準の先が口より手前すぎると横に撃ってしまうので、口よりこれだけ奥を最低にする。
 	const float AIM_MIN_DISTANCE_FROM_MOUTH = 30.0f;
-	//木や地面を探す光線を、近い当たりへ縮めながら何回やり直すか（エンジンの光線は一番近い当たりを返さないことがあるため）。
-	const int AIM_RAY_RETRY = 4;
-	//弾の最大保有数
-	const int MAX_AMMO = 50;
-	//最大HP
-	const int MAX_HP = 50;
-	//一回の回復で使うどんぐりの数。、
-	const int HEAL_AMMO_COST = 10;
-	//一回の恢復で増えるHP
-	const int HEAL_AMOUNT = 15;
 	//無敵時間
 	const float INVINCIBLE_TIME = 1.0f;
 	const float HIT_SPARK_HEIGHT = 20.0f;	//当たったときの火花を出す高さ。
@@ -69,14 +72,12 @@ namespace {
 	const float PUSH_OUT_DISTANCE = 5.5f;
 	//地上にいるとき、足元のこの距離に地面がなければ、段差から降りたと判断する。
 	const float GROUND_SNAP_CHECK = 5.0f;
-	//押し出しで調べる向きの数。
-	const int PUSH_OUT_DIRECTIONS = 8;
 	//撃っている間足を遅くする
 	const float GUN_SPEED = 0.7f;
 	//リスまでの距離の地図で、ゴールを0にする半径。1マスの対角線の半分（35）より大きくして、必ず１マスは入るようにする。
 	const float PLAYER_GOAL_RADIUS = 40.0f;
 	const float CLIMB_CHECK_DISTANCE = 35.0f;	//登れるかを地図で調べる位置の、前への距離。
-	const float DANCE_TURN_RATE = 0.1f;	//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
+	const float DANCE_TURN_RATE = 0.1f;			//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
 }
 bool Player::Start()
 {
@@ -439,10 +440,10 @@ void Player::Fire()
 		float pitchAngle = (pitcht * 2.0f - 1.0f) * bulletType.spreadAngle;
 		Vector3 fragmentDirection = direction;
 		Quaternion yaw;
-		yaw.SetRotationDeg(Vector3::Up, yawAngle);                  //真上を軸に回す → 左右に振れる。
+		yaw.SetRotationDeg(Vector3::Up, yawAngle);	//真上を軸に回す → 左右に振れる。
 		yaw.Apply(fragmentDirection);
 		Quaternion pitch;
-		pitch.SetRotationDeg(g_camera3D->GetRight(), pitchAngle);   //カメラの右向きを軸に回す → 上下に振れる。
+		pitch.SetRotationDeg(g_camera3D->GetRight(), pitchAngle);	//カメラの右向きを軸に回す → 上下に振れる。
 		pitch.Apply(fragmentDirection);
 		Bullet* bullet = m_bulletPool->Get(m_bulletType);
 		if (bullet != nullptr)

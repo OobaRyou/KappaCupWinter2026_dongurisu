@@ -3,28 +3,27 @@
 
 namespace
 {
-	const float SCREEN_WIDTH = 1920.0f;		//画面の幅。
-	const float SCREEN_HEIGHT = 1080.0f;	//画面の高さ。
-	const float SHOW_TIME = 3.0f;			//警告を出しておく時間（秒）。
-
-	const float BAND_WIDTH = 1024.0f;		//テープの画像1枚の幅。
-	const float BAND_HEIGHT = 192.0f;		//テープの画像1枚の高さ。
-
-	/** テープ1本の置き方。 */
+	//テープ1本の置き方。
 	struct TapeSetting
 	{
 		float angle;	//傾き（度）。0で水平、プラスで右上がり、マイナスで右下がり。
 		Vector3 center;	//テープが通る点。
 		float speed;	//流れる速さ（1秒に動く量）。プラスでテープの右の方へ、マイナスで左の方へ流れる。
 	};
-	/** テープの置き方の表。後の行ほど上に重なって描かれるので、まん中のテープは最後に書く。 */
-	const TapeSetting TAPE_SETTINGS[] = {
-		{   0.0f, Vector3(   0.0f,    0.0f, 0.0f), -600.0f },	//まん中のテープ。水平で、左へ流れる。
-	};
 
+	const float SCREEN_WIDTH = 1920.0f;		//画面の幅。
+	const float SCREEN_HEIGHT = 1080.0f;	//画面の高さ。
+	const float SHOW_TIME = 3.0f;			//警告を出しておく時間（秒）。
+	const float BAND_WIDTH = 1024.0f;		//テープの画像1枚の幅。
+	const float BAND_HEIGHT = 192.0f;		//テープの画像1枚の高さ。
 	const float RED_ALPHA_CENTER = 0.375f;	//赤い画面の不透明度のまん中。
 	const float RED_ALPHA_RANGE = 0.125f;	//不透明度をまん中から上下させる幅。0.25～0.5で点滅する。
 	const float RED_BLINK_SPEED = 12.0f;	//点滅の速さ。大きいほど速く点滅する。
+
+	//テープの置き方の表。後の行ほど上に重なって描かれるので、まん中のテープは最後に書く。
+	const TapeSetting TAPE_SETTINGS[] = {
+		{   0.0f, Vector3(   0.0f,    0.0f, 0.0f), -600.0f },	//まん中のテープ。水平で、左へ流れる。
+	};
 }
 
 bool BossWarning::Start()

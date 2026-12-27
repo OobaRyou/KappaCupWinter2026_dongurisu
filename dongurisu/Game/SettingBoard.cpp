@@ -4,30 +4,32 @@
 #include "SoundType.h"
 namespace
 {
-	const float BOARD_WIDTH = 1200.0f;			//看板の幅。
-	const float BOARD_HEIGHT = 960.0f;			//看板の高さ。
-	const float BOARD_X = 320.0f;				//看板の x。メニューの看板の右の、空いている所。
-	const float BOARD_SHOW_Y = 540.0f;			//下りきったときの、看板の上のはしの y。
-	const float BOARD_HIDE_Y = BOARD_SHOW_Y + BOARD_HEIGHT;	//かくれているときの、看板の上のはしの y。
-	const Vector2 BOARD_PIVOT = Vector2(0.5f, 1.0f);		//看板の基準点。上のまん中。
-	const float BOARD_MOVE_TIME = 0.4f;			//看板が下りる・上がるのにかかる時間（秒）。
-	/** 項目の名前の画像。EnItem と同じ順に並べる。 */
+	//項目の一番小さい値。カメラは0だと回らなくなるので、1にする。
+	const int VALUE_MIN[] = { 0, 0, 1 };
+
+	const float BOARD_WIDTH = 1200.0f;							//看板の幅。
+	const float BOARD_HEIGHT = 960.0f;							//看板の高さ。
+	const float BOARD_X = 320.0f;								//看板の x。メニューの看板の右の、空いている所。
+	const float BOARD_SHOW_Y = 540.0f;							//下りきったときの、看板の上のはしの y。
+	const float BOARD_HIDE_Y = BOARD_SHOW_Y + BOARD_HEIGHT;		//かくれているときの、看板の上のはしの y。
+	const float BOARD_MOVE_TIME = 0.4f;							//看板が下りる・上がるのにかかる時間（秒）。
+	const float LABEL_WIDTH = 380.0f;							//名前の画像の幅。
+	const float LABEL_HEIGHT = 80.0f;							//名前の画像の高さ。
+	const float LABEL_X = 10.0f;								//名前の x。
+	const float ITEM_OFFSET_Y[] = { 320.0f, 460.0f, 600.0f };	//看板の上のはしから、それぞれの項目までの下向きの長さ。
+	const float ACORN_SIZE = 56.0f;								//どんぐりの大きさ（たて・よこ同じ）。
+	const float ACORN_X = 280.0f;								//1つ目のどんぐりの x。
+	const float ACORN_INTERVAL = 56.0f;							//となりのどんぐりまでの長さ。
+
+	const Vector2 BOARD_PIVOT = Vector2(0.5f, 1.0f);	//看板の基準点。上のまん中。
+	//項目の名前の画像。EnItem と同じ順に並べる。
 	const char* LABEL_FILE_PATHS[] = {
 		"Assets/sprite/setting_bgm.DDS",
 		"Assets/sprite/setting_se.DDS",
 		"Assets/sprite/setting_camera.DDS",
 	};
-	const float LABEL_WIDTH = 380.0f;			//名前の画像の幅。
-	const float LABEL_HEIGHT = 80.0f;			//名前の画像の高さ。
-	const float LABEL_X = 10.0f;				//名前の x。
-	const float ITEM_OFFSET_Y[] = { 320.0f, 460.0f, 600.0f };	//看板の上のはしから、それぞれの項目までの下向きの長さ。
-	const float ACORN_SIZE = 56.0f;				//どんぐりの大きさ（たて・よこ同じ）。
-	const float ACORN_X = 280.0f;				//1つ目のどんぐりの x。
-	const float ACORN_INTERVAL = 56.0f;			//となりのどんぐりまでの長さ。
 	const Vector4 NOT_SELECT_COLOR = Vector4(0.55f, 0.55f, 0.55f, 1.0f);	//選んでいない名前にかける色。暗くする。
 	const Vector4 ACORN_OFF_COLOR = Vector4(0.1f, 0.1f, 0.1f, 1.0f);		//光っていないどんぐりにかける色。
-	/** 項目の一番小さい値。カメラは0だと回らなくなるので、1にする。 */
-	const int VALUE_MIN[] = { 0, 0, 1 };
 }
 bool SettingBoard::Start()
 {
