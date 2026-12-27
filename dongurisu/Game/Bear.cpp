@@ -23,8 +23,8 @@ namespace
 
 	const float BEAR_SCALE = 1.0;					//大きさ。出してから目で合わせる。
 	const float ANIMATION_INTERPOLATE_TIME = 0.2f;	//アニメーションを切り替えるときの補間時間。
-	const float WALK_SPEED = 60.0f;					//巣へ歩く速さ。
-	const float CHASE_SPEED = 90.0f;				//リスを追う速さ。
+	const float WALK_SPEED = 120.0f;				//巣へ歩く速さ。
+	const float CHASE_SPEED = 180.0f;				//リスを追う速さ。
 	const float NOTICE_DISTANCE = 400.0f;			//リスがこれより近いと、リスをおう。
 	const float GIVE_UP_DISTANCE = 600.0f;			//リスがこれより遠くなると巣へ注意を向ける。
 	const float ATTACK_RANGE = 200.0f;				//リスがこれより近いと攻撃の予告に入る。
@@ -416,7 +416,6 @@ void Bear::MoveTo(const Vector3& target, float speed)
 	{
 		move = distance;
 	}
-	m_position += m_forward * move;
 	m_position += m_forward * move;
 
 	//岩と巣の木に重なっていたら、外へ押し出す。
