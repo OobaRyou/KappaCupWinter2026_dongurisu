@@ -45,6 +45,7 @@ private:
 	FontRender m_countTextRender;	//次のウェーブまでの残り時間の文字。
 	FontRender m_nextTextRender;	//次に何が来るかの文字。
 	FontRender m_tipTextRender;		//やるとよいことの文字。
+	FontRender m_unlockTextRender;	//新しく使えるようになった弾の文字。
 
 	EnWaveState m_state = EnWaveState::spawning;	//今の状態。
 	int m_waveNo = 0;								//今のウェーブの番号（0から数える）。
@@ -54,5 +55,6 @@ private:
 	float m_waveTextTimer = 0.0f;					//文字を出しておく残り時間（秒）。0以下なら出さない。
 	int m_crowSpawnCount = 0;						//今のウェーブで出したカラスの数。
 	float m_startGuideTimer = 0.0f;					//ゲームが始まったときの説明を出しておく残り時間（秒）。
+	bool m_isUnlockTextShown = false;				//休みの間に、新しい弾の文字を出すか。
 };
 

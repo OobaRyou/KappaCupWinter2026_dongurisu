@@ -76,6 +76,10 @@ public:
 	void Heal();
 	/** 今の弾の種類を取得する。 */
 	Bullet::EnBulletType GetBulletType() const;
+	/** 使える弾の種類を1つ増やす。増やせたら true、もう全部使えるなら false を返す。 */
+	bool UnlockNextBullet();
+	/** 使える弾の種類の数を取得する。弾を選ぶカードの表示に使う。 */
+	int GetUnlockedBulletNum() const;
 	/** 弾の種類を切り替える。direction が 1 なら次、-1 なら前の種類にする。端まで行ったら反対の端に回る。 */
 	void SwitchBulletType(int direction);
 	/** 別のマスに移ったらヘビが追いかけるためのリスとの距離の地図を作り直す。 */
@@ -110,5 +114,6 @@ public:
 	BulletPool* m_bulletPool = nullptr;
 	int m_lastCellX = -1;	//最後に地図を作った時にいたマス。-1ならまだ作っていない。
 	int m_lastCellZ = -1;
+	int m_unlockedBulletNum = 1;	//使える弾の種類の数。最初はどんぐりだけ。弾は EnBulletType の並びの順に増える。
 };
 

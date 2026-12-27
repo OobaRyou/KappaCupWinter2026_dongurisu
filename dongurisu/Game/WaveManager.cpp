@@ -1,8 +1,9 @@
 ﻿#include "stdafx.h"
 #include "WaveManager.h"
-#include"Snake.h"
-#include"Crow.h"
-#include"Enemy.h"
+#include "Snake.h"
+#include "Crow.h"
+#include "Enemy.h"
+#include "player.h"
 #include "SoundType.h"
 namespace
 {
@@ -23,6 +24,8 @@ namespace
 	const float NEXT_TEXT_SCALE = 1.2f;
 	const float TIP_TEXT_Y = 310.0f;	//やるとよいこと。
 	const float TIP_TEXT_SCALE = 1.0f;
+	const float UNLOCK_TEXT_Y = 120.0f;	//新しい弾の文字の高さ。「WAVE CLEAR!」と重ならないように、その下に出す。
+	const float UNLOCK_TEXT_SCALE = 1.3f;
 	//フォントの字1つの幅（大きさ1のとき）。半角の英数字は、ひらがなや漢字の半分になる。
 	const float FULL_CHAR_WIDTH = 44.0f;
 	const float HALF_CHAR_WIDTH = 22.0f;
@@ -54,8 +57,9 @@ namespace
 	//ボスが来る前の説明。何が来るかは、警告と登場で見せたいので、ここではぼかす。
 	const wchar_t* BOSS_NEXT_TEXT = L"森の奥から、何かが近づいてくる";
 	const wchar_t* BOSS_TIP_TEXT = L"今のうちに、どんぐりを満タンにしよう";
-	const Vector4 TIP_TEXT_COLOR = Vector4(1.0f, 0.9f, 0.4f, 1.0f);	//やるとよいことの色（黄色）。
-	const wchar_t HALF_CHAR_END = 0x80;								//文字の番号がこれより小さければ、半角の英数字や記号。
+	const Vector4 TIP_TEXT_COLOR = Vector4(1.0f, 0.9f, 0.4f, 1.0f);		//やるとよいことの色（黄色）。
+	const Vector4 UNLOCK_TEXT_COLOR = Vector4(1.0f, 0.6f, 0.2f, 1.0f);	//新しい弾の文字の色（オレンジ）。
+	const wchar_t HALF_CHAR_END = 0x80;									//文字の番号がこれより小さければ、半角の英数字や記号。
 
 	//文字を入れて、画面の横のまん中に置く。FontRenderの位置は文字の左上なので、幅の半分だけ左へずらす。
 	void SetCenterText(FontRender& fontRender, const wchar_t* text, float y, float scale)
@@ -90,6 +94,8 @@ bool WaveManager::Start()
 	m_countTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
 	m_nextTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
 	m_tipTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_unlockTextRender.SetShadowParam(true, 2.0f, Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	m_unlockTextRender.SetColor(UNLOCK_TEXT_COLOR);
 	m_tipTextRender.SetColor(TIP_TEXT_COLOR);
 	//始まったときは、最初のウェーブの説明を少しの間だけ出す。
 	SetGuideText(0);
@@ -162,6 +168,18 @@ void WaveManager::Update()
 			//休みの間に、次のウェーブの説明を出す。
 			SetGuideText(m_waveNo + 1);
 			UpdateCountText();
+			// クリアしたごほうびに、新しい弾を使えるようにする。
+				m_isUnlockTextShown = false;
+			Player* player = FindGO<Player>("player");
+			if (player != nullptr && player->UnlockNextBullet())
+			{
+				//増えた弾は、使える中で一番うしろの種類。
+				Bullet::EnBulletType newType = static_cast<Bullet::EnBulletType>(player->GetUnlockedBulletNum() - 1);
+				wchar_t text[64];
+				swprintf_s(text, L"新しい弾 %ls が使えるようになった", Bullet::GetTypeData(newType).name);
+				SetCenterText(m_unlockTextRender, text, UNLOCK_TEXT_Y, UNLOCK_TEXT_SCALE);
+				m_isUnlockTextShown = true;
+			}
 		}
 		break;
 	}
@@ -287,6 +305,10 @@ void WaveManager::Render(RenderContext& rc)
 	if (m_state == EnWaveState::spawning || m_state == EnWaveState::waiting)
 	{
 		m_enemyCount.Draw(rc);
+	}
+	if (m_isUnlockTextShown)
+	{
+		m_unlockTextRender.Draw(rc);
 	}
 }
 bool WaveManager::Finished()

@@ -383,11 +383,31 @@ Bullet::EnBulletType Player::GetBulletType() const
 }
 void Player::SwitchBulletType(int direction)
 {
-	const int typeNum = static_cast<int>(Bullet::EnBulletType::Num);
+	//1種類しか使えないときは、切り替える先が無いので何もしない（音も鳴らさない）。
+	if (m_unlockedBulletNum <= 1)
+	{
+		return;
+	}
+	//使える種類の中だけで回す。弾は並びの順に増えるので、前から m_unlockedBulletNum 個が使える弾になる。
 	//-1 のとき 0 から戻ると -1 になって配列の外を指すので、種類の数を足してから余りをとる。
-	int next = (static_cast<int>(m_bulletType) + direction + typeNum) % typeNum;
+	int next = (static_cast<int>(m_bulletType) + direction + m_unlockedBulletNum) % m_unlockedBulletNum;
 	m_bulletType = static_cast<Bullet::EnBulletType>(next);
 	PlaySE(EnSoundType::BulletSwitch);
+}
+bool Player::UnlockNextBullet()
+{
+	const int typeNum = static_cast<int>(Bullet::EnBulletType::Num);
+	//もう全部使えるなら、増やさない。
+	if (m_unlockedBulletNum >= typeNum)
+	{
+		return false;
+	}
+	m_unlockedBulletNum++;
+	return true;
+}
+int Player::GetUnlockedBulletNum() const
+{
+	return m_unlockedBulletNum;
 }
 void Player::Fire()
 {

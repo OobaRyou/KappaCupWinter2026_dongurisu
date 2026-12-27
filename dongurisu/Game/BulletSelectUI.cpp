@@ -17,6 +17,7 @@ namespace {
 	const float FRONT_SCALE = 1.0f;			//一番前のカードの大きさ。
 	const float BACK_BRIGHTNESS = 0.4f;		//一番奥のカードの明るさ。
 	const float FRONT_BRIGHTNESS = 1.0f;	//一番前のカードの明るさ。
+	const float LOCKED_BRIGHTNESS = 0.15f;	//まだ使えない弾のカードの明るさ（影だけ見せる）。
 
 	//カードの画像。並びは Bullet::EnBulletType と同じにする。 
 	const char* CARD_FILE_PATHS[] = {
@@ -65,6 +66,12 @@ void BulletSelectUI::Update()
 		}
 		m_prevBulletType = bulletType;
 	}
+	//使える種類の数。リスがいないときは全部使えることにする。
+	int unlockedNum = BULLET_TYPE_NUM;
+	if (m_player != nullptr)
+	{
+		unlockedNum = m_player->GetUnlockedBulletNum();
+	}
 	//目標の角度に少しずつ近づける。
 	m_angle += (m_targetAngle - m_angle) * ROTATE_RATE;
 	for (int i = 0;i < BULLET_TYPE_NUM;i++)
@@ -79,7 +86,11 @@ void BulletSelectUI::Update()
 		position.x += sinf(angle) * CARD_RADIUS;
 		float scale = BACK_SCALE + (FRONT_SCALE - BACK_SCALE) * depth;
 		float brightness = BACK_BRIGHTNESS + (FRONT_BRIGHTNESS - BACK_BRIGHTNESS) * depth;
-
+		//まだ使えない弾は、暗くして影だけ見せる。
+		if (i >= unlockedNum)
+		{
+			brightness = LOCKED_BRIGHTNESS;
+		}
 		m_cardRenders[i].SetPosition(position);
 		m_cardRenders[i].SetScale(Vector3(scale, scale, 1.0f));
 		m_cardRenders[i].SetMulColor(Vector4(brightness, brightness, brightness, 1.0f));
