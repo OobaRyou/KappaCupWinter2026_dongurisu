@@ -28,7 +28,4 @@ inline float GetCameraSpeedRate()
 {
 	return static_cast<float>(GetSetting().cameraSpeed) / CAMERA_SPEED_DEFAULT;
 }
-class Setting
-{
-};
 

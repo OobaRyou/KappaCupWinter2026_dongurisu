@@ -10,7 +10,6 @@
 #include "Stage.h"
 #include"Result.h"
 #include "BossWarning.h"
-#include"Crow.h"
 #include"Bear.h"
 #include"Snake.h"
 #include"EffectType.h"
@@ -116,9 +115,6 @@ bool Game::Start()
 	PlayBGM(EnSoundType::BgmBattle);
 	//ゲームカメラのオブジェクトを作る。
 	gameCamera = NewGO<GameCamera>(0, "gamecamera");
-	//crow = NewGO<Crow>(0, "enemy");
-
-	m_modelRender.Init("Assets/modelData/Squirrel.tkm");
 
 	//巣の木を作る。幹が太いので、リスと重ならないように離して置く。
 	nest = NewGO<Nest>(0, "nest");

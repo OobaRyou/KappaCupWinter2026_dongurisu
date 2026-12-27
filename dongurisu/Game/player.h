@@ -32,8 +32,6 @@ public:
 	void Jump();
 	/** 回転処理。 */
 	void Rotation();
-	/** ステート管理。 */
-	void ManageState();
 	/** アニメーションの再生。 */
 	void PlayAnimation();
 	/** 弾発射 */

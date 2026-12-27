@@ -11,7 +11,6 @@ class Stage;
 class GameUI;
 class BulletSelectUI;
 class BossWarning;
-class Crow;
 class Bear;
 class Loading;
 class Game : public IGameObject
@@ -28,7 +27,6 @@ public:
 	Player* player = nullptr;
 	Nest* nest = nullptr;
 	WaveManager* waveManager = nullptr;
-	Crow*crow=nullptr;
 private:
 	/** 勝ち負けを調べる。決まってから少し待って、結果画面へ進む。 */
 	void CheckGameEnd();
@@ -37,9 +35,6 @@ private:
 	/** クマに勝ったときに、残っているヘビもいっしょに倒す。 */
 	void DefeatRemainingEnemies();
 
-	ModelRender m_modelRender;
-
-	Vector3 m_pos;
 	GameCamera* gameCamera = nullptr;
 	Stage* m_stage = nullptr;					//ステージ。消すときのために覚えておく。
 	BulletPool* m_bulletPool = nullptr;			//弾。

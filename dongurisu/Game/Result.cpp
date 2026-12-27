@@ -22,7 +22,6 @@ namespace
 	const float BOARD_SHOW_Y = 540.0f;						//下りきったときの、看板の上のはしの y。
 	const float BOARD_HIDE_Y = BOARD_SHOW_Y + BOARD_HEIGHT;	//かくれているときの y。
 	const float BOARD_DOWN_TIME = 0.6f;						//下りるのにかかる時間（秒）。
-	const float LINE_X = -210.0f;							//成績の文字の左はしの x。
 	const float ACORN_X[] = { -100.0f, 0.0f, 100.0f };		//どんぐりの x。左から順。
 	const float ACORN_Y = -180.0f;							//どんぐりの y。
 	const float ACORN_SIZE = 84.0f;							//どんぐりの大きさ（たて・よこ同じ）。

@@ -43,15 +43,6 @@ void InputHelper::Update()
 
 }
 
-bool InputHelper::IsMoving() const
-{
-	if (m_isPadConnected)
-	{	//パッド：スティックを少しでも倒していれば移動中。
-		return m_stickStrength > 0.0f;
-	}
-	return g_pad[0]->GetLStickXF() != 0.0f || g_pad[0]->GetLStickYF() != 0.0f;
-
-}
 bool InputHelper::IsDash()const
 {
 	if (!m_isPadConnected)
@@ -67,11 +58,6 @@ bool InputHelper::IsJumpTrigger()const
 //Bボタン（キーボードは	K)押しっぱなしで連続ジャンプしないよう、押した瞬間だけtrue。
 	return g_pad[0]->IsTrigger(enButtonB);
 }
-float InputHelper::GetStickStrength()const
-{
-	return m_stickStrength;
-}
-
 bool InputHelper::IsFirePress()const
 {
 	if (m_isPadConnected)

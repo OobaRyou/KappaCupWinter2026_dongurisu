@@ -216,9 +216,8 @@ int WaveManager::CountRemaining()
 		return 0;
 	}
 	const WaveData& wave = WAVE_TABLE[m_waveNo];
+	//まだ出していない数（ヘビとカラス）と、場にいる数を足すと、まだ倒していない数になる。
 	return (wave.enemyNum - m_spawnCount) + (wave.crowNum - m_crowSpawnCount) + CountEnemies();
-	//まだ出していない数と、場にいる数を足すと、まだ倒していない数になる。
-	return (WAVE_TABLE[m_waveNo].enemyNum - m_spawnCount) + CountEnemies();
 }
 int WaveManager::CountEnemies()
 {

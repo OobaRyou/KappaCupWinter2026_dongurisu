@@ -6,14 +6,10 @@ class InputHelper
 public:
 	/** 毎フレームの最初に呼ぶ。パッドの状態を読み直す。 */
 	void Update();
-	/** 移動の入力があるか。 */
-	bool IsMoving() const;
 	/** ダッシュするか。 */
 	bool IsDash() const;
 	/** ジャンプボタンを押した瞬間か。 */
 	bool IsJumpTrigger() const;
-	/** 左スティックの倒し具合(0〜1)。確認の表示用。 */
-	float GetStickStrength() const;
 	/** 発射ボタンを押したかどうか */
 	bool IsFirePress()const;
 	/** 前の弾に切り替えるボタンを押した瞬間か（パッドはLB、キーボードではQきー）。 */

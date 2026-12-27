@@ -100,7 +100,6 @@ bool Title::Start()
 	}
 	//どんぐりの印。最初はスタートの横に置く。
 	m_acornRender.Init("Assets/sprite/menu_cursor.DDS", MENU_CURSOR_SIZE, MENU_CURSOR_SIZE);
-	m_acornRender.Init("Assets/sprite/menu_cursor.DDS", MENU_CURSOR_SIZE, MENU_CURSOR_SIZE);
 	SetMenuPosition();
 	//あそびかたの看板。最初は画面の上の外にかくしておく。
 	m_howToBoardRender.Init("Assets/sprite/title_howto_board.DDS", HOWTO_BOARD_WIDTH, HOWTO_BOARD_HEIGHT);
