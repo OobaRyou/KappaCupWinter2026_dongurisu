@@ -225,6 +225,10 @@ void Title::Update()
 				FindGO<Fade>("fade")->StartFadeOut();
 				m_state = EnState::FadeOut;
 				break;
+			case EnMenu::HowTo:
+				PlaySE(EnSoundType::Decide);
+				m_state = EnState::HowTo;
+				break;
 			case EnMenu::Menu:
 				PlaySE(EnSoundType::Decide);
 				m_settingBoard = NewGO<SettingBoard>(0, "settingBoard");
