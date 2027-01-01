@@ -168,8 +168,8 @@ void WaveManager::Update()
 			//休みの間に、次のウェーブの説明を出す。
 			SetGuideText(m_waveNo + 1);
 			UpdateCountText();
-			// クリアしたごほうびに、新しい弾を使えるようにする。
-				m_isUnlockTextShown = false;
+			//クリアしたごほうびに、新しい弾を使えるようにする。
+			m_isUnlockTextShown = false;
 			Player* player = FindGO<Player>("player");
 			if (player != nullptr && player->UnlockNextBullet())
 			{
@@ -237,6 +237,8 @@ int WaveManager::CountEnemies()
 }
 void WaveManager::Nextwave()
 {
+	//休みが終わったので、新しい弾の文字を消す。最後のウェーブのあと（ボスの前）もここを通る。
+	m_isUnlockTextShown = false;
 	m_waveNo++;
 	//最後のウェーブが終わったら、Finishedにする。
 	if (m_waveNo >= CLERE_WAVE)
