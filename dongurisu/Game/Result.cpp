@@ -2,6 +2,7 @@
 #include "Result.h"
 #include "Title.h"
 #include "Stage.h"
+#include "Fade.h"
 #include "SoundType.h"
 namespace
 {
@@ -113,11 +114,18 @@ void Result::Update()
 		}
 		return;
 	}
-	//全部出たら、ボタンでタイトルへもどる。
-	if (g_pad[0]->IsTrigger(enButtonA))
+	//ボタンを押したら、落ち葉で画面をかくし始める。かくしている途中は、もう一度押しても何もしない。
+	Fade* fade = FindGO<Fade>("fade");
+	if (g_pad[0]->IsTrigger(enButtonB) && fade->IsIdle())
 	{
 		PlaySE(EnSoundType::Decide);
+		fade->StartFadeOut();
+	}
+	//全部かくれたら、タイトルへもどる。
+	if (fade->IsCovered())
+	{
 		NewGO<Title>(0, "title");
+		fade->StartFadeIn();
 		DeleteGO(this);
 	}
 }

@@ -13,6 +13,7 @@ public:
 		Menu,		//メニュー
 		HowTo,		//あそびかたを見ている。
 		Setting,	//設定を変えている。
+		FadeOut,	//ゲームへ切り替える前に、画面をかくしている。
 	};
 	enum class EnMenu :int
 	{

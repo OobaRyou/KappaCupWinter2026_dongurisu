@@ -4,6 +4,7 @@
 #include"Stage.h"
 #include "SoundType.h"
 #include "SettingBoard.h"
+#include "Fade.h"
 namespace {
 	const float CAMERA_NEAR = 1.0f;			//これより近くは描かない。
 	const float CAMERA_FAR = 10000.0f;		//これより遠くは描かない。
@@ -220,11 +221,9 @@ void Title::Update()
 			{
 			case EnMenu::Start:
 				PlaySE(EnSoundType::Decide);
-				StartGame();
-				break;
-			case EnMenu::HowTo:
-				PlaySE(EnSoundType::Decide);
-				m_state = EnState::HowTo;
+				//すぐには切り替えず、落ち葉で画面をかくし始める。
+				FindGO<Fade>("fade")->StartFadeOut();
+				m_state = EnState::FadeOut;
 				break;
 			case EnMenu::Menu:
 				PlaySE(EnSoundType::Decide);
@@ -256,6 +255,15 @@ void Title::Update()
 		}
 		break;
 	}
+	case EnState::FadeOut:
+	{
+		//画面が全部かくれたら、ゲームへ切り替える。
+		if (FindGO<Fade>("fade")->IsCovered())
+		{
+			StartGame();
+		}
+		break;
+	}
 	}
 	UpdateHowToBoard();
 	m_logoRender.SetPosition(Vector3(LOGO_POSITION.x, m_logoHeight, 0.0f));
@@ -264,8 +272,7 @@ void Title::Update()
 
 void Title::StartGame()
 {
-	if (g_pad[0]->IsTrigger(enButtonB))
-	{
+	
 		//ゲームは自分で森を作るので、タイトルの森を先に消して、2つ重ならないようにする。
 		DeleteGO(m_stage);
 		//デストラクタでもう一度消さないように、消したことを覚えておく。
@@ -276,8 +283,10 @@ void Title::StartGame()
 			m_animals[i] = nullptr;
 		}
 		NewGO<Game>(0, "game");
+		//ゲームの画面ができたので、また見せる。
+		FindGO<Fade>("fade")->StartFadeIn();
 		DeleteGO(this);
-	}
+	
 }
 void Title::UpdateHowToBoard()
 {

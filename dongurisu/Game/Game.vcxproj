@@ -233,6 +233,7 @@
     <ClCompile Include="DamageNumber.cpp" />
     <ClCompile Include="Dropping.cpp" />
     <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="Fade.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="GridMap.cpp" />
@@ -267,6 +268,7 @@
     <ClInclude Include="DamageNumber.h" />
     <ClInclude Include="Dropping.h" />
     <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Fade.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="GridMap.h" />

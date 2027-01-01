@@ -5,8 +5,11 @@
 #include<dxgidebug.h>
 #include"Title.h"
 #include "Game.h"
-
-
+#include "Fade.h"
+namespace
+{
+	const int FADE_PRIORITY = 20;	//フェードの優先度。ロード画面（10）より大きくして、一番手前に描く。
+}
 
 void ReportLiveObjects()
 {
@@ -32,7 +35,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	//////////////////////////////////////
 	// ここから初期化を行うコードを記述する。
 	//////////////////////////////////////
-
+	//画面を切り替えるときの落ち葉。どの画面にも消されないように、ここで1つだけ作る。
+	NewGO<Fade>(FADE_PRIORITY, "fade");
 	//Gameクラスのオブジェクトを作成。
 	NewGO<Title>(0, "title");
 	g_renderingEngine->SetDirectionLight(0, Vector3(0.0f, -1.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f));

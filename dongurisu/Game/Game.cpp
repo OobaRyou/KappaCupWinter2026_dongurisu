@@ -12,6 +12,7 @@
 #include "BossWarning.h"
 #include"Bear.h"
 #include"Snake.h"
+#include"Fade.h"
 #include"EffectType.h"
 #include "SoundType.h"
 #include"Loading.h"
@@ -110,8 +111,8 @@ bool Game::Start()
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDive), u"Assets/effect/danger_dive.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDiveFill), u"Assets/effect/danger_dive_fill.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::HitSpark), u"Assets/effect/hit_spark.efkefc");
-	//音を読み込んで、ウェーブ中の曲を流す。タイトルでもう読んであれば、読み込みは飛ばされる。
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::Dust), u"Assets/effect/dust.efkefc");
+	//音を読み込んで、ウェーブ中の曲を流す。タイトルでもう読んであれば、読み込みは飛ばされる。
 	RegisterSounds();
 	PlayBGM(EnSoundType::BgmBattle);
 	//ゲームカメラのオブジェクトを作る。
@@ -207,6 +208,13 @@ void Game::CheckGameEnd()
 	{
 		return;
 	}
+	//落ち葉で画面をかくしてから、結果画面へ切り替える。StartFadeOut は何もしていないときだけ始まるので、毎フレーム呼んでよい。
+	Fade* fade = FindGO<Fade>("fade");
+	fade->StartFadeOut();
+	if (!fade->IsCovered())
+	{
+		return;
+	}
 	//結果画面を作って、勝ったかどうかを伝える。
 	Result* result = NewGO<Result>(0, "result");
 	ResultData data;
@@ -215,6 +223,7 @@ void Game::CheckGameEnd()
 	data.nestHp = nest->GetHp();
 	data.nestMaxHp = nest->GetMaxHp();
 	result->SetClear(m_isClear, data);
+	fade->StartFadeIn();
 	DeleteGO(this);
 }
 void Game::AddDefeatCount()

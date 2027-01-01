@@ -36,6 +36,7 @@
     <ClCompile Include="BulletPool.cpp" />
     <ClCompile Include="Loading.cpp" />
     <ClCompile Include="SettingBoard.cpp" />
+    <ClCompile Include="Fade.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -69,5 +70,6 @@
     <ClInclude Include="Loading.h" />
     <ClInclude Include="Setting.h" />
     <ClInclude Include="SettingBoard.h" />
+    <ClInclude Include="Fade.h" />
   </ItemGroup>
 </Project>
