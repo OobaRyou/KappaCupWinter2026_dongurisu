@@ -31,5 +31,6 @@ private:
 	Nest* m_nest = nullptr;			//攻撃する巣。
 	Stage* m_stage = nullptr;		//道さがしに使う地図を持っているステージ。
 	bool m_isTargetPlayer = false;	//座標を取得する
+	float m_dustTimer = 0.0f;		//次に砂ぼこりを出すまでの時間（秒）。
 };
 

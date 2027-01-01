@@ -8,6 +8,7 @@ enum class EnEffectType : int
 	DangerDive,		//カラスの急降下の範囲を見せる、うすい四角。
 	DangerDiveFill,	//カラスの急降下の範囲の中でのびていく、濃い四角。
 	HitSpark,		//リスに攻撃が当たったときの火花。
+	Dust,			//歩いたときに足元から立つ砂ぼこり。
 };
 /** エフェクトを作ったときの大きさ。円は半径10、四角は横10・前へ10で作ってある。 */
 const float EFFECT_BASE_SIZE = 10.0f;
@@ -38,4 +39,20 @@ inline EffectEmitter* PlayBoxEffect(EnEffectType type, const Vector3& position, 
 	effect->SetScale(GetBoxEffectScale(width, length));
 	effect->SetRotation(rotation);
 	return effect;
+}
+/**
+ * 歩いている間に呼ぶと、interval 秒ごとに足元へ砂ぼこりを出す。
+ * timer は呼ぶ側のメンバ変数で、次に出すまでの残り時間を覚えておく。radius は砂ぼこりの広がる半径。
+ */
+inline void PlayDustByTimer(float& timer, float interval, const Vector3& position, float radius)
+{
+	//残り時間を減らして、まだ残っていれば出さない。
+	timer -= g_gameTime->GetFrameDeltaTime();
+	if (timer > 0.0f)
+	{
+		return;
+	}
+	//時間が来たので1つ出して、次までの時間をもどす。
+	timer = interval;
+	PlayEffect(EnEffectType::Dust, position, radius);
 }

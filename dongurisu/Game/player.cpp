@@ -79,6 +79,10 @@ namespace {
 	const float CLIMB_CHECK_DISTANCE = 35.0f;		//登れるかを地図で調べる位置の、前への距離。
 	const float DANCE_TURN_RATE = 0.1f;				//ダンスでカメラの方を向くとき、1フレームで残りの角度の何割を回るか。
 	const float ANIMATION_INTERPOLATE_TIME = 0.2f;	//アニメーションを切り替えるときの補間時間（秒）。
+	const float DUST_MIN_SPEED = 10.0f;				//地面の上をこれより速く動いていたら、砂ぼこりを出す。
+	const float DUST_WALK_INTERVAL = 0.25f;			//歩いているときに砂ぼこりを出す間（秒）。
+	const float DUST_DASH_INTERVAL = 0.1f;			//走っているときに砂ぼこりを出す間（秒）。速いほど、こまかく出す。
+	const float DUST_RADIUS = 10.0f;				//砂ぼこりの広がる半径。
 }
 bool Player::Start()
 {
@@ -173,6 +177,8 @@ void Player::UpdateNormal()
 	Jump();
 	//移動処理。
 	Move();
+	//動いていたら、足元から砂ぼこりを出す。
+	UpdateDust();
 	//落ちている間に壁へ入りこまないように押し出す。
 	PushOutFromWall();
 	//スティックを倒した向きに壁があったら張りつく。
@@ -270,6 +276,25 @@ void Player::Move()
 	modelRender.SetPosition(
 		m_position + Vector3(0.0f, MODEL_FOOT_OFFSET, 0.0f)
 	);
+}
+void Player::UpdateDust()
+{
+	//上下の速さは入れずに、地面にそった速さだけを見る。
+	Vector3 groundSpeed = moveSpeed;
+	groundSpeed.y = 0.0f;
+	float speed = groundSpeed.Length();
+	//空中にいるときと、止まっているときは出さない。
+	if (!characterController.IsOnGround() || speed < DUST_MIN_SPEED)
+	{
+		return;
+	}
+	//歩きより速ければ走っているので、こまかく出す。
+	float interval = DUST_WALK_INTERVAL;
+	if (speed > WALK_SPEED)
+	{
+		interval = DUST_DASH_INTERVAL;
+	}
+	PlayDustByTimer(m_dustTimer, interval, m_position, DUST_RADIUS);
 }
 void Player::Jump()
 {

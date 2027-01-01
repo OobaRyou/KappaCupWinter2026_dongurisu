@@ -22,6 +22,9 @@ namespace
 	const float ATTACK_HEIGHT = 20.0f;			//攻撃の高さ。
 	const float CHACE_HEIGHT = 60.0f;			//リスとの差がこれより大きければ木を攻撃する。
 	const float PLAYER_IGNORE_RADIUS = 40.0f;	//まっすぐ行けるか調べるとき、リスの周りのこの中は調べない。
+	const float DUST_INTERVAL = 0.3f;			//進んでいるときに砂ぼこりを出す間（秒）。
+	const float DUST_RADIUS = 14.0f;			//砂ぼこりの広がる半径。ヘビはリスより大きいので、少し大きくする。
+	const float DUST_BACK_DISTANCE = 30.0f;		//砂ぼこりを出す位置を、体の位置からこれだけ後ろへずらす。地面をはっている胴のあたりから出す。
 }
 Snake::Snake()
 {
@@ -133,6 +136,9 @@ void Snake::Move()
 	if (distance > stopDistance)
 	{
 		m_position += toTarget * SNAKE_SPEED * g_gameTime->GetFrameDeltaTime();
+		//進んでいる間だけ、地面から砂ぼこりを出す。toTarget は進む向きなので、引くと後ろになる。
+		Vector3 dustPosition = m_position - toTarget * DUST_BACK_DISTANCE;
+		PlayDustByTimer(m_dustTimer, DUST_INTERVAL, dustPosition, DUST_RADIUS);
 	}
 	//止まっていても、頭を目標の方へ向ける。
 	m_rotation.SetRotationYFromDirectionXZ(toTarget);

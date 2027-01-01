@@ -111,6 +111,7 @@ bool Game::Start()
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::DangerDiveFill), u"Assets/effect/danger_dive_fill.efkefc");
 	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::HitSpark), u"Assets/effect/hit_spark.efkefc");
 	//音を読み込んで、ウェーブ中の曲を流す。タイトルでもう読んであれば、読み込みは飛ばされる。
+	EffectEngine::GetInstance()->ResistEffect(static_cast<int>(EnEffectType::Dust), u"Assets/effect/dust.efkefc");
 	RegisterSounds();
 	PlayBGM(EnSoundType::BgmBattle);
 	//ゲームカメラのオブジェクトを作る。

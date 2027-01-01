@@ -114,6 +114,8 @@ private:
 	void SwitchBulletType(int direction);
 	/** 別のマスに移ったらヘビが追いかけるためのリスとの距離の地図を作り直す。 */
 	void UpdateDistanceMap();
+	/** 地面の上を動いている間、足元から砂ぼこりを出す。 */
+	void UpdateDust();
 
 	/** メンバ変数。 */
 	ModelRender modelRender;							//モデルレンダ―。
@@ -133,6 +135,7 @@ private:
 	int m_hp = 0;														//体力
 	float m_invincibleTimer = 0.0f;										//被弾後の無敵時間
 	int m_blinkCount = 0;												//点滅用のフレーム数
+	float m_dustTimer = 0.0f;											//次に砂ぼこりを出すまでの時間（秒）。
 	Vector3 m_wallNormal;												//張りついている壁の向き(壁からリスの方へ向かう向き)。
 	float m_wallDistance = 0.0f;										//壁までの距離。
 	float m_climbHeadAngle = 0.0f;										//壁の上での頭の向き(0度で上、90度で右、180度で下)。
