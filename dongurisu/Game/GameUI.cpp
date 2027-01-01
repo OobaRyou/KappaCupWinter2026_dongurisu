@@ -35,6 +35,9 @@ namespace
 	const float GAUGE_BEND_SHOW = 0.35f;	//そのとき、ゲージはここまで見せる。
 	const float GAUGE_CAUTION_LINE = 0.5f;	//見せる割合がこれ以下なら黄。
 	const float GAUGE_DANGER_LINE = 0.35f;	//見せる割合がこれ以下なら赤。
+	//HPが減ったときの、減った分のバー（白）。
+	const float DAMAGE_WAIT_TIME = 0.4f;	//ダメージを受けてから、減った分のバーが縮み始めるまでの時間（秒）。
+	const float DAMAGE_SHRINK_SPEED = 0.5f;	//減った分のバーが1秒に縮む長さ（ゲージ全体を1とした割合）。
 	//ボスの登場中に出す集中線。
 	const float FOCUS_LINE_SIZE = 2300.0f;		//画像の大きさ（縦横）。回しても画面の角が欠けないように、画面の対角線（約2203）より大きくする。
 	const float FOCUS_LINE_INTERVAL = 0.06f;	//向きを変える間隔（秒）。短いほど速くちらつく。
@@ -65,6 +68,7 @@ namespace
 	const Vector4 GAUGE_COLOR_SAFE = Vector4(0.4f, 0.9f, 0.3f, 1.0f);		//たくさん残っている（緑）。
 	const Vector4 GAUGE_COLOR_CAUTION = Vector4(1.0f, 0.85f, 0.2f, 1.0f);	//減ってきた（黄）。
 	const Vector4 GAUGE_COLOR_DANGER = Vector4(1.0f, 0.25f, 0.2f, 1.0f);	//残りわずか（赤）。
+	const Vector4 GAUGE_COLOR_DAMAGE = Vector4(1.0f, 1.0f, 1.0f, 1.0f);		//減った分のバー（白）。
 
 	static_assert(sizeof(CROSSHAIR_FILE_PATHS) / sizeof(CROSSHAIR_FILE_PATHS[0]) == static_cast<int>(Bullet::EnBulletType::Num), "照準の画像の表と EnBulletType の数が合っていない。");
 	// 本当の割合（0〜1）を、ゲージに見せる割合（0〜1）に直す。残りわずかの所を長く見せる。 
@@ -78,6 +82,23 @@ namespace
 		//上の区間。ゆるい坂で、折れ曲がりの点から満タンまでをつなぐ。
 		float slope = (1.0f - GAUGE_BEND_SHOW) / (1.0f - GAUGE_BEND_REAL);
 		return GAUGE_BEND_SHOW + (realRatio - GAUGE_BEND_REAL) * slope;
+	}
+	//ゲージの左はしのうち、アイコンに重なってかくれている長さの割合（0〜1）を求める。
+	float GetHiddenRatio(float iconX, float iconSize, float gaugeX, float gaugeWidth)
+	{
+		//アイコンの右はしから、ゲージの左はしを引くと、かくれている長さになる。
+		float hiddenWidth = (iconX + iconSize * 0.5f) - (gaugeX - gaugeWidth * 0.5f);
+		//アイコンがゲージに重なっていなければ、かくれていない。
+		if (hiddenWidth < 0.0f)
+		{
+			return 0.0f;
+		}
+		return hiddenWidth / gaugeWidth;
+	}
+	//見せる割合（0〜1）を、画像の横の大きさに直す。0のときにアイコンの右はしで止まるように、かくれている分を足しておく。
+	float ToGaugeScale(float displayRatio, float hiddenRatio)
+	{
+		return hiddenRatio + (1.0f - hiddenRatio) * displayRatio;
 	}
 }
 bool GameUI::Start()
@@ -119,6 +140,12 @@ bool GameUI::Start()
 	m_playerHpFillRender.SetPivot(GAUGE_FILL_PIVOT);
 	m_playerHpFillRender.SetPosition(playerFillPosition);
 	m_playerHpFillRender.Update();
+	//減った分のバー。中身と同じ画像・同じ場所で、色だけ白にする。
+	m_playerHpDamageRender.Init("Assets/sprite/hp_fill.DDS", PLAYER_GAUGE_WIDTH, PLAYER_GAUGE_HEIGHT);
+	m_playerHpDamageRender.SetPivot(GAUGE_FILL_PIVOT);
+	m_playerHpDamageRender.SetPosition(playerFillPosition);
+	m_playerHpDamageRender.SetMulColor(GAUGE_COLOR_DAMAGE);
+	m_playerHpDamageRender.Update();
 
 	//リスのHPゲージのアイコン。
 	m_playerHpIconRender.Init("Assets/sprite/hp_icon_squirrel.DDS", PLAYER_ICON_SIZE, PLAYER_ICON_SIZE);
@@ -140,6 +167,11 @@ bool GameUI::Start()
 	m_nestHpFillRender.SetPivot(GAUGE_FILL_PIVOT);
 	m_nestHpFillRender.SetPosition(nestFillPosition);
 	m_nestHpFillRender.Update();
+	m_nestHpDamageRender.Init("Assets/sprite/hp_fill.DDS", NEST_GAUGE_WIDTH, NEST_GAUGE_HEIGHT);
+	m_nestHpDamageRender.SetPivot(GAUGE_FILL_PIVOT);
+	m_nestHpDamageRender.SetPosition(nestFillPosition);
+	m_nestHpDamageRender.SetMulColor(GAUGE_COLOR_DAMAGE);
+	m_nestHpDamageRender.Update();
 
 	//巣のHPゲージのアイコン。
 	m_nestHpIconRender.Init("Assets/sprite/hp_icon_nest.DDS", NEST_ICON_SIZE, NEST_ICON_SIZE);
@@ -156,6 +188,11 @@ bool GameUI::Start()
 	m_bossHpFillRender.SetPivot(GAUGE_FILL_PIVOT);
 	m_bossHpFillRender.SetPosition(bossFillPosition);
 	m_bossHpFillRender.Update();
+	m_bossHpDamageRender.Init("Assets/sprite/boss_hp_fill.DDS", BOSS_GAUGE_WIDTH, BOSS_GAUGE_HEIGHT);
+	m_bossHpDamageRender.SetPivot(GAUGE_FILL_PIVOT);
+	m_bossHpDamageRender.SetPosition(bossFillPosition);
+	m_bossHpDamageRender.SetMulColor(GAUGE_COLOR_DAMAGE);
+	m_bossHpDamageRender.Update();
 
 	//ボスのアイコン。クマとカラスの両方を読んでおき、出ているボスの方だけを描く。
 	m_bearIconRender.Init("Assets/sprite/boss_icon_bear.DDS", BOSS_ICON_SIZE, BOSS_ICON_SIZE);
@@ -199,17 +236,21 @@ void GameUI::Render(RenderContext& rc)
 	m_beltRender.Draw(rc);
 	m_ammoRender.Draw(rc);
 	m_fontRender.Draw(rc);
-	//HPゲージ。枠→中身→アイコンの順に描いて、アイコンが一番上に重なるようにする。
+	//HPゲージ。枠→減った分→中身→アイコンの順に描いて、アイコンが一番上に重なるようにする。
+	//減った分のバーは中身のうしろにあるので、中身より長い所（減った分）だけが白く見える。
 	m_playerHpFrameRender.Draw(rc);
+	m_playerHpDamageRender.Draw(rc);
 	m_playerHpFillRender.Draw(rc);
 	m_playerHpIconRender.Draw(rc);
 	m_nestHpFrameRender.Draw(rc);
+	m_nestHpDamageRender.Draw(rc);
 	m_nestHpFillRender.Draw(rc);
 	m_nestHpIconRender.Draw(rc);
 	//ボスのHPゲージは、ボスがいる間だけ出す。
 	if (m_isBossVisible)
 	{
 		m_bossHpFrameRender.Draw(rc);
+		m_bossHpDamageRender.Draw(rc);
 		m_bossHpFillRender.Draw(rc);
 		m_bossIconRender->Draw(rc);
 		m_bossNameRender.Draw(rc);
@@ -234,12 +275,14 @@ void GameUI::Update()
 		}
 
 		//リスのHPゲージ。
-		UpdateHpGauge(m_playerHpFillRender, m_player->GetHp(), m_player->GetMaxHp());
+		float hiddenRatio = GetHiddenRatio(PLAYER_ICON_POSITION.x, PLAYER_ICON_SIZE, PLAYER_GAUGE_POSITION.x, PLAYER_GAUGE_WIDTH);
+		UpdateHpGauge(m_playerHpFillRender, m_playerHpDamageRender, m_playerTrail, m_player->GetHp(), m_player->GetMaxHp(), hiddenRatio);
 	}
 	if (m_nest != nullptr)
 	{
 		//巣のHPゲージ。
-		UpdateHpGauge(m_nestHpFillRender, m_nest->GetHp(), m_nest->GetMaxHp());
+		float hiddenRatio = GetHiddenRatio(NEST_ICON_POSITION.x, NEST_ICON_SIZE, NEST_GAUGE_POSITION.x, NEST_GAUGE_WIDTH);
+		UpdateHpGauge(m_nestHpFillRender, m_nestHpDamageRender, m_nestTrail, m_nest->GetHp(), m_nest->GetMaxHp(), hiddenRatio);
 	}
 	UpdateBossGauge();
 	if (IsBossAppearing())
@@ -299,17 +342,46 @@ void GameUI::ShowBossGauge(const wchar_t* name, int hp, int maxHp, SpriteRender&
 	m_isBossVisible = true;
 	m_bossIconRender = &iconRender;
 	m_bossNameRender.SetText(name);
-	UpdateHpGauge(m_bossHpFillRender, hp, maxHp);
+	float hiddenRatio = GetHiddenRatio(BOSS_ICON_POSITION.x, BOSS_ICON_SIZE, BOSS_GAUGE_POSITION.x, BOSS_GAUGE_WIDTH);
+	UpdateHpGauge(m_bossHpFillRender, m_bossHpDamageRender, m_bossTrail, hp, maxHp, hiddenRatio);
 }
-void GameUI::UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp)
+void GameUI::UpdateHpGauge(SpriteRender& fillRender, SpriteRender& damageRender, DamageTrail& trail, int hp, int maxHp, float hiddenRatio)
 {
 	//本当の割合。intどうしで割ると0か1になるので、floatに直してから割る。
 	float realRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
 	//見せる割合。残りわずかの所を長く見せる。
 	float displayRatio = ToDisplayRatio(realRatio);
 
-	//横だけ縮める。左はしが基準なので、左に寄って縮む。
-	fillRender.SetScale(Vector3(displayRatio, 1.0f, 1.0f));
+	//横だけ縮める。左はしが基準なので、左に寄って縮む。0でもアイコンの右はしまでは残るので、減る所がアイコンにかくれない。
+	fillRender.SetScale(Vector3(ToGaugeScale(displayRatio, hiddenRatio), 1.0f, 1.0f));
+
+	//減った分のバー。前のフレームより中身が短くなったら、ダメージを受けたので、縮み始めるまで少し待つ。
+	if (displayRatio < trail.lastRatio)
+	{
+		trail.waitTimer = DAMAGE_WAIT_TIME;
+	}
+	trail.lastRatio = displayRatio;
+	if (displayRatio >= trail.ratio)
+	{
+		//回復したときや、別のボスに変わったときは、待たずに中身と同じ長さにする。
+		trail.ratio = displayRatio;
+	}
+	else if (trail.waitTimer > 0.0f)
+	{
+		//待っている間は、長さを変えない。
+		trail.waitTimer -= g_gameTime->GetFrameDeltaTime();
+	}
+	else
+	{
+		//決まった速さで縮める。縮みすぎて中身より短くならないように、中身の長さで止める。
+		trail.ratio -= DAMAGE_SHRINK_SPEED * g_gameTime->GetFrameDeltaTime();
+		if (trail.ratio < displayRatio)
+		{
+			trail.ratio = displayRatio;
+		}
+	}
+	damageRender.SetScale(Vector3(ToGaugeScale(trail.ratio, hiddenRatio), 1.0f, 1.0f));
+	damageRender.Update();
 
 	//減り具合で色を変える。elseまで書くので、どの場合も必ず色が入る。
 	if (displayRatio > GAUGE_CAUTION_LINE)

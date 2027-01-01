@@ -12,8 +12,16 @@ public:
 	void Render(RenderContext& rc);
 	void Update();
 private:
-	/** HPゲージの中身の長さと色を、今のHPに合わせる。 */
-	void UpdateHpGauge(SpriteRender& fillRender, int hp, int maxHp);
+	/** HPゲージの、減った分のバー（白）を遅れて縮めるための記録。ゲージ1本につき1つ持つ。 */
+	struct DamageTrail
+	{
+		float ratio = 1.0f;		//減った分のバーの長さ（見せる割合、0〜1）。
+		float lastRatio = 1.0f;	//前のフレームの、中身のバーの長さ。これより短くなったらダメージを受けたと分かる。
+		float waitTimer = 0.0f;	//減った分のバーが縮み始めるまでの残り時間（秒）。
+	};
+
+	/** HPゲージの中身の長さと色を、今のHPに合わせる。減った分のバーは、少し待ってから少しずつ縮める。hiddenRatio は、ゲージの左はしがアイコンでかくれている割合。 */
+	void UpdateHpGauge(SpriteRender& fillRender, SpriteRender& damageRender, DamageTrail& trail, int hp, int maxHp, float hiddenRatio);
 	/** 生きているボス（クマ・カラス）を探して、いればHPゲージを合わせる。いなければゲージを隠す。 */
 	void UpdateBossGauge();
 	/** ボスのHPゲージを出す。名前と長さとアイコンを、渡されたものに合わせる。 */
@@ -29,12 +37,15 @@ private:
 	FontRender m_fontRender;														//弾薬数の文字（「30 / 30」）。
 	SpriteRender m_playerHpFrameRender;												//リスのHPゲージの枠。
 	SpriteRender m_playerHpFillRender;												//リスのHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
+	SpriteRender m_playerHpDamageRender;											//リスのHPゲージの、減った分のバー（中身のうしろに描く）。
 	SpriteRender m_playerHpIconRender;												//リスのHPゲージのアイコン。
 	SpriteRender m_nestHpFrameRender;												//巣のHPゲージの枠。
 	SpriteRender m_nestHpFillRender;												//巣のHPゲージの中身（左はしを基準に横へ伸び縮みさせる）。
+	SpriteRender m_nestHpDamageRender;												//巣のHPゲージの、減った分のバー。
 	SpriteRender m_nestHpIconRender;												//巣のHPゲージのアイコン。
 	SpriteRender m_bossHpFrameRender;												//ボスのHPゲージの枠。
 	SpriteRender m_bossHpFillRender;												//ボスのHPゲージの中身。
+	SpriteRender m_bossHpDamageRender;												//ボスのHPゲージの、減った分のバー。
 	SpriteRender m_bearIconRender;													//クマのアイコン。
 	SpriteRender m_crowIconRender;													//カラスのアイコン。
 	FontRender m_bossNameRender;													//ボスのHPゲージの上に出す名前。
@@ -45,4 +56,7 @@ private:
 	SpriteRender* m_bossIconRender = &m_bearIconRender;	//今描くボスのアイコン（クマかカラスのどちらかを指す）。
 	bool m_isBossVisible = false;						//ボスのHPゲージを出すか（生きているボスがいるか）。
 	float m_focusLineTimer = 0.0f;						//集中線の向きを次に変えるまでの時間（秒）。
+	DamageTrail m_playerTrail;							//リスのHPゲージの、減った分のバーの記録。
+	DamageTrail m_nestTrail;							//巣のHPゲージの、減った分のバーの記録。
+	DamageTrail m_bossTrail;							//ボスのHPゲージの、減った分のバーの記録。
 };
